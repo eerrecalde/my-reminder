@@ -323,12 +323,13 @@ class AlarmActivity : Activity() {
         setTextColor(Color.rgb(23, 35, 26))
         textSize = 20f
         typeface = Typeface.createFromAsset(assets, "fonts/urw_gothic_demi.ttf")
+        includeFontPadding = false
       })
       addView(ImageView(context).apply {
         setImageResource(R.drawable.alarm_brand_sprig)
         scaleType = ImageView.ScaleType.FIT_CENTER
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-      }, LinearLayout.LayoutParams(dp(48), dp(36)))
+      }, LinearLayout.LayoutParams(dp(36), dp(36)))
     }
     setContentView(ScrollView(this).apply {
       isFillViewport = true
