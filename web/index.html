@@ -8,8 +8,9 @@
     * { box-sizing: border-box; }
     body { margin: 0; background: #f8f5ed; color: #233a35; font: 16px/1.5 system-ui, sans-serif; }
     main { max-width: 760px; margin: auto; padding: 24px; }
-    .brand { font-size: 1.8rem; font-weight: 800; letter-spacing: -.08em; margin-bottom: 42px; }
-    .brand span { color: #df8a43; padding-left: 3px; }
+    @font-face { font-family: 'URW Gothic Demi'; src: url('/assets/URWGothic-Demi.ttf') format('truetype'); }
+    .brand { display: flex; align-items: center; gap: 6px; font: 1.8rem 'URW Gothic Demi', sans-serif; margin-bottom: 42px; }
+    .brand img { width: 36px; height: 36px; object-fit: contain; }
     .card { background: #fffefa; border: 1px solid #e3ded0; border-radius: 22px; padding: clamp(24px, 5vw, 46px); box-shadow: 0 12px 40px #243e3210; }
     h1, h2 { letter-spacing: -.045em; line-height: 1.1; }
     h1 { font-size: clamp(2rem, 6vw, 3rem); margin: 0 0 16px; }
@@ -24,7 +25,7 @@
 </head>
 <body>
   <main>
-    <div class="brand">ding<span aria-hidden="true">✳</span></div>
+    <div class="brand">ding<img src="/assets/bell.png" alt=""></div>
     <div class="card">
       <section aria-labelledby="english-title">
         <h1 id="english-title">Help someone set a reminder</h1>

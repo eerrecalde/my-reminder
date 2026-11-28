@@ -318,17 +318,17 @@ class AlarmActivity : Activity() {
     }
     val brand = LinearLayout(this).apply {
       gravity = Gravity.CENTER
+      addView(TextView(context).apply {
+        text = "ding"
+        setTextColor(Color.rgb(23, 35, 26))
+        textSize = 20f
+        typeface = Typeface.createFromAsset(assets, "fonts/urw_gothic_demi.ttf")
+      })
       addView(ImageView(context).apply {
         setImageResource(R.drawable.alarm_brand_sprig)
         scaleType = ImageView.ScaleType.FIT_CENTER
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
       }, LinearLayout.LayoutParams(dp(48), dp(36)))
-      addView(TextView(context).apply {
-        text = localized.getString(R.string.app_name)
-        setTextColor(Color.rgb(23, 35, 26))
-        textSize = 17f
-        setTypeface(Typeface.DEFAULT, Typeface.BOLD)
-      })
     }
     setContentView(ScrollView(this).apply {
       isFillViewport = true

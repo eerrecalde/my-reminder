@@ -2,7 +2,8 @@
 body { margin: 0; background: #f8f5ed; color: #233a35; font: 16px/1.5 system-ui, sans-serif; }
 main { max-width: 760px; margin: auto; padding: 24px; }
 header { display: flex; align-items: center; gap: 12px; margin-bottom: 42px; }
-.brand { font-size: 1.8rem; font-weight: 800; letter-spacing: -.08em; margin-right: auto; }.brand span { color: #df8a43; padding-left: 3px; }
+@font-face { font-family: 'URW Gothic Demi'; src: url('/assets/URWGothic-Demi.ttf') format('truetype'); }
+.brand { display: flex; align-items: center; gap: 6px; font: 1.8rem 'URW Gothic Demi', sans-serif; margin-right: auto; }.brand img { width: 36px; height: 36px; object-fit: contain; }
 header label { font-size: .85rem; } header select { width: auto; }
 .card { background: #fffefa; border: 1px solid #e3ded0; border-radius: 22px; padding: clamp(24px, 5vw, 46px); box-shadow: 0 12px 40px #243e3210; }
 .eyebrow { color: #9a6338; font-size: .78rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
