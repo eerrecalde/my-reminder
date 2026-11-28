@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ding Reminders</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f8f5ed; color: #233a35; font: 16px/1.5 system-ui, sans-serif; }
+    main { max-width: 760px; margin: auto; padding: 24px; }
+    .brand { font-size: 1.8rem; font-weight: 800; letter-spacing: -.08em; margin-bottom: 42px; }
+    .brand span { color: #df8a43; padding-left: 3px; }
+    .card { background: #fffefa; border: 1px solid #e3ded0; border-radius: 22px; padding: clamp(24px, 5vw, 46px); box-shadow: 0 12px 40px #243e3210; }
+    h1, h2 { letter-spacing: -.045em; line-height: 1.1; }
+    h1 { font-size: clamp(2rem, 6vw, 3rem); margin: 0 0 16px; }
+    h2 { font-size: 1.6rem; margin: 0 0 12px; }
+    p { color: #566760; max-width: 48ch; }
+    a { display: inline-block; background: #356f5b; color: white; border-radius: 9px; padding: 12px 22px; font-weight: 700; text-decoration: none; }
+    a:hover { filter: brightness(.94); }
+    a:focus-visible { outline: 3px solid #c27a35; outline-offset: 3px; }
+    hr { border: 0; border-top: 1px solid #e3ded0; margin: 32px 0; }
+    @media (max-width: 480px) { main { padding: 18px; } .brand { margin-bottom: 26px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand">ding<span aria-hidden="true">✳</span></div>
+    <div class="card">
+      <section aria-labelledby="english-title">
+        <h1 id="english-title">Help someone set a reminder</h1>
+        <p>Create a Setup link to share. The recipient reviews the details and chooses whether to save the reminder in Ding.</p>
+        <a href="/create/">Create a Setup link</a>
+      </section>
+      <hr>
+      <section lang="es" aria-labelledby="spanish-title">
+        <h2 id="spanish-title">Ayuda a alguien a crear un recordatorio</h2>
+        <p>Crea un enlace para compartir. La persona que lo recibe revisa los detalles y decide si guarda el recordatorio en Ding.</p>
+        <a href="/create/">Crear un enlace de configuración</a>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
