@@ -47,7 +47,7 @@ function render() {
         else if (el.name === 'name' || el.name === 'instructions' || el.name === 'date' || el.name === 'time')
             state[el.name] = el.value;
     }));
-    (_a = app.querySelector('#back')) === null || _a === void 0 ? void 0 : _a.addEventListener('click', () => { var _a; step--; error = ''; copied = false; render(); (_a = app.querySelector('h1')) === null || _a === void 0 ? void 0 : _a.focus(); });
+    (_a = app.querySelector('#back')) === null || _a === void 0 ? void 0 : _a.addEventListener('click', () => { var _a; step--; error = ''; errorField = ''; copied = false; render(); (_a = app.querySelector('h1')) === null || _a === void 0 ? void 0 : _a.focus(); });
     app.querySelector('form').addEventListener('submit', async (event) => {
         var _a, _b;
         event.preventDefault();
@@ -83,7 +83,7 @@ function render() {
             (_b = app.querySelector('h1')) === null || _b === void 0 ? void 0 : _b.focus();
     });
 }
-languageSelect.addEventListener('change', () => { language = languageSelect.value; error = ''; render(); });
+languageSelect.addEventListener('change', () => { language = languageSelect.value; error = ''; errorField = ''; render(); });
 render();
 
 },

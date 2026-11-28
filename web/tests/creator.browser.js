@@ -11,6 +11,9 @@ async page => {
   await page.getByRole('button', { name: 'Continuar' }).click();
   assert((await page.getByRole('alert').innerText()).includes('hora'), 'time error');
   assert(await page.locator('#time').evaluate(el => document.activeElement === el), 'time error focus');
+  await page.selectOption('#language', 'en');
+  assert(await page.locator('#time').getAttribute('aria-invalid') === null, 'cleared error state');
+  await page.selectOption('#language', 'es');
   await page.locator('#time').fill('10:15');
   await page.getByRole('button', { name: 'Continuar' }).click();
   await page.getByRole('button', { name: 'Continuar' }).click();

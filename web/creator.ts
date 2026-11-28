@@ -33,7 +33,7 @@ function render() {
     else if (el.name === 'mode') state.mode = el.value as typeof state.mode;
     else if (el.name === 'name' || el.name === 'instructions' || el.name === 'date' || el.name === 'time') state[el.name] = el.value;
   }));
-  app.querySelector('#back')?.addEventListener('click', () => { step--; error = ''; copied = false; render(); app.querySelector<HTMLElement>('h1')?.focus(); });
+  app.querySelector('#back')?.addEventListener('click', () => { step--; error = ''; errorField = ''; copied = false; render(); app.querySelector<HTMLElement>('h1')?.focus(); });
   app.querySelector('form')!.addEventListener('submit', async event => {
     event.preventDefault();
     if (step === 0 && !hasReminderName(state.name)) error = t.errorName;
@@ -47,5 +47,5 @@ function render() {
     else app.querySelector<HTMLElement>('h1')?.focus();
   });
 }
-languageSelect.addEventListener('change', () => { language = languageSelect.value as Language; error = ''; render(); });
+languageSelect.addEventListener('change', () => { language = languageSelect.value as Language; error = ''; errorField = ''; render(); });
 render();
