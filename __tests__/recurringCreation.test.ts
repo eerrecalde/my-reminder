@@ -4,6 +4,7 @@ import {
 } from '../src/recurringCreation';
 import { createSetupLink, parseSetupLink } from '../src/setupLink';
 import { nextIntervalOccurrences } from '../src/intervalSchedule';
+import { nextMonthlyOccurrences } from '../src/monthlySchedule';
 
 test('a weekday Medicine proposal retains its recipient-local schedule in a Setup link', () => {
   const proposal = createRecurringProposal({
@@ -122,3 +123,64 @@ test('a generated interval link retains its anchor in the recipient time zone', 
   ).toEqual([0, 28800000, 57600000, 86400000, 115200000]);
   expect(new URL(link).searchParams.get('anchor')).toBe('2024-03-09T09:00');
 });
+
+test('monthly proposals preserve short-month choices and inclusive boundaries', () => {
+  const input = {
+    type: 'medicine' as const,
+    name: 'Café',
+    instructions: 'With food',
+    mode: 'alarm' as const,
+    scheduleKind: 'monthly' as const,
+    startDate: '2024-02-29',
+    endDate: '2024-02-29',
+    times: ['08:00', '20:00'],
+    weekdays: [],
+    monthlyDay: 31,
+    shortMonthPolicy: 'skip' as const,
+  };
+  const proposal = createRecurringProposal(input);
+  expect(proposal && parseSetupLink(createSetupLink(proposal))).toMatchObject({
+    scheduleKind: 'monthly',
+    monthlyDay: 31,
+    shortMonthPolicy: 'skip',
+    startDate: '2024-02-29',
+    endDate: '2024-02-29',
+    times: ['08:00', '20:00'],
+  });
+  expect(
+    createRecurringProposal({
+      ...input,
+      monthlyDay: null,
+      shortMonthPolicy: 'last',
+    }),
+  ).toMatchObject({ monthlyDay: null, shortMonthPolicy: 'last' });
+  expect(createRecurringProposal({ ...input, monthlyDay: 32 })).toBeNull();
+  expect(
+    createRecurringProposal({ ...input, times: ['08:00', '08:00'] }),
+  ).toBeNull();
+  expect(
+    createRecurringProposal({ ...input, endDate: '2024-02-28' }),
+  ).toBeNull();
+});
+
+test.each([
+  ['last', 29],
+  ['skip', 31],
+] as const)(
+  'a monthly Setup link applies the %s policy in a short month',
+  (policy, expectedDay) => {
+    const link = `https://ding-reminders.surge.sh/setup?v=1&name=Walk&type=reminder&mode=notification&schedule=monthly&start=2024-02-01&end=2024-03-31&times=08%3A00&day=31&shortMonth=${policy}`;
+    const proposal = parseSetupLink(link)!;
+    const occurrences = nextMonthlyOccurrences(
+      proposal.times,
+      proposal.monthlyDay!,
+      proposal.shortMonthPolicy!,
+      new Date(2024, 1, 1),
+      1,
+      proposal.startDate,
+      proposal.endDate,
+    );
+    expect(occurrences[0].getMonth()).toBe(policy === 'last' ? 1 : 2);
+    expect(occurrences[0].getDate()).toBe(expectedDay);
+  },
+);
