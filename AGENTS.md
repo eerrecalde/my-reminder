@@ -12,4 +12,5 @@
 - Continue working until the requested outcome and its verification are complete.
 - Do not end a turn merely because work remains, a step is inconvenient, or additional tools, time, or investigation are needed.
 - Pause only when a required action needs user input or approval, or when a concrete blocker prevents further progress. First complete all independent work, then state the blocker, what was attempted, and exactly what remains.
+- Before reporting a ticket complete, check off each verified acceptance criterion in the ticket. Leave unverified criteria unchecked and report what remains.
 - Never describe work as complete until all requested checks and repository workflow steps have succeeded. Report any unfinished work explicitly.
