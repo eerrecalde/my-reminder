@@ -7,7 +7,9 @@ export function createRecurringProposal(input: {
   name: string;
   instructions: string;
   mode: DailyMedicineInput['mode'];
-  scheduleKind: 'daily' | 'weekday';
+  scheduleKind: 'daily' | 'weekday' | 'monthly';
+  monthlyDay?: number | null;
+  shortMonthPolicy?: DailyMedicineInput['shortMonthPolicy'];
   startDate: string;
   endDate: string;
   times: string[];

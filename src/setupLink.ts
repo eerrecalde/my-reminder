@@ -3,6 +3,8 @@ import {
   hasReminderName,
   isAlertMode,
   isIntervalHours,
+  isMonthlyDay,
+  shortMonthPolicies,
   isReminderType,
 } from './creationRules';
 import {
@@ -149,8 +151,8 @@ export function parseSetupLink(url: string): DailyMedicineInput | null {
     if (
       schedule === 'monthly' &&
       (!day ||
-        !/^(last|[1-9]|[12]\d|3[01])$/.test(day) ||
-        !['last', 'skip'].includes(shortMonth ?? ''))
+        !isMonthlyDay(day) ||
+        !shortMonthPolicies.some(policy => policy === shortMonth))
     )
       return null;
     return {

@@ -26,7 +26,11 @@ import { SetupReview } from './SetupReview';
 import { ScheduleFrequency } from './ScheduleFrequency';
 import { createSetupLink } from './setupLink';
 import { hasFutureOccurrence } from './pastSchedules';
-import { hasReminderName, reminderTypes } from './creationRules';
+import {
+  hasReminderName,
+  reminderTypes,
+  shortMonthPolicies,
+} from './creationRules';
 
 import type { DailyMedicineInput } from './reminderModel';
 export type { DailyMedicineInput } from './reminderModel';
@@ -312,10 +316,14 @@ export function MedicineSetup({
           <View style={styles.actions}>
             <Text style={styles.label}>{t.shareSetupIntro}</Text>
             {reminderTypes.map(choice => (
-              <PillAction key={choice} title={t[choice]} onPress={() => {
-                setType(choice);
-                setStep(1);
-              }} />
+              <PillAction
+                key={choice}
+                title={t[choice]}
+                onPress={() => {
+                  setType(choice);
+                  setStep(1);
+                }}
+              />
             ))}
           </View>
         )}
@@ -445,7 +453,7 @@ export function MedicineSetup({
                 {Number(monthlyDay) >= 29 && monthlyDay !== 'last' && (
                   <>
                     <Text style={styles.label}>{t.shortMonth}</Text>
-                    {(['last', 'skip'] as const).map(policy => (
+                    {shortMonthPolicies.map(policy => (
                       <Pressable
                         key={policy}
                         accessibilityRole="radio"
@@ -655,15 +663,24 @@ export function MedicineSetup({
             now={now}
           />
         )}
-        {step === 3 && initialReview &&
+        {step === 3 &&
+          initialReview &&
           (notificationsAllowed === false || exactAlarmsAllowed === false) && (
             <View style={styles.actions}>
               <Text>{translations[language].app.accessIntro}</Text>
               {notificationsAllowed === false && allowNotifications && (
-                <PillAction secondary title={translations[language].app.allowNotifications} onPress={allowNotifications} />
+                <PillAction
+                  secondary
+                  title={translations[language].app.allowNotifications}
+                  onPress={allowNotifications}
+                />
               )}
               {exactAlarmsAllowed === false && openAlarmSettings && (
-                <PillAction secondary title={translations[language].app.allowExact} onPress={openAlarmSettings} />
+                <PillAction
+                  secondary
+                  title={translations[language].app.allowExact}
+                  onPress={openAlarmSettings}
+                />
               )}
             </View>
           )}
