@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { AppIcon } from './AppIcon';
 import type { DailyMedicineInput } from './MedicineSetup';
 import { translations } from './translations';
+import { scheduleFrequencies } from './creationRules';
 
 type Props = {
   language: 'en' | 'es';
@@ -37,7 +38,7 @@ export function ScheduleFrequency({
       </Pressable>
       {open && (
         <View accessibilityRole="radiogroup" style={styles.scheduleOptions}>
-          {(['once', 'daily', 'weekday', 'interval', 'monthly'] as const).map(
+          {scheduleFrequencies.map(
             kind => (
               <Pressable
                 key={kind}

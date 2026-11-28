@@ -3,6 +3,7 @@ const modules = {"web/creator": function(require, module, exports) {
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const oneTimeCreation_1 = require("../src/oneTimeCreation");
+const recurringCreation_1 = require("../src/recurringCreation");
 const setupLink_1 = require("../src/setupLink");
 const dailySchedule_1 = require("../src/dailySchedule");
 const creationRules_1 = require("../src/creationRules");
@@ -10,18 +11,28 @@ const words = {
     en: { language: 'Language', title: 'Make a little reminder', intro: 'Create a Setup link for someone you care about. They can review everything in Ding before saving.', step: 'Step', of: 'of', kind: 'What are you setting up?', reminder: 'Reminder', medicine: 'Medicine', name: 'Name', instructions: 'Instructions (optional)', details: 'Add the details', when: 'When should it happen?', date: 'Date', time: 'Time', local: 'Date and time are in the recipient’s local time zone.', alert: 'How should it alert them?', notification: 'Notification', alarm: 'Alarm', sound: 'The recipient chooses custom device sounds in the app.', review: 'Review your proposal', next: 'Continue', back: 'Back', make: 'Create link', copy: 'Copy link', copied: 'Link copied', manual: 'If copying is unavailable, select and copy the link below.', privacy: 'Anyone with this link can read its contents. Only share details you are comfortable sharing.', save: 'Copying this link does not save a reminder. The recipient must review and save it in Ding.', errorName: 'Enter a name.', errorDate: 'Enter a valid date.', errorTime: 'Enter a valid time.', link: 'Your Setup link', edit: 'Edit proposal', once: 'One time' },
     es: { language: 'Idioma', title: 'Crea un recordatorio', intro: 'Crea un enlace de configuración para alguien que te importa. Podrá revisar todo en Ding antes de guardar.', step: 'Paso', of: 'de', kind: '¿Qué quieres configurar?', reminder: 'Recordatorio', medicine: 'Medicamento', name: 'Nombre', instructions: 'Instrucciones (opcional)', details: 'Agrega los detalles', when: '¿Cuándo debe suceder?', date: 'Fecha', time: 'Hora', local: 'La fecha y la hora corresponden a la zona horaria local de quien recibe el enlace.', alert: '¿Cómo debe avisarle?', notification: 'Notificación', alarm: 'Alarma', sound: 'La persona elige los sonidos personalizados de su dispositivo en la aplicación.', review: 'Revisa tu propuesta', next: 'Continuar', back: 'Atrás', make: 'Crear enlace', copy: 'Copiar enlace', copied: 'Enlace copiado', manual: 'Si no puedes copiarlo, selecciona y copia el enlace de abajo.', privacy: 'Cualquier persona con este enlace puede leer su contenido. Comparte solo los detalles que quieras compartir.', save: 'Copiar este enlace no guarda un recordatorio. La persona debe revisarlo y guardarlo en Ding.', errorName: 'Escribe un nombre.', errorDate: 'Ingresa una fecha válida.', errorTime: 'Ingresa una hora válida.', link: 'Tu enlace de configuración', edit: 'Editar propuesta', once: 'Una vez' },
 };
+const scheduleWords = {
+    en: { frequency: 'Frequency', daily: 'Every day', weekday: 'Selected weekdays', weekdays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], startDate: 'Start date', endDate: 'End date (optional)', time: 'Time', addTime: 'Add time', removeTime: 'Remove time', errorDates: 'Enter a valid date range.', errorTimes: 'Enter distinct valid times.', errorDays: 'Select at least one weekday.' },
+    es: { frequency: 'Frecuencia', daily: 'Todos los días', weekday: 'Días de la semana', weekdays: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'], startDate: 'Fecha de inicio', endDate: 'Fecha de fin (opcional)', time: 'Hora', addTime: 'Agregar hora', removeTime: 'Eliminar hora', errorDates: 'Ingresa un rango de fechas válido.', errorTimes: 'Ingresa horas válidas y distintas.', errorDays: 'Selecciona al menos un día.' },
+};
 let language = 'en';
 let step = 0;
 let error = '';
 let copied = false;
 let errorField = '';
 const state = { type: 'reminder', name: '', instructions: '', date: '', time: '', mode: 'notification' };
+let schedule = 'once';
+let startDate = '', endDate = '';
+let times = [''];
+let weekdays = [];
+const proposal = () => schedule === 'once' ? (0, oneTimeCreation_1.createOneTimeProposal)(state) : (0, recurringCreation_1.createRecurringProposal)({ ...state, scheduleKind: schedule, startDate, endDate, times, weekdays });
 const app = document.getElementById('app');
 const languageSelect = document.getElementById('language');
 const escape = (value) => value.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function render() {
-    var _a;
+    var _a, _b;
     const t = words[language];
+    const s = scheduleWords[language];
     document.documentElement.lang = language;
     document.getElementById('language-label').textContent = t.language;
     const radio = (name, value, label, checked) => `<label><input type="radio" name="${name}" value="${value}" ${checked ? 'checked' : ''}>${label}</label>`;
@@ -29,41 +40,72 @@ function render() {
     if (step === 0)
         content = `<fieldset><legend>${t.kind}</legend>${creationRules_1.reminderTypes.map(value => radio('type', value, t[value], state.type === value)).join('')}</fieldset><label for="name">${t.name}</label><input id="name" name="name" value="${escape(state.name)}" required ${error ? 'aria-invalid="true" aria-describedby="error"' : ''}>${state.type === 'medicine' ? `<label for="instructions">${t.instructions}</label><textarea id="instructions" name="instructions">${escape(state.instructions)}</textarea>` : ''}`;
     if (step === 1)
-        content = `<h2>${t.when}</h2><p>${t.once}</p><p class="note">${t.local}</p><label for="date">${t.date}</label><input id="date" name="date" type="date" value="${escape(state.date)}" required ${errorField === 'date' ? 'aria-invalid="true" aria-describedby="error"' : ''}><label for="time">${t.time}</label><input id="time" name="time" type="time" value="${escape(state.time)}" required ${errorField === 'time' ? 'aria-invalid="true" aria-describedby="error"' : ''}>`;
+        content = `<h2>${t.when}</h2><fieldset><legend>${s.frequency}</legend>${creationRules_1.scheduleFrequencies.filter((value) => value === 'once' || value === 'daily' || value === 'weekday').map(value => radio('schedule', value, value === 'once' ? t.once : s[value], schedule === value)).join('')}</fieldset><p class="note">${t.local}</p>${schedule === 'once' ? `<label for="date">${t.date}</label><input id="date" name="date" type="date" value="${escape(state.date)}" required ${errorField === 'date' ? 'aria-invalid="true" aria-describedby="error"' : ''}><label for="time">${t.time}</label><input id="time" name="time" type="time" value="${escape(state.time)}" required ${errorField === 'time' ? 'aria-invalid="true" aria-describedby="error"' : ''}>` : `${schedule === 'weekday' ? `<fieldset ${errorField === 'weekday-1' ? 'aria-describedby="error"' : ''}><legend>${s.weekday}</legend>${s.weekdays.map((day, index) => `<label><input id="weekday-${index + 1}" type="checkbox" name="weekday" value="${index + 1}" ${weekdays.includes(index + 1) ? 'checked' : ''}>${day}</label>`).join('')}</fieldset>` : ''}<label for="startDate">${s.startDate}</label><input id="startDate" name="startDate" type="date" value="${escape(startDate)}" ${errorField === 'startDate' ? 'aria-invalid="true" aria-describedby="error"' : ''}><label for="endDate">${s.endDate}</label><input id="endDate" name="endDate" type="date" value="${escape(endDate)}">${times.map((time, index) => `<label for="time-${index}">${s.time} ${index + 1}</label><input id="time-${index}" name="recurringTime" data-index="${index}" type="time" value="${escape(time)}" ${errorField === `time-${index}` ? 'aria-invalid="true" aria-describedby="error"' : ''}>${times.length > 1 ? `<button type="button" class="secondary remove-time" data-index="${index}" aria-label="${s.removeTime} ${index + 1}">${s.removeTime}</button>` : ''}`).join('')}<button type="button" class="secondary" id="add-time">${s.addTime}</button>`}`;
     if (step === 2)
         content = `<fieldset><legend>${t.alert}</legend>${creationRules_1.alertModes.map(value => radio('mode', value, t[value], state.mode === value)).join('')}</fieldset><p class="note">${t.sound}</p>`;
     if (step >= 3)
-        content = `<h2>${step === 3 ? t.review : t.link}</h2><dl><dt>${t.kind}</dt><dd>${t[state.type]}</dd><dt>${t.name}</dt><dd>${escape(state.name.trim())}</dd>${state.type === 'medicine' && state.instructions.trim() ? `<dt>${t.instructions}</dt><dd>${escape(state.instructions.trim())}</dd>` : ''}<dt>${t.when}</dt><dd>${escape(state.date)} · ${escape(state.time)}</dd><dt>${t.alert}</dt><dd>${t[state.mode]}</dd></dl><p class="note">${t.local} ${t.sound}</p><p>${t.privacy}</p><p>${t.save}</p>${step === 4 ? `<label for="link">${t.link}</label><textarea class="link" id="link" readonly>${escape((0, setupLink_1.createSetupLink)((0, oneTimeCreation_1.createOneTimeProposal)(state)))}</textarea><p>${t.manual}</p><p class="status" role="status">${copied ? t.copied : ''}</p>` : ''}`;
+        content = `<h2>${step === 3 ? t.review : t.link}</h2><dl><dt>${t.kind}</dt><dd>${t[state.type]}</dd><dt>${t.name}</dt><dd>${escape(state.name.trim())}</dd>${state.type === 'medicine' && state.instructions.trim() ? `<dt>${t.instructions}</dt><dd>${escape(state.instructions.trim())}</dd>` : ''}<dt>${t.when}</dt><dd>${schedule === 'once' ? `${escape(state.date)} · ${escape(state.time)}` : `${s[schedule]}${schedule === 'weekday' ? ` · ${weekdays.map(day => s.weekdays[day - 1]).join(', ')}` : ''}<br>${escape(startDate)}${endDate ? ` – ${escape(endDate)}` : ''}<br>${times.map(escape).join(', ')}`} </dd><dt>${t.alert}</dt><dd>${t[state.mode]}</dd></dl><p class="note">${t.local} ${t.sound}</p><p>${t.privacy}</p><p>${t.save}</p>${step === 4 ? `<label for="link">${t.link}</label><textarea class="link" id="link" readonly>${escape((0, setupLink_1.createSetupLink)(proposal()))}</textarea><p>${t.manual}</p><p class="status" role="status">${copied ? t.copied : ''}</p>` : ''}`;
     app.innerHTML = `<div class="card"><div class="eyebrow">${t.step} ${Math.min(step + 1, 4)} ${t.of} 4</div><h1 tabindex="-1">${t.title}</h1><p class="intro">${t.intro}</p><div class="progress" aria-hidden="true">${[0, 1, 2, 3].map(i => `<span class="${i <= step ? 'active' : ''}"></span>`).join('')}</div><form novalidate>${content}<p id="error" class="error" role="alert">${error}</p><div class="actions">${step > 0 ? `<button type="button" class="secondary" id="back">${step === 4 ? t.edit : t.back}</button>` : ''}<button type="submit">${step < 3 ? t.next : step === 3 ? t.make : t.copy}</button></div></form></div>`;
     app.querySelectorAll('input, textarea:not([readonly])').forEach(el => el.addEventListener('input', () => {
-        var _a;
+        var _a, _b;
         if (el.name === 'type') {
             state.type = el.value;
             render();
             (_a = app.querySelector('input[name=type]:checked')) === null || _a === void 0 ? void 0 : _a.focus();
         }
+        else if (el.name === 'schedule') {
+            schedule = el.value;
+            error = '';
+            errorField = '';
+            render();
+            (_b = app.querySelector('input[name=schedule]:checked')) === null || _b === void 0 ? void 0 : _b.focus();
+        }
+        else if (el.name === 'weekday') {
+            const day = Number(el.value);
+            weekdays = el.checked ? [...weekdays, day].sort((a, b) => a - b) : weekdays.filter(value => value !== day);
+        }
+        else if (el.name === 'startDate')
+            startDate = el.value;
+        else if (el.name === 'endDate')
+            endDate = el.value;
+        else if (el.name === 'recurringTime')
+            times[Number(el.dataset.index)] = el.value;
         else if (el.name === 'mode')
             state.mode = el.value;
         else if (el.name === 'name' || el.name === 'instructions' || el.name === 'date' || el.name === 'time')
             state[el.name] = el.value;
     }));
-    (_a = app.querySelector('#back')) === null || _a === void 0 ? void 0 : _a.addEventListener('click', () => { var _a; step--; error = ''; errorField = ''; copied = false; render(); (_a = app.querySelector('h1')) === null || _a === void 0 ? void 0 : _a.focus(); });
+    (_a = app.querySelector('#add-time')) === null || _a === void 0 ? void 0 : _a.addEventListener('click', () => { var _a; times.push(''); render(); (_a = app.querySelector(`#time-${times.length - 1}`)) === null || _a === void 0 ? void 0 : _a.focus(); });
+    app.querySelectorAll('.remove-time').forEach(button => button.addEventListener('click', () => { var _a; times.splice(Number(button.dataset.index), 1); render(); (_a = app.querySelector('#add-time')) === null || _a === void 0 ? void 0 : _a.focus(); }));
+    (_b = app.querySelector('#back')) === null || _b === void 0 ? void 0 : _b.addEventListener('click', () => { var _a; step--; error = ''; errorField = ''; copied = false; render(); (_a = app.querySelector('h1')) === null || _a === void 0 ? void 0 : _a.focus(); });
     app.querySelector('form').addEventListener('submit', async (event) => {
         var _a, _b;
         event.preventDefault();
         if (step === 0 && !(0, creationRules_1.hasReminderName)(state.name))
             error = t.errorName;
-        else if (step === 1 && !(0, oneTimeCreation_1.createOneTimeProposal)({ ...state, time: '12:00' })) {
+        else if (step === 1 && schedule === 'once' && !(0, oneTimeCreation_1.createOneTimeProposal)({ ...state, time: '12:00' })) {
             error = t.errorDate;
             errorField = 'date';
         }
-        else if (step === 1 && !(0, dailySchedule_1.isDailyTime)(state.time)) {
+        else if (step === 1 && schedule === 'once' && !(0, dailySchedule_1.isDailyTime)(state.time)) {
             error = t.errorTime;
             errorField = 'time';
         }
+        else if (step === 1 && schedule !== 'once' && !(0, recurringCreation_1.createRecurringProposal)({ ...state, scheduleKind: 'daily', startDate, endDate, times: ['12:00'], weekdays: [] })) {
+            error = s.errorDates;
+            errorField = 'startDate';
+        }
+        else if (step === 1 && schedule === 'weekday' && !weekdays.length) {
+            error = s.errorDays;
+            errorField = 'weekday-1';
+        }
+        else if (step === 1 && schedule !== 'once' && (!times.length || times.some(time => !(0, dailySchedule_1.isDailyTime)(time)) || new Set(times).size !== times.length)) {
+            error = s.errorTimes;
+            errorField = 'time-0';
+        }
         else if (step === 4) {
             try {
-                await navigator.clipboard.writeText((0, setupLink_1.createSetupLink)((0, oneTimeCreation_1.createOneTimeProposal)(state)));
+                await navigator.clipboard.writeText((0, setupLink_1.createSetupLink)(proposal()));
                 copied = true;
             }
             catch {
@@ -294,12 +336,13 @@ function createSetupLink(input) {
 "src/creationRules": function(require, module, exports) {
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.alertModes = exports.reminderTypes = void 0;
+exports.scheduleFrequencies = exports.alertModes = exports.reminderTypes = void 0;
 exports.isReminderType = isReminderType;
 exports.isAlertMode = isAlertMode;
 exports.hasReminderName = hasReminderName;
 exports.reminderTypes = ['reminder', 'medicine'];
 exports.alertModes = ['notification', 'alarm'];
+exports.scheduleFrequencies = ['once', 'daily', 'weekday', 'interval', 'monthly'];
 function isReminderType(value) {
     return exports.reminderTypes.some(option => option === value);
 }
@@ -376,6 +419,20 @@ function isOneOffSchedule(schedule) {
         !!schedule.startDate &&
         schedule.startDate === schedule.endDate &&
         schedule.times.length === 1);
+}
+
+},
+"src/recurringCreation": function(require, module, exports) {
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.createRecurringProposal = createRecurringProposal;
+const setupLink_1 = require("./setupLink");
+function createRecurringProposal(input) {
+    return (0, setupLink_1.parseSetupLink)((0, setupLink_1.createSetupLink)({
+        ...input,
+        name: input.name.trim(),
+        instructions: input.type === 'medicine' ? input.instructions.trim() : '',
+    }));
 }
 
 }};
