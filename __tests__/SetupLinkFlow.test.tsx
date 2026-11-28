@@ -5,6 +5,8 @@ import type { Medicine } from '../src/reminderRepository';
 import { translations } from '../src/translations';
 import App from '../App';
 import { PillAction } from '../src/PillAction';
+import { createOneTimeProposal } from '../src/oneTimeCreation';
+import { createSetupLink } from '../src/setupLink';
 
 test.each(['en', 'es'] as const)(
   'a recurring Medicine can be reviewed, edited and saved in %s',
@@ -232,7 +234,7 @@ test.each(['en', 'es'] as const)(
     jest
       .spyOn(Linking, 'getInitialURL')
       .mockResolvedValue(
-        'https://ding-reminders.surge.sh/setup?v=1&name=Water&date=2099-06-30&time=09%3A15',
+        createSetupLink(createOneTimeProposal({ type: 'reminder', name: 'Water', instructions: '', date: '2099-06-30', time: '09:15', mode: 'notification' })!),
       );
     let view!: ReactTestRenderer.ReactTestRenderer;
     await ReactTestRenderer.act(async () => {

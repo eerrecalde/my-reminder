@@ -26,24 +26,10 @@ import { SetupReview } from './SetupReview';
 import { ScheduleFrequency } from './ScheduleFrequency';
 import { createSetupLink } from './setupLink';
 import { hasFutureOccurrence } from './pastSchedules';
+import { hasReminderName, reminderTypes } from './creationRules';
 
-export type DailyMedicineInput = {
-  type: ReminderType;
-  scheduleKind?: 'daily' | 'weekday' | 'interval' | 'monthly';
-  weekdays?: number[];
-  intervalHours?: number | null;
-  intervalAnchor?: number | null;
-  monthlyDay?: number | null;
-  shortMonthPolicy?: 'last' | 'skip';
-  mode: 'notification' | 'alarm';
-  notificationSound?: string | null;
-  alarmSound?: string | null;
-  name: string;
-  instructions: string;
-  times: string[];
-  startDate?: string | null;
-  endDate?: string | null;
-};
+import type { DailyMedicineInput } from './reminderModel';
+export type { DailyMedicineInput } from './reminderModel';
 type Props = {
   language: 'en' | 'es';
   initial?: DailyMedicineInput;
@@ -216,7 +202,7 @@ export function MedicineSetup({
   const [saving, setSaving] = useState(false);
   const savingRef = useRef(false);
   const next = () => {
-    if (step === 1 && !name.trim()) {
+    if (step === 1 && !hasReminderName(name)) {
       setError(type === 'medicine' ? t.required : t.reminderRequired);
       return;
     }
@@ -325,20 +311,12 @@ export function MedicineSetup({
         {step === 0 && (
           <View style={styles.actions}>
             <Text style={styles.label}>{t.shareSetupIntro}</Text>
-            <PillAction
-              title={t.reminder}
-              onPress={() => {
-                setType('reminder');
+            {reminderTypes.map(choice => (
+              <PillAction key={choice} title={t[choice]} onPress={() => {
+                setType(choice);
                 setStep(1);
-              }}
-            />
-            <PillAction
-              title={t.medicine}
-              onPress={() => {
-                setType('medicine');
-                setStep(1);
-              }}
-            />
+              }} />
+            ))}
           </View>
         )}
         {step === 1 && (

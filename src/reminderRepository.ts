@@ -1,7 +1,8 @@
 import { NativeModules } from 'react-native';
 import type { DailyMedicineInput } from './MedicineSetup';
 
-export type ReminderType = 'medicine' | 'reminder';
+export type { ReminderType } from './creationRules';
+import type { ReminderType } from './creationRules';
 export type Medicine = DailyMedicineInput & {
   id: string;
   status?: 'active' | 'paused';
