@@ -57,9 +57,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   brandWithBack: { left: 110, alignItems: 'stretch' },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
+  brand: { flexDirection: 'row', alignItems: 'center', flexShrink: 1 },
   bell: { width: 30, height: 30 },
-  brandText: { color: '#17231a', fontSize: 20, fontFamily: 'urw_gothic_demi' },
+  brandText: { color: '#17231a', fontSize: 20, fontFamily: 'urw_gothic_demi', includeFontPadding: false },
   back: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
