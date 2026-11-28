@@ -185,7 +185,10 @@ export function parseSetupLink(url: string): DailyMedicineInput | null {
 }
 
 /** Create a test-host link until the production host is verified. */
-export function createSetupLink(input: DailyMedicineInput): string {
+export function createSetupLink(
+  input: DailyMedicineInput,
+  intervalAnchorLocal?: string,
+): string {
   const fields: [string, string][] = [
     ['v', '1'],
     ['name', input.name],
@@ -205,7 +208,7 @@ export function createSetupLink(input: DailyMedicineInput): string {
       ).padStart(2, '0')}`;
       fields.push(
         ['hours', String(input.intervalHours)],
-        ['anchor', `${localDateString(anchor)}T${time}`],
+        ['anchor', intervalAnchorLocal ?? `${localDateString(anchor)}T${time}`],
       );
     } else {
       fields.push(['times', input.times.join(',')]);
