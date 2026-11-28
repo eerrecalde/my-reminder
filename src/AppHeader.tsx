@@ -5,18 +5,18 @@ import { translations } from './translations';
 
 type Action = { kind: 'back' | 'settings'; label: string; onPress: () => void };
 
-export function AppHeader({ action, language }: { action?: Action; language: keyof typeof translations }) {
+export function AppHeader({ action }: { action?: Action; language: keyof typeof translations }) {
   return (
     <View style={styles.header}>
       <View style={[styles.brandPosition, action?.kind === 'back' && styles.brandWithBack]} pointerEvents="none">
         <View style={styles.brand}>
+          <Text style={styles.brandText} numberOfLines={1}>ding</Text>
           <Image
             source={require('../assets/brand-sprig.png')}
-            style={styles.leaf}
+            style={styles.bell}
             resizeMode="contain"
             accessible={false}
           />
-          <Text style={styles.brandText} numberOfLines={1} adjustsFontSizeToFit>{translations[language].android.app_name}</Text>
         </View>
       </View>
       {action && (
@@ -58,8 +58,8 @@ const styles = StyleSheet.create({
   },
   brandWithBack: { left: 110, alignItems: 'stretch' },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
-  leaf: { width: 30, height: 30 },
-  brandText: { color: '#17231a', fontSize: 15, fontWeight: '700', flexShrink: 1 },
+  bell: { width: 30, height: 30 },
+  brandText: { color: '#17231a', fontSize: 20, fontFamily: 'urw_gothic_demi' },
   back: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
