@@ -1,5 +1,6 @@
 export const reminderTypes = ['reminder', 'medicine'] as const;
 export const alertModes = ['notification', 'alarm'] as const;
+export const scheduleFrequencies = ['once', 'daily', 'weekday', 'interval', 'monthly'] as const;
 
 export type ReminderType = (typeof reminderTypes)[number];
 export type AlertMode = (typeof alertModes)[number];

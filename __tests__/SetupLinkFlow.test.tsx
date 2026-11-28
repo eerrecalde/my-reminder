@@ -6,6 +6,7 @@ import { translations } from '../src/translations';
 import App from '../App';
 import { PillAction } from '../src/PillAction';
 import { createOneTimeProposal } from '../src/oneTimeCreation';
+import { createRecurringProposal } from '../src/recurringCreation';
 import { createSetupLink } from '../src/setupLink';
 
 test.each(['en', 'es'] as const)(
@@ -25,7 +26,7 @@ test.each(['en', 'es'] as const)(
     jest
       .spyOn(Linking, 'getInitialURL')
       .mockResolvedValue(
-        'https://setup-links.example.com/setup?v=1&type=medicine&name=Example&instructions=Food&schedule=weekday&start=2000-01-01&times=08%3A00%2C18%3A30&weekdays=1%2C5',
+        createSetupLink(createRecurringProposal({ type: 'medicine', name: 'Example', instructions: 'Food', mode: 'notification', scheduleKind: 'weekday', startDate: '2000-01-01', endDate: '', times: ['08:00', '18:30'], weekdays: [1, 5] })!),
       );
     let view!: ReactTestRenderer.ReactTestRenderer;
     await ReactTestRenderer.act(async () => {
