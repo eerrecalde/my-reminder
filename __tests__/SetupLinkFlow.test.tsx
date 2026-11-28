@@ -33,6 +33,8 @@ test.each(['en', 'es'] as const)(
       view = ReactTestRenderer.create(<App />);
     });
     const copy = translations[language].setup;
+    expect(view.root.findAllByType(Text).some(node => Array.isArray(node.props.children) && node.props.children.join('') === `${copy.weekday}: 08:00, 18:30`)).toBe(true);
+    expect(view.root.findAllByType(Text).some(node => node.props.children.join?.('') === `${copy.startDate}: 2000-01-01 · ${copy.endDate}: ${copy.noEnd}`)).toBe(true);
     expect(
       view.root
         .findAllByType(Text)
@@ -77,6 +79,21 @@ test.each(['en', 'es'] as const)(
     jest.restoreAllMocks();
   },
 );
+
+test.each(['en', 'es'] as const)('a web-generated daily schedule is retained in review in %s', async language => {
+  require('../src/reminderRepository').reminderRepository = {
+    state: jest.fn().mockResolvedValue({ enabled: true, language, medicines: [], todayDoses: [], upcoming: [] }),
+  };
+  jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(createSetupLink(createRecurringProposal({ type: 'reminder', name: 'Walk', instructions: '', mode: 'alarm', scheduleKind: 'daily', startDate: '2099-02-28', endDate: '2099-03-01', times: ['09:00', '21:00'], weekdays: [] })!));
+  let view!: ReactTestRenderer.ReactTestRenderer;
+  await ReactTestRenderer.act(async () => { view = ReactTestRenderer.create(<App />); });
+  const copy = translations[language].setup;
+  const texts = view.root.findAllByType(Text).map(node => Array.isArray(node.props.children) ? node.props.children.join('') : node.props.children);
+  expect(texts).toContain(`${copy.daily}: 09:00, 21:00`);
+  expect(texts).toContain(`${copy.startDate}: 2099-02-28 · ${copy.endDate}: 2099-03-01`);
+  await ReactTestRenderer.act(() => view.unmount());
+  jest.restoreAllMocks();
+});
 
 test.each(['en', 'es'] as const)(
   'a caregiver shares a daily Reminder and can save an independent copy in %s',
