@@ -42,7 +42,7 @@ function render() {
     if (step === 0)
         content = `<fieldset><legend>${t.kind}</legend>${creationRules_1.reminderTypes.map(value => radio('type', value, t[value], state.type === value)).join('')}</fieldset><label for="name">${t.name}</label><input id="name" name="name" value="${escape(state.name)}" required ${error ? 'aria-invalid="true" aria-describedby="error"' : ''}>${state.type === 'medicine' ? `<label for="instructions">${t.instructions}</label><textarea id="instructions" name="instructions">${escape(state.instructions)}</textarea>` : ''}`;
     if (step === 1)
-        content = `<h2>${t.when}</h2><fieldset><legend>${s.frequency}</legend>${creationRules_1.scheduleFrequencies.filter((value) => value === 'once' || value === 'daily' || value === 'weekday' || value === 'interval').map(value => radio('schedule', value, value === 'once' ? t.once : s[value], schedule === value)).join('')}</fieldset><p class="note">${t.local}</p>${schedule === 'once' ? `<label for="date">${t.date}</label><input id="date" name="date" type="date" value="${escape(state.date)}" required ${errorField === 'date' ? 'aria-invalid="true" aria-describedby="error"' : ''}><label for="time">${t.time}</label><input id="time" name="time" type="time" value="${escape(state.time)}" required ${errorField === 'time' ? 'aria-invalid="true" aria-describedby="error"' : ''}>` : `${schedule === 'weekday' ? `<fieldset ${errorField === 'weekday-1' ? 'aria-describedby="error"' : ''}><legend>${s.weekday}</legend>${s.weekdays.map((day, index) => `<label><input id="weekday-${index + 1}" type="checkbox" name="weekday" value="${index + 1}" ${weekdays.includes(index + 1) ? 'checked' : ''}>${day}</label>`).join('')}</fieldset>` : ''}<label for="startDate">${s.startDate}</label><input id="startDate" name="startDate" type="date" value="${escape(startDate)}" ${errorField === 'startDate' ? 'aria-invalid="true" aria-describedby="error"' : ''}><label for="endDate">${s.endDate}</label><input id="endDate" name="endDate" type="date" value="${escape(endDate)}">${schedule === 'interval' ? `<label for="intervalHours">${s.hours}</label><input id="intervalHours" name="intervalHours" type="number" min="1" max="2147483647" step="1" value="${escape(intervalHours)}"><label for="anchorDate">${s.anchorDate}</label><input id="anchorDate" name="anchorDate" type="date" value="${escape(anchorDate)}"><label for="anchorTime">${s.anchorTime}</label><input id="anchorTime" name="anchorTime" type="time" value="${escape(anchorTime)}">` : `${times.map((time, index) => `<label for="time-${index}">${s.time} ${index + 1}</label><input id="time-${index}" name="recurringTime" data-index="${index}" type="time" value="${escape(time)}" ${errorField === `time-${index}` ? 'aria-invalid="true" aria-describedby="error"' : ''}>${times.length > 1 ? `<button type="button" class="secondary remove-time" data-index="${index}" aria-label="${s.removeTime} ${index + 1}">${s.removeTime}</button>` : ''}`).join('')}<button type="button" class="secondary" id="add-time">${s.addTime}</button>`}`}`;
+        content = `<h2>${t.when}</h2><fieldset><legend>${s.frequency}</legend>${creationRules_1.scheduleFrequencies.filter((value) => value === 'once' || value === 'daily' || value === 'weekday' || value === 'interval').map(value => radio('schedule', value, value === 'once' ? t.once : s[value], schedule === value)).join('')}</fieldset><p class="note">${t.local}</p>${schedule === 'once' ? `<label for="date">${t.date}</label><input id="date" name="date" type="date" value="${escape(state.date)}" required ${errorField === 'date' ? 'aria-invalid="true" aria-describedby="error"' : ''}><label for="time">${t.time}</label><input id="time" name="time" type="time" value="${escape(state.time)}" required ${errorField === 'time' ? 'aria-invalid="true" aria-describedby="error"' : ''}>` : `${schedule === 'weekday' ? `<fieldset ${errorField === 'weekday-1' ? 'aria-describedby="error"' : ''}><legend>${s.weekday}</legend>${s.weekdays.map((day, index) => `<label><input id="weekday-${index + 1}" type="checkbox" name="weekday" value="${index + 1}" ${weekdays.includes(index + 1) ? 'checked' : ''}>${day}</label>`).join('')}</fieldset>` : ''}<label for="startDate">${s.startDate}</label><input id="startDate" name="startDate" type="date" value="${escape(startDate)}" ${errorField === 'startDate' ? 'aria-invalid="true" aria-describedby="error"' : ''}><label for="endDate">${s.endDate}</label><input id="endDate" name="endDate" type="date" value="${escape(endDate)}">${schedule === 'interval' ? `<label for="intervalHours">${s.hours}</label><input id="intervalHours" name="intervalHours" type="number" min="1" max="2147483647" step="1" value="${escape(intervalHours)}" ${errorField === 'intervalHours' ? 'aria-invalid="true" aria-describedby="error"' : ''}><label for="anchorDate">${s.anchorDate}</label><input id="anchorDate" name="anchorDate" type="date" value="${escape(anchorDate)}" ${errorField === 'anchorDate' ? 'aria-invalid="true" aria-describedby="error"' : ''}><label for="anchorTime">${s.anchorTime}</label><input id="anchorTime" name="anchorTime" type="time" value="${escape(anchorTime)}" ${errorField === 'anchorTime' ? 'aria-invalid="true" aria-describedby="error"' : ''}>` : `${times.map((time, index) => `<label for="time-${index}">${s.time} ${index + 1}</label><input id="time-${index}" name="recurringTime" data-index="${index}" type="time" value="${escape(time)}" ${errorField === `time-${index}` ? 'aria-invalid="true" aria-describedby="error"' : ''}>${times.length > 1 ? `<button type="button" class="secondary remove-time" data-index="${index}" aria-label="${s.removeTime} ${index + 1}">${s.removeTime}</button>` : ''}`).join('')}<button type="button" class="secondary" id="add-time">${s.addTime}</button>`}`}`;
     if (step === 2)
         content = `<fieldset><legend>${t.alert}</legend>${creationRules_1.alertModes.map(value => radio('mode', value, t[value], state.mode === value)).join('')}</fieldset><p class="note">${t.sound}</p>`;
     if (step >= 3)
@@ -109,7 +109,7 @@ function render() {
         }
         else if (step === 1 && schedule === 'interval' && !(0, recurringCreation_1.createIntervalProposalLink)({ ...state, startDate, endDate, hours: intervalHours, anchorDate, anchorTime })) {
             error = s.errorInterval;
-            errorField = !intervalHours ? 'intervalHours' : !anchorDate ? 'anchorDate' : !anchorTime ? 'anchorTime' : 'intervalHours';
+            errorField = !(0, creationRules_1.isIntervalHours)(intervalHours) ? 'intervalHours' : !(0, recurringCreation_1.createRecurringProposal)({ ...state, scheduleKind: 'daily', startDate: anchorDate, endDate: '', times: ['12:00'], weekdays: [] }) ? 'anchorDate' : 'anchorTime';
         }
         else if (step === 1 && schedule !== 'once' && schedule !== 'interval' && (!times.length || times.some(time => !(0, dailySchedule_1.isDailyTime)(time)) || new Set(times).size !== times.length)) {
             error = s.errorTimes;
@@ -265,10 +265,7 @@ function parseSetupLink(url) {
             ? new Date(`${anchorParts[1]}T${anchorParts[2]}:00`)
             : null;
         if (schedule === 'interval' &&
-            (!hours ||
-                !/^[1-9]\d*$/.test(hours) ||
-                !Number.isSafeInteger(Number(hours)) ||
-                Number(hours) > 2147483647 ||
+            (!(0, creationRules_1.isIntervalHours)(hours !== null && hours !== void 0 ? hours : '') ||
                 !anchorParts ||
                 !validDate(anchorParts[1]) ||
                 !(0, dailySchedule_1.isDailyTime)(anchorParts[2]) ||
@@ -352,9 +349,16 @@ exports.scheduleFrequencies = exports.alertModes = exports.reminderTypes = void 
 exports.isReminderType = isReminderType;
 exports.isAlertMode = isAlertMode;
 exports.hasReminderName = hasReminderName;
+exports.isIntervalHours = isIntervalHours;
 exports.reminderTypes = ['reminder', 'medicine'];
 exports.alertModes = ['notification', 'alarm'];
-exports.scheduleFrequencies = ['once', 'daily', 'weekday', 'interval', 'monthly'];
+exports.scheduleFrequencies = [
+    'once',
+    'daily',
+    'weekday',
+    'interval',
+    'monthly',
+];
 function isReminderType(value) {
     return exports.reminderTypes.some(option => option === value);
 }
@@ -363,6 +367,11 @@ function isAlertMode(value) {
 }
 function hasReminderName(name) {
     return !!name.trim();
+}
+function isIntervalHours(value) {
+    return (/^[1-9]\d*$/.test(value) &&
+        Number.isSafeInteger(Number(value)) &&
+        Number(value) <= 2147483647);
 }
 
 },
@@ -439,6 +448,7 @@ function isOneOffSchedule(schedule) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.createRecurringProposal = createRecurringProposal;
 exports.createIntervalProposalLink = createIntervalProposalLink;
+const creationRules_1 = require("./creationRules");
 const setupLink_1 = require("./setupLink");
 function createRecurringProposal(input) {
     return (0, setupLink_1.parseSetupLink)((0, setupLink_1.createSetupLink)({
@@ -463,11 +473,7 @@ function createIntervalProposalLink(input) {
         times: [input.anchorTime],
         weekdays: [],
     });
-    if (!base ||
-        !anchor ||
-        !/^[1-9]\d*$/.test(input.hours) ||
-        !Number.isSafeInteger(Number(input.hours)) ||
-        Number(input.hours) > 2147483647)
+    if (!base || !anchor || !(0, creationRules_1.isIntervalHours)(input.hours))
         return null;
     return (0, setupLink_1.createSetupLink)({ ...base, scheduleKind: 'interval', intervalHours: Number(input.hours) }, `${input.anchorDate}T${input.anchorTime}`);
 }

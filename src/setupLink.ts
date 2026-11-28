@@ -1,5 +1,10 @@
 import type { DailyMedicineInput } from './reminderModel';
-import { hasReminderName, isAlertMode, isReminderType } from './creationRules';
+import {
+  hasReminderName,
+  isAlertMode,
+  isIntervalHours,
+  isReminderType,
+} from './creationRules';
 import {
   isDailyTime,
   isOneOffSchedule,
@@ -129,10 +134,7 @@ export function parseSetupLink(url: string): DailyMedicineInput | null {
       : null;
     if (
       schedule === 'interval' &&
-      (!hours ||
-        !/^[1-9]\d*$/.test(hours) ||
-        !Number.isSafeInteger(Number(hours)) ||
-        Number(hours) > 2147483647 ||
+      (!isIntervalHours(hours ?? '') ||
         !anchorParts ||
         !validDate(anchorParts[1]) ||
         !isDailyTime(anchorParts[2]) ||

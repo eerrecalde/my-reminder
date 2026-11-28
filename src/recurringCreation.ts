@@ -1,3 +1,4 @@
+import { isIntervalHours } from './creationRules';
 import type { DailyMedicineInput } from './reminderModel';
 import { createSetupLink, parseSetupLink } from './setupLink';
 
@@ -47,14 +48,7 @@ export function createIntervalProposalLink(input: {
     times: [input.anchorTime],
     weekdays: [],
   });
-  if (
-    !base ||
-    !anchor ||
-    !/^[1-9]\d*$/.test(input.hours) ||
-    !Number.isSafeInteger(Number(input.hours)) ||
-    Number(input.hours) > 2147483647
-  )
-    return null;
+  if (!base || !anchor || !isIntervalHours(input.hours)) return null;
   return createSetupLink(
     { ...base, scheduleKind: 'interval', intervalHours: Number(input.hours) },
     `${input.anchorDate}T${input.anchorTime}`,

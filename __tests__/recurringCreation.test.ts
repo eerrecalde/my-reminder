@@ -1,5 +1,9 @@
-import { createRecurringProposal } from '../src/recurringCreation';
+import {
+  createIntervalProposalLink,
+  createRecurringProposal,
+} from '../src/recurringCreation';
 import { createSetupLink, parseSetupLink } from '../src/setupLink';
+import { nextIntervalOccurrences } from '../src/intervalSchedule';
 
 test('a weekday Medicine proposal retains its recipient-local schedule in a Setup link', () => {
   const proposal = createRecurringProposal({
@@ -76,8 +80,7 @@ test('interval proposals preserve local anchor text and validate bounds', () => 
     anchorDate: '2024-03-10',
     anchorTime: '02:30',
   };
-  const { createIntervalProposalLink } = require('../src/recurringCreation');
-  const link = createIntervalProposalLink(input);
+  const link = createIntervalProposalLink(input)!;
   expect(new URL(link).searchParams.get('anchor')).toBe('2024-03-10T02:30');
   expect(
     parseSetupLink(link.replace('2024-03-10T02%3A30', '2024-03-11T02%3A30')),
@@ -91,4 +94,31 @@ test('interval proposals preserve local anchor text and validate bounds', () => 
     createIntervalProposalLink({ ...input, endDate: '2024-02-28' }),
   ).toBeNull();
   expect(createIntervalProposalLink({ ...input, endDate: '' })).not.toBeNull();
+});
+
+test('a generated interval link retains its anchor in the recipient time zone', () => {
+  const link = createIntervalProposalLink({
+    type: 'reminder',
+    name: 'Water',
+    instructions: '',
+    mode: 'notification',
+    startDate: '2024-03-09',
+    endDate: '2024-03-12',
+    hours: '8',
+    anchorDate: '2024-03-09',
+    anchorTime: '09:00',
+  })!;
+  const recipient = parseSetupLink(link)!;
+  expect(recipient.intervalAnchor).toBe(new Date(2024, 2, 9, 9).getTime());
+  expect(recipient.intervalHours).toBe(8);
+  const occurrences = nextIntervalOccurrences(
+    new Date(recipient.intervalAnchor!),
+    recipient.intervalHours!,
+    new Date(recipient.intervalAnchor! - 1),
+    5,
+  );
+  expect(
+    occurrences.map(value => value.getTime() - recipient.intervalAnchor!),
+  ).toEqual([0, 28800000, 57600000, 86400000, 115200000]);
+  expect(new URL(link).searchParams.get('anchor')).toBe('2024-03-09T09:00');
 });
