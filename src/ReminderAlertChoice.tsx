@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { AlarmScreenAccess } from './AlarmScreenAccess';
 import { AppIcon } from './AppIcon';
 import type { FullScreenAccess } from './reminderRepository';
+import { alertModes } from './creationRules';
 import { SoundChoice } from './SoundChoice';
 import { translations } from './translations';
 
@@ -36,7 +37,7 @@ export function ReminderAlertChoice({
         {mode === 'alarm' ? t.alarmMode : t.mode}
       </Text>
       <View accessibilityRole="radiogroup">
-        {(['notification', 'alarm'] as const).map(choice => (
+        {alertModes.map(choice => (
           <Pressable
             key={choice}
             accessibilityRole="radio"

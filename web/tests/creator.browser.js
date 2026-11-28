@@ -8,6 +8,9 @@ async page => {
   await page.getByLabel('Nombre', { exact: true }).fill('Paseo');
   await page.getByRole('button', { name: 'Continuar' }).click();
   await page.locator('#date').fill('2030-02-28');
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  assert((await page.getByRole('alert').innerText()).includes('hora'), 'time error');
+  assert(await page.locator('#time').evaluate(el => document.activeElement === el), 'time error focus');
   await page.locator('#time').fill('10:15');
   await page.getByRole('button', { name: 'Continuar' }).click();
   await page.getByRole('button', { name: 'Continuar' }).click();
@@ -21,5 +24,25 @@ async page => {
   await page.getByRole('button', { name: 'Copiar enlace' }).click();
   assert(await page.locator('#link').evaluate(el => el.selectionStart === 0 && el.selectionEnd === el.value.length), 'manual copy selection');
   assert(original.includes('type=reminder') && original.includes('mode=notification'), 'Reminder link');
-  return 'Spanish Reminder, validation, clipboard success and fallback passed';
+  await page.goto('http://127.0.0.1:8765/create/');
+  await page.getByLabel('Medicine', { exact: true }).check();
+  await page.getByLabel('Name', { exact: true }).fill('Café & tea');
+  await page.getByLabel('Instructions (optional)').fill('With food');
+  await page.getByLabel('Instructions (optional)').press('Tab');
+  await page.keyboard.press('Enter');
+  await page.locator('#date').fill('2099-06-30');
+  await page.locator('#time').fill('09:15');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByLabel('Alarm', { exact: true }).check();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'Create link' }).click();
+  const medicine = await page.locator('#link').inputValue();
+  assert(medicine.includes('Caf%C3%A9%20%26%20tea') && medicine.includes('mode=alarm'), 'English Medicine link');
+  await page.getByRole('button', { name: 'Edit proposal' }).click();
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByLabel('Name', { exact: true }).fill('Changed');
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'Create link' }).click();
+  assert((await page.locator('#link').inputValue()).includes('name=Changed') && medicine.includes('Caf%C3%A9'), 'editing creates an independent link');
+  return 'English and Spanish flows, keyboard, editing, validation and clipboard paths passed';
 }

@@ -1,4 +1,4 @@
-import type { DailyMedicineInput } from './MedicineSetup';
+import type { DailyMedicineInput } from './reminderModel';
 import { createSetupLink, parseSetupLink } from './setupLink';
 
 import { alertModes, reminderTypes } from './creationRules';

@@ -4,15 +4,17 @@ const modules = {"web/creator": function(require, module, exports) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const oneTimeCreation_1 = require("../src/oneTimeCreation");
 const setupLink_1 = require("../src/setupLink");
+const dailySchedule_1 = require("../src/dailySchedule");
 const creationRules_1 = require("../src/creationRules");
 const words = {
-    en: { language: 'Language', title: 'Make a little reminder', intro: 'Create a Setup link for someone you care about. They can review everything in Ding before saving.', step: 'Step', of: 'of', kind: 'What are you setting up?', reminder: 'Reminder', medicine: 'Medicine', name: 'Name', instructions: 'Instructions (optional)', details: 'Add the details', when: 'When should it happen?', date: 'Date', time: 'Time', local: 'Date and time are in the recipient’s local time zone.', alert: 'How should it alert them?', notification: 'Notification', alarm: 'Alarm', sound: 'The recipient chooses custom device sounds in the app.', review: 'Review your proposal', next: 'Continue', back: 'Back', make: 'Create link', copy: 'Copy link', copied: 'Link copied', manual: 'If copying is unavailable, select and copy the link below.', privacy: 'Anyone with this link can read its contents. Only share details you are comfortable sharing.', save: 'Copying this link does not save a reminder. The recipient must review and save it in Ding.', errorName: 'Enter a name.', errorDate: 'Enter a valid date and time.', link: 'Your Setup link', edit: 'Edit proposal', once: 'One time' },
-    es: { language: 'Idioma', title: 'Crea un recordatorio', intro: 'Crea un enlace de configuración para alguien que te importa. Podrá revisar todo en Ding antes de guardar.', step: 'Paso', of: 'de', kind: '¿Qué quieres configurar?', reminder: 'Recordatorio', medicine: 'Medicamento', name: 'Nombre', instructions: 'Instrucciones (opcional)', details: 'Agrega los detalles', when: '¿Cuándo debe suceder?', date: 'Fecha', time: 'Hora', local: 'La fecha y la hora corresponden a la zona horaria local de quien recibe el enlace.', alert: '¿Cómo debe avisarle?', notification: 'Notificación', alarm: 'Alarma', sound: 'La persona elige los sonidos personalizados de su dispositivo en la aplicación.', review: 'Revisa tu propuesta', next: 'Continuar', back: 'Atrás', make: 'Crear enlace', copy: 'Copiar enlace', copied: 'Enlace copiado', manual: 'Si no puedes copiarlo, selecciona y copia el enlace de abajo.', privacy: 'Cualquier persona con este enlace puede leer su contenido. Comparte solo los detalles que quieras compartir.', save: 'Copiar este enlace no guarda un recordatorio. La persona debe revisarlo y guardarlo en Ding.', errorName: 'Escribe un nombre.', errorDate: 'Ingresa una fecha y hora válidas.', link: 'Tu enlace de configuración', edit: 'Editar propuesta', once: 'Una vez' },
+    en: { language: 'Language', title: 'Make a little reminder', intro: 'Create a Setup link for someone you care about. They can review everything in Ding before saving.', step: 'Step', of: 'of', kind: 'What are you setting up?', reminder: 'Reminder', medicine: 'Medicine', name: 'Name', instructions: 'Instructions (optional)', details: 'Add the details', when: 'When should it happen?', date: 'Date', time: 'Time', local: 'Date and time are in the recipient’s local time zone.', alert: 'How should it alert them?', notification: 'Notification', alarm: 'Alarm', sound: 'The recipient chooses custom device sounds in the app.', review: 'Review your proposal', next: 'Continue', back: 'Back', make: 'Create link', copy: 'Copy link', copied: 'Link copied', manual: 'If copying is unavailable, select and copy the link below.', privacy: 'Anyone with this link can read its contents. Only share details you are comfortable sharing.', save: 'Copying this link does not save a reminder. The recipient must review and save it in Ding.', errorName: 'Enter a name.', errorDate: 'Enter a valid date.', errorTime: 'Enter a valid time.', link: 'Your Setup link', edit: 'Edit proposal', once: 'One time' },
+    es: { language: 'Idioma', title: 'Crea un recordatorio', intro: 'Crea un enlace de configuración para alguien que te importa. Podrá revisar todo en Ding antes de guardar.', step: 'Paso', of: 'de', kind: '¿Qué quieres configurar?', reminder: 'Recordatorio', medicine: 'Medicamento', name: 'Nombre', instructions: 'Instrucciones (opcional)', details: 'Agrega los detalles', when: '¿Cuándo debe suceder?', date: 'Fecha', time: 'Hora', local: 'La fecha y la hora corresponden a la zona horaria local de quien recibe el enlace.', alert: '¿Cómo debe avisarle?', notification: 'Notificación', alarm: 'Alarma', sound: 'La persona elige los sonidos personalizados de su dispositivo en la aplicación.', review: 'Revisa tu propuesta', next: 'Continuar', back: 'Atrás', make: 'Crear enlace', copy: 'Copiar enlace', copied: 'Enlace copiado', manual: 'Si no puedes copiarlo, selecciona y copia el enlace de abajo.', privacy: 'Cualquier persona con este enlace puede leer su contenido. Comparte solo los detalles que quieras compartir.', save: 'Copiar este enlace no guarda un recordatorio. La persona debe revisarlo y guardarlo en Ding.', errorName: 'Escribe un nombre.', errorDate: 'Ingresa una fecha válida.', errorTime: 'Ingresa una hora válida.', link: 'Tu enlace de configuración', edit: 'Editar propuesta', once: 'Una vez' },
 };
 let language = 'en';
 let step = 0;
 let error = '';
 let copied = false;
+let errorField = '';
 const state = { type: 'reminder', name: '', instructions: '', date: '', time: '', mode: 'notification' };
 const app = document.getElementById('app');
 const languageSelect = document.getElementById('language');
@@ -27,7 +29,7 @@ function render() {
     if (step === 0)
         content = `<fieldset><legend>${t.kind}</legend>${creationRules_1.reminderTypes.map(value => radio('type', value, t[value], state.type === value)).join('')}</fieldset><label for="name">${t.name}</label><input id="name" name="name" value="${escape(state.name)}" required ${error ? 'aria-invalid="true" aria-describedby="error"' : ''}>${state.type === 'medicine' ? `<label for="instructions">${t.instructions}</label><textarea id="instructions" name="instructions">${escape(state.instructions)}</textarea>` : ''}`;
     if (step === 1)
-        content = `<h2>${t.when}</h2><p>${t.once}</p><p class="note">${t.local}</p><label for="date">${t.date}</label><input id="date" name="date" type="date" value="${escape(state.date)}" required ${error ? 'aria-describedby="error"' : ''}><label for="time">${t.time}</label><input id="time" name="time" type="time" value="${escape(state.time)}" required ${error ? 'aria-describedby="error"' : ''}>`;
+        content = `<h2>${t.when}</h2><p>${t.once}</p><p class="note">${t.local}</p><label for="date">${t.date}</label><input id="date" name="date" type="date" value="${escape(state.date)}" required ${errorField === 'date' ? 'aria-invalid="true" aria-describedby="error"' : ''}><label for="time">${t.time}</label><input id="time" name="time" type="time" value="${escape(state.time)}" required ${errorField === 'time' ? 'aria-invalid="true" aria-describedby="error"' : ''}>`;
     if (step === 2)
         content = `<fieldset><legend>${t.alert}</legend>${creationRules_1.alertModes.map(value => radio('mode', value, t[value], state.mode === value)).join('')}</fieldset><p class="note">${t.sound}</p>`;
     if (step >= 3)
@@ -49,10 +51,16 @@ function render() {
     app.querySelector('form').addEventListener('submit', async (event) => {
         var _a, _b;
         event.preventDefault();
-        if (step === 0 && !state.name.trim())
+        if (step === 0 && !(0, creationRules_1.hasReminderName)(state.name))
             error = t.errorName;
-        else if (step === 1 && !(0, oneTimeCreation_1.createOneTimeProposal)(state))
+        else if (step === 1 && !(0, oneTimeCreation_1.createOneTimeProposal)({ ...state, time: '12:00' })) {
             error = t.errorDate;
+            errorField = 'date';
+        }
+        else if (step === 1 && !(0, dailySchedule_1.isDailyTime)(state.time)) {
+            error = t.errorTime;
+            errorField = 'time';
+        }
         else if (step === 4) {
             try {
                 await navigator.clipboard.writeText((0, setupLink_1.createSetupLink)((0, oneTimeCreation_1.createOneTimeProposal)(state)));
@@ -66,10 +74,11 @@ function render() {
         else {
             step++;
             error = '';
+            errorField = '';
         }
         render();
         if (error)
-            (_a = app.querySelector(step === 0 ? '#name' : '#date')) === null || _a === void 0 ? void 0 : _a.focus();
+            (_a = app.querySelector(step === 0 ? '#name' : `#${errorField}`)) === null || _a === void 0 ? void 0 : _a.focus();
         else
             (_b = app.querySelector('h1')) === null || _b === void 0 ? void 0 : _b.focus();
     });
@@ -148,8 +157,8 @@ function parseSetupLink(url) {
     const { v, name, date, time, type, mode, instructions } = fields;
     if (v !== '1' ||
         !(0, creationRules_1.hasReminderName)(name !== null && name !== void 0 ? name : '') ||
-        (type !== undefined && type !== 'reminder' && type !== 'medicine') ||
-        (mode !== undefined && mode !== 'notification' && mode !== 'alarm') ||
+        (type !== undefined && !(0, creationRules_1.isReminderType)(type)) ||
+        (mode !== undefined && !(0, creationRules_1.isAlertMode)(mode)) ||
         (instructions !== undefined && type !== 'medicine'))
         return null;
     const validDate = (value) => !!value &&
@@ -286,9 +295,17 @@ function createSetupLink(input) {
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.alertModes = exports.reminderTypes = void 0;
+exports.isReminderType = isReminderType;
+exports.isAlertMode = isAlertMode;
 exports.hasReminderName = hasReminderName;
 exports.reminderTypes = ['reminder', 'medicine'];
 exports.alertModes = ['notification', 'alarm'];
+function isReminderType(value) {
+    return exports.reminderTypes.some(option => option === value);
+}
+function isAlertMode(value) {
+    return exports.alertModes.some(option => option === value);
+}
 function hasReminderName(name) {
     return !!name.trim();
 }
