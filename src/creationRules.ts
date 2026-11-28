@@ -1,6 +1,12 @@
 export const reminderTypes = ['reminder', 'medicine'] as const;
 export const alertModes = ['notification', 'alarm'] as const;
-export const scheduleFrequencies = ['once', 'daily', 'weekday', 'interval', 'monthly'] as const;
+export const scheduleFrequencies = [
+  'once',
+  'daily',
+  'weekday',
+  'interval',
+  'monthly',
+] as const;
 
 export type ReminderType = (typeof reminderTypes)[number];
 export type AlertMode = (typeof alertModes)[number];
@@ -15,4 +21,12 @@ export function isAlertMode(value: string): value is AlertMode {
 
 export function hasReminderName(name: string): boolean {
   return !!name.trim();
+}
+
+export function isIntervalHours(value: string): boolean {
+  return (
+    /^[1-9]\d*$/.test(value) &&
+    Number.isSafeInteger(Number(value)) &&
+    Number(value) <= 2147483647
+  );
 }
