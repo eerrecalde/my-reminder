@@ -9,7 +9,9 @@
     "test": "jest",
     "typecheck": "tsc --noEmit",
     "translations:generate": "node scripts/translations.js",
-    "translations:check": "node scripts/translations.js --check"
+    "translations:check": "node scripts/translations.js --check",
+    "web:build": "node scripts/build-web.js",
+    "web:typecheck": "tsc --ignoreConfig --noEmit --strict --skipLibCheck --lib es2020,dom --moduleResolution bundler --module esnext --jsx react-jsx web/creator.ts"
   },
   "dependencies": {
     "lucide-react-native": "^1.72.0",

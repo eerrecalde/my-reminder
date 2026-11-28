@@ -1,4 +1,5 @@
 import type { DailyMedicineInput } from './MedicineSetup';
+import { hasReminderName } from './creationRules';
 import {
   isDailyTime,
   isOneOffSchedule,
@@ -52,7 +53,7 @@ export function parseSetupLink(url: string): DailyMedicineInput | null {
   const { v, name, date, time, type, mode, instructions } = fields;
   if (
     v !== '1' ||
-    !name?.trim() ||
+    !hasReminderName(name ?? '') ||
     (type !== undefined && type !== 'reminder' && type !== 'medicine') ||
     (mode !== undefined && mode !== 'notification' && mode !== 'alarm') ||
     (instructions !== undefined && type !== 'medicine')

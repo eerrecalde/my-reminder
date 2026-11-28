@@ -1,5 +1,5 @@
 module.exports = {
   root: true,
-  ignorePatterns: ['**/build/**'],
+  ignorePatterns: ['**/build/**', 'web/create/creator.js'],
   extends: '@react-native',
 };

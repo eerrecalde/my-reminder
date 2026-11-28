@@ -26,6 +26,7 @@ import { SetupReview } from './SetupReview';
 import { ScheduleFrequency } from './ScheduleFrequency';
 import { createSetupLink } from './setupLink';
 import { hasFutureOccurrence } from './pastSchedules';
+import { hasReminderName } from './creationRules';
 
 export type DailyMedicineInput = {
   type: ReminderType;
@@ -216,7 +217,7 @@ export function MedicineSetup({
   const [saving, setSaving] = useState(false);
   const savingRef = useRef(false);
   const next = () => {
-    if (step === 1 && !name.trim()) {
+    if (step === 1 && !hasReminderName(name)) {
       setError(type === 'medicine' ? t.required : t.reminderRequired);
       return;
     }
