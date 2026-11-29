@@ -106,6 +106,14 @@ class CreateEditIntegrationTest {
       remindersTab()
       click("Add reminder")
       text("Choose a type")
+      val brandBounds = android.graphics.Rect()
+      text("ding").getBoundsInScreen(brandBounds)
+      val metrics = context.resources.displayMetrics
+      val brandCentre = brandBounds.exactCenterX() + 15 * metrics.density
+      assertEquals("Header brand should be centred on screen", metrics.widthPixels / 2f, brandCentre, 3 * metrics.density)
+      val backBounds = android.graphics.Rect()
+      button("Back").getBoundsInScreen(backBounds)
+      assertTrue("Back must not overlap the brand", backBounds.right <= brandBounds.left)
       click("Reminder")
       setName(createdName)
       click("Next")
