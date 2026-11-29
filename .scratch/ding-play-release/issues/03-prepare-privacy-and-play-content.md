@@ -8,10 +8,12 @@
 
 - [ ] Review current app and dependency data handling, including Setup links and hosting, with evidence sufficient to support the privacy policy and Data safety answers.
 - [ ] Prepare an accurate publicly accessible privacy policy and health-app disclosures consistent with current Play policy; do not assert no data collection or sharing without evidence.
-- [ ] Prepare English and Spanish listing content and assets using the established Ding branding and an accurate Reminder and Medicine description.
+- [x] Prepare English and Spanish listing content and assets using the established Ding branding and an accurate Reminder and Medicine description.
 - [ ] Prepare Data safety and health declaration answers and identify the support email with Emiliano; record any remaining steps requiring account access.
 - [ ] Verify privacy policy availability and content against the release before closed-test submission; record review limitations.
 
 ## Comments
 
 29 November 2026: Draft audit, policy, bilingual listing copy and declaration guidance are in [preparation/privacy-and-play-draft.md](../preparation/privacy-and-play-draft.md). Emiliano confirmed the public support address is emierredevelopment@gmail.com; support emails will be kept while needed for support, then deleted. The resolved offline release runtime classpath was inspected but its SDK data practices and the actual release have not been verified. The public policy, in-app access, localized screenshot assets and final declarations remain outstanding. No acceptance criterion is yet verified in full.
+
+29 November 2026: Published the bilingual [privacy policy](https://ding-reminders.surge.sh/privacy) and verified its content over HTTPS. Added a bilingual health disclaimer and policy link in the app; verified visibility and browser launch on a disposable Android 16 debug build, but Chrome first-run setup prevented an end-to-end policy-page check there. The existing public APK and link association were preserved. Prepared localized listing copy, feature graphics and two synthetic-data screenshots per language; see [preparation](../preparation/privacy-and-play-draft.md). The full JS suite, lint, typecheck, translations and Android unit tests/build passed. The actual Play build, SDK data practices, geographic access, final Data safety answers and pre-submission policy review are not yet verified; remaining criteria stay unchecked.

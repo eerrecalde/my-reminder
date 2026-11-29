@@ -1,6 +1,6 @@
-# Ding Play privacy and listing preparation — draft
+# Ding Play privacy and listing preparation
 
-Reviewed 29 November 2026 against repository commit `58853ab`. This is preparation, not a final policy, declaration, or approval. The actual Play release, SDKs, hosting practices, support contact and public policy must be verified before submission. Public support and privacy contact confirmed by Emiliano: emierredevelopment@gmail.com.
+Reviewed 29 November 2026 against repository commit `58853ab`. This is preparation, not a final policy, declaration, or approval. The actual Play release, SDKs, hosting practices and public policy must be rechecked before submission. Public support and privacy contact confirmed by Emiliano: emierredevelopment@gmail.com.
 
 ## Evidence and limitations
 
@@ -9,7 +9,9 @@ Reviewed 29 November 2026 against repository commit `58853ab`. This is preparati
 - The source manifest grants INTERNET. Source search and the prior `docs/security/private-family-review.md` did not identify app-owned network calls or analytics; this does not establish absence of transmission by bundled libraries, Android, Google Play, or services. Direct JS dependencies are React, React Native, safe-area-context, SVG and lucide; this is not a resolved Android runtime dependency or SDK data-handling audit. The offline `releaseRuntimeClasspath` report succeeded on 29 November: it includes React Android 0.88.1, Hermes 260318099.0.5, Fresco 3.7.0 and OkHttp 4.9.2 alongside AndroidX and other dependencies. This inventory alone does not establish their runtime data handling. No release runtime traffic capture or release bundle inspection has been performed. Do not submit a definitive no-collection/no-sharing answer based on this evidence.
 - Notifications may show names and instructions under device notification settings; the Alarm screen uses generic locked-screen content. Android and selected external apps process information needed for their functions. Support emails are received and retained through the email provider; Emiliano chose to keep support emails while needed to handle support, then delete them.
 
-## Privacy policy draft — not ready to publish
+## Published privacy policy and earlier draft
+
+The bilingual policy is published at https://ding-reminders.surge.sh/privacy. On 29 November 2026 its HTTPS response matched `web/privacy.html`. The existing APK ETag matched SHA-256 `23e0f0613e264c4a9effc6533e61b6d4c83fca0c41f33f2512f871ab9043f561`, and the App Links association matched its pre-deployment source. A release-specific data audit and pre-submission review remain required. The previous working draft follows; the published page is authoritative.
 
 # Ding privacy policy
 
@@ -61,11 +63,15 @@ Ding no es un dispositivo médico y no diagnostica, trata, cura ni previene ning
 - Data safety: local-only processing is not collection under Google's definition, but the share sheet sends information to a user-selected app and browser links may contact the host. Assess Google's user-initiated sharing exception and all SDK transfers against the actual release and hosting evidence; don't assert a final yes/no yet. Determine applicable data types, purposes, optionality, transit security, deletion answers and any exception with the actual Console form. Health information may be included in Setup links.
 - In Play Console, set support email, enter the final public policy URL, complete Health apps and Data safety, and upload localized listing assets. Confirm account and app-specific prompts. No Console submission has been made.
 
+## Prepared listing assets
+
+`assets/en/` and `assets/es/` contain a 1024 × 500 RGB feature graphic and two 1080 × 1920 JPEG screenshots per locale. Screenshots were captured from the self-contained debug build at commit `25a3495` on the disposable Android 16 emulator using synthetic information; they are not proof of the Play-delivered release. The graphic source is `assets/graphic.html` and reuses `assets/google-play-icon.png`. Recheck them against the actual release before upload. The existing Play icon is 512 × 512 RGBA.
+
 ## Remaining release gates
 
 1. Confirm hosting/provider logs and retention, and actual release runtime SDK data practices. Inspect release manifest and bundle and capture representative release network traffic where necessary. Reconcile all disclosures with evidence.
-2. Finalise and publish an accurate non-editable HTML privacy policy on a stable HTTPS URL, without login or geoblocking. Add a policy link or text within the app and verify both public and in-app accessibility. Existing source has no established policy link. Recheck immediately before closed-test submission.
-3. Prepare a 1024 × 500 feature graphic and at least two representative actual app screenshots in each locale, using synthetic data, and validate all assets against current Play requirements. Existing `assets/google-play-icon.png` is 512 × 512; verify it meets Play icon requirements. Do not substitute conceptual mockups for actual screenshots.
+2. Recheck the published policy and in-app link immediately before closed-test submission, against the actual release and hosting evidence. The link was visible and launched Chrome on the debug emulator; Chrome first-run setup prevented verification of the final browser page on that emulator. Desktop HTTPS fetched the published page without authentication; geographic reach has not been independently tested.
+3. Review the prepared localized graphics and screenshots against the actual release before uploading them to Play. Verify the existing 512 × 512 Play icon against current requirements.
 4. Finalise the health disclaimer, and complete Console declarations. Record the release version, review date, public URL and actual verification results on ticket 03. The account, Play signing and final release are not yet established.
 
 Sources: [Google Play user data policy](https://support.google.com/googleplay/android-developer/answer/10144311), [Data safety definitions](https://support.google.com/googleplay/android-developer/answer/10787469), [Health content and services](https://support.google.com/googleplay/android-developer/answer/16679511), [Health apps declaration](https://support.google.com/googleplay/android-developer/answer/14738291), [Store listing fields](https://support.google.com/googleplay/android-developer/answer/9859152), [Preview assets](https://support.google.com/googleplay/android-developer/answer/9866151).
