@@ -6,7 +6,11 @@
 
 **Status:** ready-for-agent
 
-- [ ] Reassess changes since the previous focused review, including data handling, permissions, exported components and Setup links.
+- [x] Reassess changes since the previous focused review, including data handling, permissions, exported components and Setup links.
 - [ ] Generate the resolved Android release runtime dependency graph and check applicable versions against suitable advisory sources; repeat relevant JavaScript dependency checks.
 - [ ] Investigate applicable findings and document fixes or explicit risk decisions, along with review scope and limitations.
-- [ ] Record actual release artifact and signing checks that must be completed in ticket 05.
+- [x] Record actual release artifact and signing checks that must be completed in ticket 05.
+
+## Comments
+
+29 November 2026: [Partial review](../preparation/security-review.md) records the source reassessment, resolved Android graph, OSV finding and ticket 05 handoff. The npm advisory check was blocked by automatic approval review; the Okio finding still needs a tested fix or explicit owner risk decision. The dependency and findings criteria remain open.
