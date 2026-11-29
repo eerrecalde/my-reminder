@@ -187,7 +187,13 @@
     "duplicateMedicine": "Posible medicamento duplicado",
     "duplicateMessage": "Ya existe un elemento con el mismo nombre y horario. ¿Quieres añadir otro?",
     "duplicateCancel": "Cancelar",
-    "duplicateAdd": "Añadir de todos modos"
+    "duplicateAdd": "Añadir de todos modos",
+    "reviewName": "Nombre",
+    "reviewInstructions": "Indicaciones",
+    "reviewAlert": "Alerta",
+    "reviewDays": "Días",
+    "reviewMonthDay": "Día del mes",
+    "reviewInterval": "Cada {hours} horas"
   },
   "sound": {
     "alarm": "Sonido de alarma",

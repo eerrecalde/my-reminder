@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { finalDailyOccurrence, nextDailyOccurrences } from './dailySchedule';
 import {
   finalWeekdayOccurrence,
@@ -115,82 +115,122 @@ export function SetupReview({
           )
         : finalDailyOccurrence(times, endDate)
       : undefined;
+  const field = (label: string, value: string) => (
+    <View style={styles.field}>
+      <Text style={styles.fieldLabel}>{label}</Text>
+      <Text style={styles.value}>{value}</Text>
+    </View>
+  );
+
   return (
     <>
-      <Text style={styles.label}>
-        {type === 'medicine' ? t.medicine : t.reminder}
-      </Text>
-      <Text style={styles.label}>{name.trim()}</Text>
-      {type === 'medicine' && !!instructions.trim() && (
-        <Text style={styles.label}>{instructions.trim()}</Text>
-      )}
-      <Text style={styles.label}>
-        {mode === 'alarm' ? t.alarmMode : t.mode}
-      </Text>
-      <Text style={styles.label}>
-        {t[scheduleKind]}
-        {scheduleKind === 'once'
-          ? `: ${onceDate}, ${onceTime}`
-          : scheduleKind !== 'interval'
-          ? `: ${times.join(', ')}`
-          : `: ${intervalHours}h`}
-      </Text>
-      {scheduleKind !== 'once' && (
-        <Text style={styles.label}>
-          {t.startDate}: {startDate} · {t.endDate}: {endDate ?? t.noEnd}
+      <View style={styles.card}>
+        <Text accessibilityRole="header" style={styles.heading}>
+          {type === 'medicine' ? '💊 ' + t.medicine : '🕒 ' + t.reminder}
         </Text>
-      )}
-      {scheduleKind === 'weekday' && (
-        <Text style={styles.label}>
-          {weekdays.map(day => t.weekdays[day - 1]).join(', ')}
+        {field(t.reviewName, name.trim())}
+        {type === 'medicine' &&
+          !!instructions.trim() &&
+          field(t.reviewInstructions, instructions.trim())}
+      </View>
+      <View style={styles.card}>
+        <Text accessibilityRole="header" style={styles.heading}>
+          🕒 {t.schedule}
         </Text>
-      )}
-      {scheduleKind === 'interval' && (
-        <Text style={styles.label}>
-          {t.first}:{' '}
-          {anchor.toLocaleString(translations[language].locale, {
-            dateStyle: 'medium',
-            timeStyle: 'short',
-          })}
+        {field(t.reviewAlert, mode === 'alarm' ? t.alarm : t.notification)}
+        {field(
+          t.frequency,
+          scheduleKind === 'once'
+            ? `${t.once}: ${onceDate}, ${onceTime}`
+            : scheduleKind === 'interval'
+            ? t.reviewInterval.replace('{hours}', intervalHours)
+            : `${t[scheduleKind]}: ${times.join(', ')}`,
+        )}
+        {scheduleKind !== 'once' && (
+          <View style={styles.row}>
+            {field(t.startDate, startDate)}
+            {field(t.endDate, endDate ?? t.noEnd)}
+          </View>
+        )}
+        {scheduleKind === 'weekday' &&
+          field(
+            t.reviewDays,
+            weekdays.map(day => t.weekdays[day - 1]).join(', '),
+          )}
+        {scheduleKind === 'interval' &&
+          field(
+            t.first,
+            anchor.toLocaleString(translations[language].locale, {
+              dateStyle: 'medium',
+              timeStyle: 'short',
+            }),
+          )}
+        {scheduleKind === 'monthly' &&
+          field(
+            t.reviewMonthDay,
+            (monthlyDay === 'last' ? t.lastDay : monthlyDay) +
+              (monthlyDay !== 'last' && Number(monthlyDay) >= 29
+                ? ` · ${shortMonthPolicy === 'last' ? t.useLast : t.skipMonth}`
+                : ''),
+          )}
+      </View>
+      <View style={styles.card}>
+        <Text accessibilityRole="header" style={styles.heading}>
+          {scheduleKind === 'once' ? t.oncePreview : t.nextThree}
         </Text>
-      )}
-      {scheduleKind === 'monthly' && (
-        <Text style={styles.label}>
-          {monthlyDay === 'last' ? t.lastDay : `${t.monthDay}: ${monthlyDay}`}
-          {monthlyDay !== 'last' && Number(monthlyDay) >= 29
-            ? ` · ${shortMonthPolicy === 'last' ? t.useLast : t.skipMonth}`
-            : ''}
-        </Text>
-      )}
-      <Text accessibilityRole="header" style={styles.label}>
-        {scheduleKind === 'once' ? t.oncePreview : t.nextThree}
-      </Text>
-      {preview.map(date => (
-        <Text key={date.toISOString()} style={styles.label}>
-          {date.toLocaleString(translations[language].locale, {
-            dateStyle: 'full',
-            timeStyle: 'short',
-          })}
-        </Text>
-      ))}
-      {preview.length === 0 && <Text style={styles.label}>{t.none}</Text>}
-      {preview.length > 0 && final && (
-        <>
-          <Text accessibilityRole="header" style={styles.label}>
-            {t.final}
-          </Text>
-          <Text style={styles.label}>
-            {final.toLocaleString(translations[language].locale, {
+        {preview.map(date => (
+          <Text key={date.toISOString()} style={styles.occurrence}>
+            {date.toLocaleString(translations[language].locale, {
               dateStyle: 'full',
               timeStyle: 'short',
             })}
           </Text>
-        </>
-      )}
+        ))}
+        {preview.length === 0 && (
+          <Text style={styles.occurrence}>{t.none}</Text>
+        )}
+        {preview.length > 0 && final && (
+          <>
+            <Text accessibilityRole="header" style={styles.subheading}>
+              {t.final}
+            </Text>
+            <Text style={styles.occurrence}>
+              {final.toLocaleString(translations[language].locale, {
+                dateStyle: 'full',
+                timeStyle: 'short',
+              })}
+            </Text>
+          </>
+        )}
+      </View>
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  label: { color: '#162524', fontSize: 18, marginVertical: 8 },
+  card: {
+    backgroundColor: '#fff',
+    borderColor: '#e1e5dc',
+    borderWidth: 1,
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 12,
+  },
+  heading: {
+    color: '#162524',
+    fontSize: 19,
+    fontWeight: '700',
+    marginBottom: 16,
+  },
+  field: { flex: 1, marginBottom: 12 },
+  fieldLabel: { color: '#59685f', fontSize: 14, marginBottom: 4 },
+  value: { color: '#162524', fontSize: 18, fontWeight: '600' },
+  row: { flexDirection: 'row', gap: 12 },
+  occurrence: { color: '#162524', fontSize: 17, marginBottom: 12 },
+  subheading: {
+    color: '#162524',
+    fontSize: 17,
+    fontWeight: '700',
+    marginVertical: 8,
+  },
 });
