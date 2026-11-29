@@ -23,6 +23,9 @@ run_test() {
   [[ "$result" == *'OK (1 test)'* ]] || return 1
 }
 run_test prepare
+# The emulator lost a freshly granted notification permission across reboot.
+# Allow time for the grant to persist before testing recovery.
+sleep 20
 "$adb" -s "$ANDROID_SERIAL" reboot
 "$adb" -s "$ANDROID_SERIAL" wait-for-device
 for attempt in {1..120}; do
