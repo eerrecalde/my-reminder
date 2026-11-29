@@ -20,13 +20,13 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 (cd "$root/android" && ./gradlew -PbundleTestDebug :app:assembleDebug :app:assembleDebugAndroidTest)
 "$adb" -s "$ANDROID_SERIAL" install -r "$root/android/app/build/outputs/apk/debug/app-debug.apk"
 "$adb" -s "$ANDROID_SERIAL" install -r "$root/android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
-"$adb" -s "$ANDROID_SERIAL" shell pm grant com.myreminders android.permission.POST_NOTIFICATIONS
-"$adb" -s "$ANDROID_SERIAL" shell appops set com.myreminders SCHEDULE_EXACT_ALARM allow
-"$adb" -s "$ANDROID_SERIAL" shell appops set com.myreminders USE_FULL_SCREEN_INTENT allow
+"$adb" -s "$ANDROID_SERIAL" shell pm grant com.dingreminders android.permission.POST_NOTIFICATIONS
+"$adb" -s "$ANDROID_SERIAL" shell appops set com.dingreminders SCHEDULE_EXACT_ALARM allow
+"$adb" -s "$ANDROID_SERIAL" shell appops set com.dingreminders USE_FULL_SCREEN_INTENT allow
 "$adb" -s "$ANDROID_SERIAL" shell locksettings set-disabled false
 result="$(mktemp)"
 trap 'rm -f "$result"' EXIT
-"$adb" -s "$ANDROID_SERIAL" shell am instrument -w ${instrument_args[@]+"${instrument_args[@]}"} com.myreminders.test/androidx.test.runner.AndroidJUnitRunner | tee "$result"
+"$adb" -s "$ANDROID_SERIAL" shell am instrument -w ${instrument_args[@]+"${instrument_args[@]}"} com.dingreminders.test/androidx.test.runner.AndroidJUnitRunner | tee "$result"
 if ! grep -Eq '^OK \([1-9][0-9]* tests?\)' "$result"; then
   echo 'Android instrumentation tests failed or did not finish.' >&2
   exit 1

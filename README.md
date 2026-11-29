@@ -2,7 +2,7 @@
 
 An offline Android reminder app with medicine support, built with React Native, TypeScript and Kotlin. It supports Android 8.0 (API 26) and later. The app is named **Ding** in English and Spanish.
 
-Ding updates the existing My Reminders installation when signed with the same key, retaining reminders, schedules and settings.
+Ding uses the application ID `com.dingreminders`. There are no existing user installations requiring migration from the former `com.myreminders` ID; Android treats the two IDs as separate apps.
 
 ## Local setup
 
@@ -37,7 +37,7 @@ See the [React Native environment guide](https://reactnative.dev/docs/set-up-you
 
    ```sh
    adb install -r android/app/build/outputs/apk/release/app-release.apk
-   adb shell am start -W -n com.myreminders/.MainActivity
+   adb shell am start -W -n com.dingreminders/com.myreminders.MainActivity
    ```
 
    If multiple devices are listed, add `-s <serial>` after `adb` in both commands. Check that **Ding** is visible in the app. This APK runs independently of Metro.

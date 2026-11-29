@@ -119,7 +119,7 @@ android {
 
     namespace "com.myreminders"
     defaultConfig {
-        applicationId "com.myreminders"
+        applicationId "com.dingreminders"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"

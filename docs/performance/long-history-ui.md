@@ -15,7 +15,7 @@ adb -s emulator-5554 shell am instrument -w \
   -e class com.myreminders.LongHistoryUiBenchmark \
   -e longHistoryUiBenchmark true \
   -e confirmDisposableAvd pill_reminder_test \
-  com.myreminders.test/androidx.test.runner.AndroidJUnitRunner
+  com.dingreminders.test/androidx.test.runner.AndroidJUnitRunner
 adb -s emulator-5554 logcat -d -s LongHistoryUiBenchmark:I '*:S'
 ```
 
