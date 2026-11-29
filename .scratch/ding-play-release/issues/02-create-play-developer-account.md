@@ -20,4 +20,8 @@
 - [Device verification](https://support.google.com/googleplay/android-developer/answer/14316361?hl=en) requires a non-rooted physical Android mobile device running Android 10 or later. From Play Console Home, open the device verification task, scan its QR code, sign in to the Play Console mobile app as the account owner, select the developer account and follow Verify. Google says the task disappears when complete.
 - [New personal accounts](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en) must run a closed test with at least 12 testers opted in continuously for 14 days before applying for production access. App setup and Google's approval remain separate requirements; ticket 07 covers the closed test.
 
-The account has not been created or verified in this work. Emiliano must complete the registration, payment, identity and device verification himself, then report only the account's verification state and any remaining Console tasks or restrictions. Do not record credentials, verification codes, identity documents, payment details or account identifiers here.
+Do not record credentials, verification codes, identity documents, payment details or account identifiers here.
+
+### Owner update — identity verification pending
+
+Emiliano reports that he completed registration and that Google is verifying his identity. Identity approval and the account's readiness to submit apps are not yet confirmed. Device verification and any remaining Console restrictions have not been independently confirmed. Recheck the Console after Google finishes its review before completing this ticket.
