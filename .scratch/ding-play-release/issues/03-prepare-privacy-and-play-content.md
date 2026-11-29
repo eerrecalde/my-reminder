@@ -11,3 +11,7 @@
 - [ ] Prepare English and Spanish listing content and assets using the established Ding branding and an accurate Reminder and Medicine description.
 - [ ] Prepare Data safety and health declaration answers and identify the support email with Emiliano; record any remaining steps requiring account access.
 - [ ] Verify privacy policy availability and content against the release before closed-test submission; record review limitations.
+
+## Comments
+
+29 November 2026: Draft audit, policy, bilingual listing copy and declaration guidance are in [preparation/privacy-and-play-draft.md](../preparation/privacy-and-play-draft.md). The public support address is under discussion. The resolved offline release runtime classpath was inspected but its SDK data practices and the actual release have not been verified. The public policy, in-app access, localized screenshot assets and final declarations remain outstanding. No acceptance criterion is yet verified in full.
