@@ -1,6 +1,7 @@
 // Run with the Playwright browser tool against the local web server.
 async page => {
   const assert = (condition, message) => { if (!condition) throw new Error(message); };
+  await page.setViewportSize({ width: 390, height: 700 });
   await page.goto('http://127.0.0.1:8765/create/');
   await page.selectOption('#language', 'es');
   await page.getByRole('button', { name: 'Continuar' }).click();
@@ -20,12 +21,17 @@ async page => {
   await page.getByRole('button', { name: 'Crear enlace' }).click();
   const original = await page.locator('#link').inputValue();
   await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async text => { window.copiedLink = text; } } }));
+  await page.getByRole('button', { name: 'Copiar enlace' }).scrollIntoViewIfNeeded();
+  const beforeCopy = await page.evaluate(() => window.scrollY);
   await page.getByRole('button', { name: 'Copiar enlace' }).click();
   assert(await page.evaluate(() => window.copiedLink) === original, 'clipboard success');
   assert((await page.getByRole('status').innerText()).includes('copiado'), 'copy confirmation');
+  assert(await page.evaluate(() => window.scrollY) === beforeCopy, 'copy keeps the confirmation in view');
+  assert(await page.getByRole('button', { name: 'Copiar enlace' }).evaluate(el => el === document.activeElement), 'copy keeps keyboard focus');
   await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => { throw Error('denied'); } } }));
   await page.getByRole('button', { name: 'Copiar enlace' }).click();
   assert(await page.locator('#link').evaluate(el => el.selectionStart === 0 && el.selectionEnd === el.value.length), 'manual copy selection');
+  assert((await page.getByRole('status').innerText()) === '', 'failed copy clears the previous confirmation');
   assert(original.includes('type=reminder') && original.includes('mode=notification'), 'Reminder link');
   await page.goto('http://127.0.0.1:8765/create/');
   await page.getByLabel('Medicine', { exact: true }).check();

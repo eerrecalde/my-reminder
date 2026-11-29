@@ -34,7 +34,7 @@ const app = document.getElementById('app');
 const languageSelect = document.getElementById('language');
 const escape = (value) => value.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function render() {
-    var _a, _b;
+    var _a, _b, _c;
     const t = words[language];
     const s = scheduleWords[language];
     document.documentElement.lang = language;
@@ -49,7 +49,7 @@ function render() {
         content = `<fieldset><legend>${t.alert}</legend>${creationRules_1.alertModes.map(value => radio('mode', value, t[value], state.mode === value)).join('')}</fieldset><p class="note">${t.sound}</p>`;
     if (step >= 3)
         content = `<h2>${step === 3 ? t.review : t.link}</h2><dl><dt>${t.kind}</dt><dd>${t[state.type]}</dd><dt>${t.name}</dt><dd>${escape(state.name.trim())}</dd>${state.type === 'medicine' && state.instructions.trim() ? `<dt>${t.instructions}</dt><dd>${escape(state.instructions.trim())}</dd>` : ''}<dt>${t.when}</dt><dd>${schedule === 'once' ? `${escape(state.date)} · ${escape(state.time)}` : `${s[schedule]}${schedule === 'monthly' ? ` · ${monthlyDay === 'last' ? s.lastDay : `${s.monthDay}: ${escape(monthlyDay)}${Number(monthlyDay) >= 29 ? ` · ${s[shortMonthPolicy]}` : ''}`}` : ''}${schedule === 'weekday' ? ` · ${weekdays.map(day => s.weekdays[day - 1]).join(', ')}` : ''}<br>${escape(startDate)}${endDate ? ` – ${escape(endDate)}` : ''}<br>${schedule === 'interval' ? `${escape(intervalHours)} h · ${escape(anchorDate)} ${escape(anchorTime)}` : times.map(escape).join(', ')}`} </dd><dt>${t.alert}</dt><dd>${t[state.mode]}</dd></dl><p class="note">${t.local} ${t.sound}</p><p>${t.privacy}</p><p>${t.save}</p>${step === 4 ? `<label for="link">${t.link}</label><textarea class="link" id="link" readonly>${escape(link())}</textarea><p>${t.manual}</p><p class="status" role="status">${copied ? t.copied : ''}</p>` : ''}`;
-    app.innerHTML = `<div class="card"><div class="eyebrow">${t.step} ${Math.min(step + 1, 4)} ${t.of} 4</div><h1 tabindex="-1">${t.title}</h1><p class="intro">${t.intro}</p><div class="progress" aria-hidden="true">${[0, 1, 2, 3].map(i => `<span class="${i <= step ? 'active' : ''}"></span>`).join('')}</div><form novalidate>${content}<p id="error" class="error" role="alert">${error}</p><div class="actions">${step > 0 ? `<button type="button" class="secondary" id="back">${step === 4 ? t.edit : t.back}</button>` : ''}<button type="submit">${step < 3 ? t.next : step === 3 ? t.make : t.copy}</button></div></form></div>`;
+    app.innerHTML = `<div class="card"><div class="eyebrow">${t.step} ${Math.min(step + 1, 4)} ${t.of} 4</div><h1 tabindex="-1">${t.title}</h1><p class="intro">${t.intro}</p><div class="progress" aria-hidden="true">${[0, 1, 2, 3].map(i => `<span class="${i <= step ? 'active' : ''}"></span>`).join('')}</div><form novalidate>${content}<p id="error" class="error" role="alert">${error}</p><div class="actions">${step > 0 ? `<button type="button" class="secondary" id="back">${step === 4 ? t.edit : t.back}</button>` : ''}<button type="${step === 4 ? 'button' : 'submit'}"${step === 4 ? ' id="copy"' : ''}>${step < 3 ? t.next : step === 3 ? t.make : t.copy}</button></div></form></div>`;
     app.querySelectorAll('input, textarea:not([readonly])').forEach(el => el.addEventListener('input', () => {
         var _a, _b, _c, _d;
         if (el.name === 'type') {
@@ -100,7 +100,20 @@ function render() {
     (_a = app.querySelector('#add-time')) === null || _a === void 0 ? void 0 : _a.addEventListener('click', () => { var _a; times.push(''); render(); (_a = app.querySelector(`#time-${times.length - 1}`)) === null || _a === void 0 ? void 0 : _a.focus(); });
     app.querySelectorAll('.remove-time').forEach(button => button.addEventListener('click', () => { var _a; times.splice(Number(button.dataset.index), 1); render(); (_a = app.querySelector('#add-time')) === null || _a === void 0 ? void 0 : _a.focus(); }));
     (_b = app.querySelector('#back')) === null || _b === void 0 ? void 0 : _b.addEventListener('click', () => { var _a; step--; error = ''; errorField = ''; copied = false; render(); (_a = app.querySelector('h1')) === null || _a === void 0 ? void 0 : _a.focus(); });
-    app.querySelector('form').addEventListener('submit', async (event) => {
+    (_c = app.querySelector('#copy')) === null || _c === void 0 ? void 0 : _c.addEventListener('click', async () => {
+        const status = app.querySelector('.status');
+        copied = false;
+        status.textContent = '';
+        try {
+            await navigator.clipboard.writeText(link());
+            copied = true;
+            status.textContent = t.copied;
+        }
+        catch {
+            app.querySelector('#link').select();
+        }
+    });
+    app.querySelector('form').addEventListener('submit', event => {
         var _a, _b;
         event.preventDefault();
         if (step === 0 && !(0, creationRules_1.hasReminderName)(state.name))
@@ -132,16 +145,6 @@ function render() {
         else if (step === 1 && schedule !== 'once' && schedule !== 'interval' && (!times.length || times.some(time => !(0, dailySchedule_1.isDailyTime)(time)) || new Set(times).size !== times.length)) {
             error = s.errorTimes;
             errorField = 'time-0';
-        }
-        else if (step === 4) {
-            try {
-                await navigator.clipboard.writeText(link());
-                copied = true;
-            }
-            catch {
-                app.querySelector('#link').select();
-                return;
-            }
         }
         else {
             step++;
