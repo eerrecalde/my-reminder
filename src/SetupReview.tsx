@@ -147,10 +147,10 @@ export function SetupReview({
             : `${t[scheduleKind]}: ${times.join(', ')}`,
         )}
         {scheduleKind !== 'once' && (
-          <View style={styles.row}>
+          <>
             {field(t.startDate, startDate)}
             {field(t.endDate, endDate ?? t.noEnd)}
-          </View>
+          </>
         )}
         {scheduleKind === 'weekday' &&
           field(
@@ -225,7 +225,6 @@ const styles = StyleSheet.create({
   field: { flex: 1, marginBottom: 12 },
   fieldLabel: { color: '#59685f', fontSize: 14, marginBottom: 4 },
   value: { color: '#162524', fontSize: 18, fontWeight: '600' },
-  row: { flexDirection: 'row', gap: 12 },
   occurrence: { color: '#162524', fontSize: 17, marginBottom: 12 },
   subheading: {
     color: '#162524',
