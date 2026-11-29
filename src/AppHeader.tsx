@@ -8,7 +8,7 @@ type Action = { kind: 'back' | 'settings'; label: string; onPress: () => void };
 export function AppHeader({ action }: { action?: Action; language: keyof typeof translations }) {
   return (
     <View style={styles.header}>
-      <View style={[styles.brandPosition, action?.kind === 'back' && styles.brandWithBack]} pointerEvents="none">
+      <View style={styles.brandPosition} pointerEvents="none">
         <View style={styles.brand}>
           <Text style={styles.brandText} numberOfLines={1}>ding</Text>
           <Image
@@ -56,7 +56,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  brandWithBack: { left: 110, alignItems: 'stretch' },
   brand: { flexDirection: 'row', alignItems: 'center', flexShrink: 1 },
   bell: { width: 30, height: 30 },
   brandText: { color: '#17231a', fontSize: 20, fontFamily: 'urw_gothic_demi', includeFontPadding: false },
