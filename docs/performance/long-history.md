@@ -27,10 +27,10 @@ family's use. The date and timezone are recorded for comparisons.
    adb -s emulator-5554 emu avd name
    adb -s emulator-5554 install -r android/app/build/outputs/apk/debug/app-debug.apk
    adb -s emulator-5554 install -r android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-   adb -s emulator-5554 shell pm clear com.myreminders
-   adb -s emulator-5554 shell pm grant com.myreminders android.permission.POST_NOTIFICATIONS
-   adb -s emulator-5554 shell appops set com.myreminders SCHEDULE_EXACT_ALARM allow
-   adb -s emulator-5554 shell appops set com.myreminders USE_FULL_SCREEN_INTENT allow
+   adb -s emulator-5554 shell pm clear com.dingreminders
+   adb -s emulator-5554 shell pm grant com.dingreminders android.permission.POST_NOTIFICATIONS
+   adb -s emulator-5554 shell appops set com.dingreminders SCHEDULE_EXACT_ALARM allow
+   adb -s emulator-5554 shell appops set com.dingreminders USE_FULL_SCREEN_INTENT allow
    ```
 3. Record the source commit, emulator model, API, timezone, clock, host and
    build variant. Run:
@@ -41,7 +41,7 @@ family's use. The date and timezone are recorded for comparisons.
      -e class com.myreminders.LongHistoryBenchmark \
      -e longHistoryBenchmark true \
      -e confirmDisposableAvd pill_reminder_test \
-     com.myreminders.test/androidx.test.runner.AndroidJUnitRunner
+     com.dingreminders.test/androidx.test.runner.AndroidJUnitRunner
    adb -s emulator-5554 logcat -d -s LongHistoryBenchmark:I '*:S'
    ```
 
@@ -50,7 +50,7 @@ family's use. The date and timezone are recorded for comparisons.
    The confirmation is supplied by the operator, so verify the actual AVD
    name with `adb -s emulator-5554 emu avd name` before proceeding. It leaves the
    synthetic data and scheduled alarms for inspection. After measurements run
-   `adb -s emulator-5554 shell pm clear com.myreminders` on the confirmed
+   `adb -s emulator-5554 shell pm clear com.dingreminders` on the confirmed
    disposable emulator. Android removes the app's data and scheduled alarms.
 4. Log `recovery_ms`, `occurrence_read_ms`, `scheduling_ms`, occurrence and
    item counts. Recovery is a **direct call** to the recovery method, not an
