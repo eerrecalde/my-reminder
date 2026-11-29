@@ -17,6 +17,12 @@ A fresh `:app:processReleaseMainManifest` with the signing validation task expli
 
 [Surge's policy](https://surge.sh/privacy) describes logging information available in HTTPS requests and retaining some logs for abuse mitigation; it does not resolve whether query strings are stored for this particular deployment. Because Setup URLs can contain medicine details, the published policy appropriately warns that the address can reach Surge and intermediaries. Do not infer deletion timing or claim the URL cannot be logged. No request was sent to Surge on the owner's behalf.
 
+### Disposable-key release build check — 29 November 2026
+
+At source commit `15e47ccd7a67bd4e260c5eb12a0dbf0bd6418658`, `:app:assembleRelease --offline` succeeded with JDK 17, Android SDK 37 and a newly generated **disposable test key**, not Emiliano's release key or Play App Signing. The resulting test APK (SHA-256 `3271409cf131a7c1f6cdc26a19a3013cadbd86aa7eb8c0caf077e311fdc416c8`) verified with the disposable certificate (`CN=Disposable test only`) and reported application ID `com.dingreminders`, version code 3 and version name 1.0.2. On the disposable Android 16 `pill_reminder_test` emulator it launched and displayed the proposed name and instructions from an explicitly targeted synthetic Medicine Setup link. This was not a verified App Link resolution test, a network-data audit, an actual alarm delivery test, or a Play installation. The emulator-wide capture could not reliably attribute traffic to this app; no conclusion about network collection is drawn. The test key, capture and test-signed APK were removed after the check.
+
+Revisit ticket 03 as the later work supplies evidence: ticket 04 for the actual release security/dependency assessment, ticket 05 for the Play-delivered build, and ticket 06 for the final Setup-link hosting, association and fallback. Reconcile disclosures with those results and recheck the policy immediately before closed-test submission (ticket 07). Those dependencies do not imply that all preliminary work in 03 was blocked.
+
 ### Working answers for the Play Console
 
 These are evidence-based candidates, **not a final submission**. Google defines [collection and sharing](https://support.google.com/googleplay/android-developer/answer/10787469) in terms of off-device transmission and transfers to third parties, including SDKs. Its user-initiated-action exception can exempt an expected transfer from the *sharing* disclosure; it does not by itself prove that all other collection or hosting activity is exempt.
