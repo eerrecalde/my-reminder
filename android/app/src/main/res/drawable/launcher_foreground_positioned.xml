@@ -1,0 +1,7 @@
+<!-- Relative insets keep the approved offset proportional across icon sizes. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@mipmap/ic_launcher_foreground"
+    android:insetLeft="3.21%"
+    android:insetRight="-3.21%"
+    android:insetTop="1.48%"
+    android:insetBottom="-1.48%" />
