@@ -107,7 +107,9 @@
     "alarmChannelHelp": "Revisa la configuración de notificaciones de las alarmas afectadas.",
     "alarmChannelBlocked": "La notificación y la pantalla de alarma están bloqueadas. El sonido de alarma aún podría sonar.",
     "alarmChannelReduced": "La pantalla de alarma podría no aparecer con esta configuración de notificaciones.",
-    "alarmReminderReduced": "La pantalla de alarma podría no aparecer y el sonido de alarma podría silenciarse con esta configuración de notificaciones."
+    "alarmReminderReduced": "La pantalla de alarma podría no aparecer y el sonido de alarma podría silenciarse con esta configuración de notificaciones.",
+    "privacyPolicy": "Política de privacidad",
+    "medicalDisclaimer": "Ding no es un dispositivo médico y no diagnostica, trata, cura ni previene ninguna enfermedad. Consulta a un profesional de la salud para recibir asesoramiento médico, un diagnóstico o tratamiento."
   },
   "setup": {
     "once": "Una vez",

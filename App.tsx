@@ -1179,6 +1179,12 @@ export default function App() {
                   />
                   <Text style={styles.accessFoot}>{t.explanation}</Text>
                   <Text style={styles.accessFoot}>{t.storage}</Text>
+                  <Text style={styles.accessFoot}>{t.medicalDisclaimer}</Text>
+                  <PillAction
+                    secondary
+                    title={t.privacyPolicy}
+                    onPress={() => Linking.openURL('https://ding-reminders.surge.sh/privacy').catch(() => setError(t.error))}
+                  />
                   <LanguageSelector
                     title={t.language}
                     systemDefault={t.systemDefault}
