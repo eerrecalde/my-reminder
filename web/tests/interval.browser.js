@@ -20,7 +20,6 @@ async page => {
     await page.getByRole('button', { name: es ? 'Continuar' : 'Continue' }).click();
     await page.getByRole('button', { name: es ? 'Continuar' : 'Continue' }).click();
     if (!(await page.locator('dl').innerText()).includes('2024-03-11 02:30')) throw Error('anchor review');
-    await page.getByRole('button', { name: es ? 'Crear enlace' : 'Create link' }).click();
     const link = await page.locator('#link').inputValue();
     const params = new URL(link).searchParams;
     if (params.get('hours') !== '8' || params.get('anchor') !== '2024-03-11T02:30' || params.get('end') !== '2024-03-12') throw Error('interval link');

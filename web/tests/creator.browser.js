@@ -18,7 +18,6 @@ async page => {
   await page.locator('#time').fill('10:15');
   await page.getByRole('button', { name: 'Continuar' }).click();
   await page.getByRole('button', { name: 'Continuar' }).click();
-  await page.getByRole('button', { name: 'Crear enlace' }).click();
   const original = await page.locator('#link').inputValue();
   await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async text => { window.copiedLink = text; } } }));
   await page.getByRole('button', { name: 'Copiar enlace' }).scrollIntoViewIfNeeded();
@@ -44,14 +43,11 @@ async page => {
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByLabel('Alarm', { exact: true }).check();
   await page.getByRole('button', { name: 'Continue' }).click();
-  await page.getByRole('button', { name: 'Create link' }).click();
   const medicine = await page.locator('#link').inputValue();
   assert(medicine.includes('Caf%C3%A9%20%26%20tea') && medicine.includes('mode=alarm'), 'English Medicine link');
-  await page.getByRole('button', { name: 'Edit proposal' }).click();
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Back' }).click();
   await page.getByLabel('Name', { exact: true }).fill('Changed');
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Continue' }).click();
-  await page.getByRole('button', { name: 'Create link' }).click();
   assert((await page.locator('#link').inputValue()).includes('name=Changed') && medicine.includes('Caf%C3%A9'), 'editing creates an independent link');
   return 'English and Spanish flows, keyboard, editing, validation and clipboard paths passed';
 }

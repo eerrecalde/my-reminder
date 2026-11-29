@@ -23,7 +23,6 @@ async page => {
     await page.getByRole('button', { name: text('Continue', 'Continuar') }).click();
     await page.getByRole('button', { name: text('Continue', 'Continuar') }).click();
     if (!(await page.locator('dl').innerText()).includes(text('Skip the month', 'Omitir el mes'))) throw Error('monthly review');
-    await page.getByRole('button', { name: text('Create link', 'Crear enlace') }).click();
     const link = await page.locator('#link').inputValue();
     const params = new URL(link).searchParams;
     if (params.get('schedule') !== 'monthly' || params.get('day') !== '31' || params.get('shortMonth') !== 'skip' || params.get('times') !== '08:00,20:00' || params.get('end') !== '2024-02-29') throw Error('monthly link');
@@ -35,13 +34,11 @@ async page => {
     await page.getByRole('button', { name: text('Copy link', 'Copiar enlace') }).click();
     if (!(await page.locator('#link').evaluate(el => el.selectionStart === 0 && el.selectionEnd === el.value.length))) throw Error('manual copy');
     if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) throw Error('overflow');
-    await page.getByRole('button', { name: text('Edit proposal', 'Editar propuesta') }).click();
     await page.getByRole('button', { name: text('Back', 'Atrás') }).click();
     await page.getByRole('button', { name: text('Back', 'Atrás') }).click();
     await page.getByLabel(text('Last day of the month', 'Último día del mes')).check();
     await page.getByRole('button', { name: text('Continue', 'Continuar') }).click();
     await page.getByRole('button', { name: text('Continue', 'Continuar') }).click();
-    await page.getByRole('button', { name: text('Create link', 'Crear enlace') }).click();
     if (new URL(await page.locator('#link').inputValue()).searchParams.get('day') !== 'last') throw Error('last day link');
   }
   return 'Monthly review, validation, keyboard and copy passed in both languages';
