@@ -33,8 +33,8 @@ test.each(['en', 'es'] as const)(
       view = ReactTestRenderer.create(<App />);
     });
     const copy = translations[language].setup;
-    expect(view.root.findAllByType(Text).some(node => Array.isArray(node.props.children) && node.props.children.join('') === `${copy.weekday}: 08:00, 18:30`)).toBe(true);
-    expect(view.root.findAllByType(Text).some(node => node.props.children.join?.('') === `${copy.startDate}: 2000-01-01 · ${copy.endDate}: ${copy.noEnd}`)).toBe(true);
+    expect(view.root.findAllByType(Text).some(node => node.props.children === `${copy.weekday}: 08:00, 18:30`)).toBe(true);
+    expect(view.root.findAllByType(Text).map(node => node.props.children)).toEqual(expect.arrayContaining([copy.startDate, '2000-01-01', copy.endDate, copy.noEnd]));
     expect(
       view.root
         .findAllByType(Text)
@@ -90,7 +90,7 @@ test.each(['en', 'es'] as const)('a web-generated daily schedule is retained in 
   const copy = translations[language].setup;
   const texts = view.root.findAllByType(Text).map(node => Array.isArray(node.props.children) ? node.props.children.join('') : node.props.children);
   expect(texts).toContain(`${copy.daily}: 09:00, 21:00`);
-  expect(texts).toContain(`${copy.startDate}: 2099-02-28 · ${copy.endDate}: 2099-03-01`);
+  expect(texts).toEqual(expect.arrayContaining([copy.startDate, '2099-02-28', copy.endDate, '2099-03-01']));
   await ReactTestRenderer.act(() => view.unmount());
   jest.restoreAllMocks();
 });

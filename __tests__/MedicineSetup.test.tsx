@@ -261,7 +261,7 @@ test('creates a reminder without medicine instructions', async () => {
   expect(
     view.root
       .findAllByType(Text)
-      .some(text => text.props.children === 'Reminder'),
+      .some(text => text.props.children === '🕒 Reminder'),
   ).toBe(true);
   await press('Save reminder');
   expect(save).toHaveBeenCalledWith(
@@ -327,7 +327,7 @@ test.each(['Reminder', 'Medicine'])(
     expect(
       view.root
         .findAllByType(Text)
-        .some(t => t.props.children === 'Reminder: Alarm'),
+        .some(t => t.props.children === 'Alarm'),
     ).toBe(true);
     await press(type === 'Medicine' ? 'Save medicine' : 'Save reminder');
     expect(save).toHaveBeenCalledWith(

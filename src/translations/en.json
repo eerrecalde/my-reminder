@@ -187,7 +187,13 @@
     "duplicateMedicine": "Possible duplicate medicine",
     "duplicateMessage": "An item with the same name and schedule already exists. Add another?",
     "duplicateCancel": "Cancel",
-    "duplicateAdd": "Add anyway"
+    "duplicateAdd": "Add anyway",
+    "reviewName": "Name",
+    "reviewInstructions": "Instructions",
+    "reviewAlert": "Alert",
+    "reviewDays": "Days",
+    "reviewMonthDay": "Day of month",
+    "reviewInterval": "Every {hours} hours"
   },
   "sound": {
     "alarm": "Alarm sound",
