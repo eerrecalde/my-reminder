@@ -71,7 +71,7 @@ class CreateEditIntegrationTest {
         if (find { it.isClickable && it.isVisibleToUser && it.contentDescription?.toString() == label } != null) return
         val scroll = find { it.isScrollable && it.isVisibleToUser }
         assertNotNull("Scrollable setup screen for $label", scroll)
-        assertTrue("Scroll to $label", scroll!!.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD))
+        scroll!!.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
         automation.waitForIdle(300, 5_000)
       }
       throw AssertionError("Timed out scrolling to $label")
@@ -117,6 +117,8 @@ class CreateEditIntegrationTest {
       chooseTime(createdTime)
       scrollTo("Review")
       click("Review")
+      text("Next three reminders")
+      scrollTo("Save reminder")
       click("Save reminder")
       remindersTab()
       text(createdName)
@@ -140,6 +142,8 @@ class CreateEditIntegrationTest {
       chooseTime(editedTime)
       scrollTo("Review")
       click("Review")
+      text("Next three reminders")
+      scrollTo("Save reminder")
       click("Save reminder")
       remindersTab()
       text(editedName)
