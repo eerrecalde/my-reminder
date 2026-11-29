@@ -1,19 +1,19 @@
 # Ding Play privacy and listing preparation — draft
 
-Reviewed 29 November 2026 against repository commit `58853ab`. This is preparation, not a final policy, declaration, or approval. The actual Play release, SDKs, hosting practices, support contact and public policy must be verified before submission. Contact provisionally proposed: eerrecalde@gmail.com; owner considering a separate public address.
+Reviewed 29 November 2026 against repository commit `58853ab`. This is preparation, not a final policy, declaration, or approval. The actual Play release, SDKs, hosting practices, support contact and public policy must be verified before submission. Public support and privacy contact confirmed by Emiliano: emierredevelopment@gmail.com.
 
 ## Evidence and limitations
 
 - `android/app/src/main/java/com/myreminders/MedicineRepository.kt` stores names, instructions, schedule and occurrence/outcome records in app-private SQLite. Preferences include language, sound and access settings. Deleting an item marks it deleted; clearing history sets a flag. Neither is evidence of immediate physical deletion. Uninstall or clearing app storage removes local app data; there is no supported restore. Manifest sets `allowBackup=false`. Android's sandbox is the primary access boundary; there is no application-level encryption evidenced in the earlier review.
 - `src/MedicineSetup.tsx` uses Android's share sheet to share a Setup link. `src/setupLink.ts` encodes the proposed name, type, instructions and schedule in the URL. Anyone receiving or observing the URL can read it; a recipient must review before saving. The selected sharing app and recipient have their own practices. A browser opening the URL can send the query string to `ding-reminders.surge.sh`, potentially exposing it to the hosting provider and intermediary services. `web/setup.html` sets `no-referrer`; that does not prevent the initial request from reaching the host. [Surge’s privacy policy](https://surge.sh/privacy) says request logs can include information available in HTTPS requests, such as IP address, endpoints and user agent, and describes variable retention and limited abuse-related third-party sharing. It does not establish whether this deployment logs query strings. Confirm actual logging, retention and subprocessors with the provider; do not claim the host never sees or retains URLs. The existing fallback downloads an APK, not a Play installation; ticket 06 owns this change.
 - The source manifest grants INTERNET. Source search and the prior `docs/security/private-family-review.md` did not identify app-owned network calls or analytics; this does not establish absence of transmission by bundled libraries, Android, Google Play, or services. Direct JS dependencies are React, React Native, safe-area-context, SVG and lucide; this is not a resolved Android runtime dependency or SDK data-handling audit. The offline `releaseRuntimeClasspath` report succeeded on 29 November: it includes React Android 0.88.1, Hermes 260318099.0.5, Fresco 3.7.0 and OkHttp 4.9.2 alongside AndroidX and other dependencies. This inventory alone does not establish their runtime data handling. No release runtime traffic capture or release bundle inspection has been performed. Do not submit a definitive no-collection/no-sharing answer based on this evidence.
-- Notifications may show names and instructions under device notification settings; the Alarm screen uses generic locked-screen content. Android and selected external apps process information needed for their functions. Support emails are received and retained through the email provider; establish the owner's actual handling and retention policy.
+- Notifications may show names and instructions under device notification settings; the Alarm screen uses generic locked-screen content. Android and selected external apps process information needed for their functions. Support emails are received and retained through the email provider; Emiliano chose to keep support emails while needed to handle support, then delete them.
 
 ## Privacy policy draft — not ready to publish
 
 # Ding privacy policy
 
-Ding is a Reminder and Medicine scheduling app provided by Emiliano Errecalde. Privacy questions: [PUBLIC SUPPORT EMAIL TO CONFIRM].
+Ding is a Reminder and Medicine scheduling app provided by Emiliano Errecalde. Privacy questions: emierredevelopment@gmail.com.
 
 Ding lets you enter reminder names, medicine instructions, schedules and responses to reminders. Medicine information can reveal health information. The app uses these details to schedule alerts and show your history, and stores them in app-private storage on your device. Language and sound preferences are also stored locally. Android notifications may display reminder names or instructions according to your device settings; other people with access to your device may see them.
 
@@ -21,11 +21,11 @@ You can choose to share a Setup link using another app. The link contains the pr
 
 Ding uses Android's app sandbox to restrict normal access to its stored data. The app does not provide its own data encryption or a restore service. Device access, a compromised device, or another app you choose to share with can expose information. Android backup for the app is disabled. Uninstalling Ding or clearing its app storage removes its locally stored data; there is no supported recovery. Deleting a reminder or clearing history in the app can hide records without immediately erasing all underlying data. Copies already shared, browser or host records, and messages you send to support are controlled separately.
 
-If you contact support, your email and any information you include are used to respond. [CONFIRM EMAIL PROVIDER, RETENTION, AND DELETION PRACTICES.] [COMPLETE DISCLOSURES FOR RELEASE SDKs AND HOSTING AFTER AUDIT.] This policy may be updated as Ding changes.
+If you contact support, your email and any information you include are used to respond. Support messages are kept while needed to handle the enquiry, then deleted. Email is processed by Gmail. [COMPLETE DISCLOSURES FOR RELEASE SDKs AND HOSTING AFTER AUDIT.] This policy may be updated as Ding changes.
 
 ## Play listing drafts
 
-App name in both locales: **Ding**. Support email: [TO CONFIRM].
+App name in both locales: **Ding**. Support email: emierredevelopment@gmail.com.
 
 ### English (UK)
 
@@ -63,9 +63,9 @@ Ding no es un dispositivo médico y no diagnostica, trata, cura ni previene ning
 
 ## Remaining release gates
 
-1. Confirm public support address, email handling/retention, hosting/provider logs and retention, and actual release runtime SDK data practices. Inspect release manifest and bundle and capture representative release network traffic where necessary. Reconcile all disclosures with evidence.
+1. Confirm hosting/provider logs and retention, and actual release runtime SDK data practices. Inspect release manifest and bundle and capture representative release network traffic where necessary. Reconcile all disclosures with evidence.
 2. Finalise and publish an accurate non-editable HTML privacy policy on a stable HTTPS URL, without login or geoblocking. Add a policy link or text within the app and verify both public and in-app accessibility. Existing source has no established policy link. Recheck immediately before closed-test submission.
 3. Prepare a 1024 × 500 feature graphic and at least two representative actual app screenshots in each locale, using synthetic data, and validate all assets against current Play requirements. Existing `assets/google-play-icon.png` is 512 × 512; verify it meets Play icon requirements. Do not substitute conceptual mockups for actual screenshots.
-4. Finalise the support contact and health disclaimer with the owner, and complete Console declarations. Record the release version, review date, public URL and actual verification results on ticket 03. The account, Play signing and final release are not yet established.
+4. Finalise the health disclaimer, and complete Console declarations. Record the release version, review date, public URL and actual verification results on ticket 03. The account, Play signing and final release are not yet established.
 
 Sources: [Google Play user data policy](https://support.google.com/googleplay/android-developer/answer/10144311), [Data safety definitions](https://support.google.com/googleplay/android-developer/answer/10787469), [Health content and services](https://support.google.com/googleplay/android-developer/answer/16679511), [Health apps declaration](https://support.google.com/googleplay/android-developer/answer/14738291), [Store listing fields](https://support.google.com/googleplay/android-developer/answer/9859152), [Preview assets](https://support.google.com/googleplay/android-developer/answer/9866151).

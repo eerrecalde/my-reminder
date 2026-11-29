@@ -14,4 +14,4 @@
 
 ## Comments
 
-29 November 2026: Draft audit, policy, bilingual listing copy and declaration guidance are in [preparation/privacy-and-play-draft.md](../preparation/privacy-and-play-draft.md). The public support address is under discussion. The resolved offline release runtime classpath was inspected but its SDK data practices and the actual release have not been verified. The public policy, in-app access, localized screenshot assets and final declarations remain outstanding. No acceptance criterion is yet verified in full.
+29 November 2026: Draft audit, policy, bilingual listing copy and declaration guidance are in [preparation/privacy-and-play-draft.md](../preparation/privacy-and-play-draft.md). Emiliano confirmed the public support address is emierredevelopment@gmail.com; support emails will be kept while needed for support, then deleted. The resolved offline release runtime classpath was inspected but its SDK data practices and the actual release have not been verified. The public policy, in-app access, localized screenshot assets and final declarations remain outstanding. No acceptance criterion is yet verified in full.
