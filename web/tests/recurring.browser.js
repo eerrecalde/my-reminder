@@ -14,7 +14,6 @@ async page => {
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('button', { name: 'Continue' }).click();
   assert((await page.locator('dl').innerText()).includes('Monday'), 'weekday review');
-  await page.getByRole('button', { name: 'Create link' }).click();
   const link = new URL(await page.locator('#link').inputValue());
   assert(link.searchParams.get('schedule') === 'weekday' && link.searchParams.get('weekdays') === '1,5' && link.searchParams.get('times') === '08:00,18:30' && link.searchParams.get('end') === '2024-03-04', 'weekday link');
   await page.goto('http://127.0.0.1:8877/create/');
@@ -39,7 +38,6 @@ async page => {
   await page.getByLabel('Alarma', { exact: true }).check();
   await page.getByRole('button', { name: 'Continuar' }).click();
   assert((await page.locator('dl').innerText()).includes('Todos los días'), 'daily review');
-  await page.getByRole('button', { name: 'Crear enlace' }).click();
   const daily = await page.locator('#link').inputValue();
   const params = new URL(daily).searchParams;
   assert(params.get('schedule') === 'daily' && params.get('times') === '09:00,21:00' && !params.has('end') && params.get('type') === 'medicine', 'daily link');

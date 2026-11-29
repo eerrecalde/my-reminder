@@ -16,7 +16,6 @@ async page => {
     await press(es ? 'Continuar' : 'Continue');
     await press(es ? 'Continuar' : 'Continue');
     if (!(await page.locator('dl').innerText()).includes(es ? 'Lunes' : 'Monday')) throw Error('review');
-    await press(es ? 'Crear enlace' : 'Create link');
     await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async text => { window.keyboardCopied = text; } } }));
     await press(es ? 'Copiar enlace' : 'Copy link');
     if (!(await page.evaluate(() => window.keyboardCopied))) throw Error('keyboard copy');
