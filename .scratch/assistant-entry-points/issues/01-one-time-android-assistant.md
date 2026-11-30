@@ -11,4 +11,8 @@
 - [ ] The user can review and correct the proposed Reminder and explicitly save it. Opening, editing or cancelling creates or changes nothing.
 - [ ] Verify actual assistant-to-Ding delivery and save, and record assistant, device configuration, Android version, language and relevant account or regional constraints. Simulated Android intents alone do not prove assistant support.
 - [ ] Preserve existing setup-link validation and existing Reminder data and scheduling behaviour.
-- [ ] If access or platform limitations prevent direct opening, document the attempted approaches and evidence and leave affected criteria unchecked; a user-facing link fallback does not complete this ticket.
+- [x] If access or platform limitations prevent direct opening, document the attempted approaches and evidence and leave affected criteria unchecked; a user-facing link fallback does not complete this ticket.
+
+## Comments
+
+30 November 2026: Documented the candidate integrations and access limitations in [the investigation report](../../../docs/android-assistant-investigation.md). No assistant invocation or delivery has been verified; the Play developer-account work remains open in the repository. The remaining criteria are not complete.
