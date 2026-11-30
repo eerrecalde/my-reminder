@@ -1,0 +1,14 @@
+# 01: Open a one-time Reminder through the Android assistant
+
+**What to build:** A person can give a supported Android default assistant, starting with Gemini in English, a complete one-time Reminder request naming Ding. The assistant opens Ding directly with the proposal ready to review; the person explicitly saves it. Preserve the investigation in a durable repository report.
+
+**Blocked by:** None (can start immediately).
+
+**Status:** ready-for-agent
+
+- [ ] Investigate Android assistant integrations, starting with Gemini, including discovery, direct app opening and the details they can pass. Record primary sources, alternatives, failed approaches, limitations and reasons for the chosen approach in a durable repository report.
+- [ ] Verify a supported assistant accepts a spoken or typed request naming Ding and containing a name and a specific future date and time, and opens Ding directly to the matching proposal without a user tapping a link in the assistant conversation.
+- [ ] The user can review and correct the proposed Reminder and explicitly save it. Opening, editing or cancelling creates or changes nothing.
+- [ ] Verify actual assistant-to-Ding delivery and save, and record assistant, device configuration, Android version, language and relevant account or regional constraints. Simulated Android intents alone do not prove assistant support.
+- [ ] Preserve existing setup-link validation and existing Reminder data and scheduling behaviour.
+- [ ] If access or platform limitations prevent direct opening, document the attempted approaches and evidence and leave affected criteria unchecked; a user-facing link fallback does not complete this ticket.
