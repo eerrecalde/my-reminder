@@ -16,3 +16,5 @@
 ## Comments
 
 30 November 2026: Documented the candidate integrations and access limitations in [the investigation report](../../../docs/android-assistant-investigation.md). No assistant invocation or delivery has been verified; the Play developer-account work remains open in the repository. The remaining criteria are not complete.
+
+1 December 2026: Paused on branch `feature/assistant-one-time-reminder`. Ding is intended for adults, not children. The next independent step is to prepare and test a candidate app-side handoff; actual assistant invocation still needs the applicable Google account and app registration. No application code has been changed.
