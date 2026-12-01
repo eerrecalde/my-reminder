@@ -25,3 +25,7 @@ Do not record credentials, verification codes, identity documents, payment detai
 ### Owner update — identity verification pending
 
 Emiliano reports that he completed registration and that Google is verifying his identity. Identity approval and the account's readiness to submit apps are not yet confirmed. Device verification and any remaining Console restrictions have not been independently confirmed. Recheck the Console after Google finishes its review before completing this ticket.
+
+### 1 December 2026 — account verified
+
+Emiliano reports that his account is verified. Confirmation of device verification and any remaining Play Console tasks or restrictions is still needed before recording readiness to register Ding.
