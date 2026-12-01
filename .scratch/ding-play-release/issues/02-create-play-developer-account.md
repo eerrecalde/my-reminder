@@ -4,11 +4,11 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-human
+**Status:** resolved
 
 - [x] Verify current personal-account registration, fees, identity and device-verification requirements from Google.
-- [ ] Prepare and guide the account owner through required account creation and verification, without collecting credentials or bypassing owner-controlled steps.
-- [ ] Record account readiness and any remaining Play Console restrictions or requirements without recording secrets.
+- [x] Prepare and guide the account owner through required account creation and verification, without collecting credentials or bypassing owner-controlled steps.
+- [x] Record account readiness and any remaining Play Console restrictions or requirements without recording secrets.
 
 ## Comments
 
@@ -28,4 +28,4 @@ Emiliano reports that he completed registration and that Google is verifying his
 
 ### 1 December 2026 — account verified
 
-Emiliano reports that his account is verified. Confirmation of device verification and any remaining Play Console tasks or restrictions is still needed before recording readiness to register Ding.
+Emiliano reports that his account is verified and Play Console shows no remaining verification tasks or restrictions. This is owner-reported account readiness; device verification was not independently inspected. Registering Ding and confirming the application ID's availability remain part of ticket 05. The closed-test and production-access requirements remain in tickets 07 and 08.
