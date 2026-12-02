@@ -14,3 +14,7 @@
 ## Handoff from ticket 01
 
 The hosted association currently names `com.myreminders` and the private APK signing certificate. The new app ID is `com.dingreminders`; obtain the actual Play app-signing SHA-256 fingerprint from Play Console (the upload key may differ), update and deploy the association for that package and certificate, and verify HTTPS serving and Android domain verification on a Play-installed build. Decide whether the old association should remain before publishing. Existing Setup URLs and fallback must remain supported. The new ID has not been confirmed available on Play.
+
+## Handoff from ticket 05
+
+Play registered `com.dingreminders` and its Console's Digital Asset Links snippet lists `CC:DA:79:25:E6:CC:05:41:43:46:AF:5D:B9:A1:72:7E:A2:EA:47:23:8B:39:CC:C1:90:41:79:37:4F:E1:ED:B8`. The Play-installed Android 17 APK also uses v3.2 hybrid certificates; their fingerprints and the Console certificate comparison are recorded in the [security review](../preparation/security-review.md). Determine the correct association for each supported Android version from current Android/Play guidance and verify ordinary link resolution before deployment claims. The Play installation and update succeeded; verified Setup links and the fallback have not yet been tested for the Play release.
