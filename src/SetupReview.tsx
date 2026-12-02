@@ -129,8 +129,7 @@ export function SetupReview({
           {type === 'medicine' ? '💊 ' + t.medicine : '🕒 ' + t.reminder}
         </Text>
         {field(t.reviewName, name.trim())}
-        {type === 'medicine' &&
-          !!instructions.trim() &&
+        {!!instructions.trim() &&
           field(t.reviewInstructions, instructions.trim())}
       </View>
       <View style={styles.card}>

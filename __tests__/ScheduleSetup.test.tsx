@@ -25,20 +25,20 @@ test.each([
   ],
   [
     'en',
-    'Medicine',
+    'Reminder',
     'Next',
     'Every X hours',
     'Review',
-    'Save medicine',
+    'Save reminder',
     'interval',
   ],
   [
     'es',
-    'Medicamento',
+    'Recordatorio',
     'Continuar',
     'Cada X horas',
     'Revisar',
-    'Guardar medicamento',
+    'Guardar recordatorio',
     'interval',
   ],
   ['en', 'Reminder', 'Next', 'Monthly', 'Review', 'Save reminder', 'monthly'],
@@ -74,7 +74,6 @@ test.each([
           .find(b => b.props.title === title)!
           .props.onPress();
       });
-    await button(type);
     await ReactTestRenderer.act(() =>
       view.root.findAllByType(TextInput)[0].props.onChangeText('Test'),
     );
@@ -168,7 +167,6 @@ test('discarding invalid interval and monthly settings allows another schedule t
         .props.onPress(),
     );
   };
-  await button('Reminder');
   await ReactTestRenderer.act(() =>
     view.root.findAllByType(TextInput)[0].props.onChangeText('Water'),
   );

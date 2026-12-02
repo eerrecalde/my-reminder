@@ -57,9 +57,9 @@ test.each(['en', 'es'] as const)(
     await press(copy.next);
     await press(copy.review);
     expect(saveScheduled).not.toHaveBeenCalled();
-    await press(copy.save);
+    await press(copy.saveReminder);
     expect(saveScheduled).toHaveBeenCalledWith(
-      'medicine',
+      'reminder',
       'Changed',
       'Food',
       ['08:00', '18:30'],
@@ -128,7 +128,6 @@ test.each(['en', 'es'] as const)(
           .props.onPress();
       });
     await press(language === 'en' ? 'Add reminder' : translations.es.app.add);
-    await press(copy.reminder);
     await ReactTestRenderer.act(() =>
       view.root.findAllByType(TextInput)[0].props.onChangeText('Water'),
     );
@@ -365,11 +364,11 @@ test.each(['en', 'es'] as const)(
     await ReactTestRenderer.act(async () => {
       await view.root
         .findAllByType(PillAction)
-        .find(node => node.props.title === copy.save)!
+        .find(node => node.props.title === copy.saveReminder)!
         .props.onPress();
     });
     expect(saveScheduled).toHaveBeenCalledWith(
-      'medicine',
+      'reminder',
       'Changed',
       'With food',
       ['09:15'],
@@ -576,8 +575,6 @@ test('cancelling a valid link leaves existing items untouched', async () => {
 });
 
 test.each([
-  ['en', 'medicine'],
-  ['es', 'medicine'],
   ['en', 'reminder'],
   ['es', 'reminder'],
 ] as const)(
@@ -620,21 +617,13 @@ test.each([
           .props.onPress();
       });
     await press(language === 'en' ? 'Add reminder' : translations.es.app.add);
-    await press(
-      type === 'medicine'
-        ? translations[language].setup.medicine
-        : translations[language].setup.reminder,
-    );
     await ReactTestRenderer.act(() => {
       const inputs = view.root.findAllByType(TextInput);
       inputs[0].props.onChangeText('Café & tea');
-      if (type === 'medicine')
-        inputs[1].props.onChangeText('After food & water');
     });
     const copy = translations[language].setup;
     await press(copy.next);
-    if (type === 'reminder')
-      await ReactTestRenderer.act(() =>
+    await ReactTestRenderer.act(() =>
         view.root
           .findAll(
             node =>
@@ -666,21 +655,21 @@ test.each([
     expect(link).toContain('ding-reminders.surge.sh/setup?');
     expect(require('../src/setupLink').parseSetupLink(link)).toMatchObject({
       type,
-      mode: type === 'medicine' ? 'notification' : 'alarm',
+      mode: 'alarm',
       name: 'Café & tea',
-      instructions: type === 'medicine' ? 'After food & water' : '',
+      instructions: '',
       startDate: '2099-06-30',
       endDate: '2099-06-30',
       times: ['09:15'],
     });
-    await press(type === 'medicine' ? copy.save : copy.saveReminder);
+    await press(copy.saveReminder);
     expect(saveScheduled).toHaveBeenCalledTimes(1);
     expect(saveScheduled).toHaveBeenCalledWith(
       type,
       'Café & tea',
-      type === 'medicine' ? 'After food & water' : '',
+      '',
       ['09:15'],
-      type === 'medicine' ? 'notification' : 'alarm',
+      'alarm',
       '2099-06-30',
       '2099-06-30',
       'daily',
@@ -698,12 +687,6 @@ test.each([
         .findAllByType(Text)
         .some(node => node.props.children === 'Café & tea'),
     ).toBe(true);
-    if (type === 'medicine')
-      expect(
-        view.root
-          .findAllByType(Text)
-          .some(node => node.props.children === 'After food & water'),
-      ).toBe(true);
     expect(saveScheduled).toHaveBeenCalledTimes(1);
     await ReactTestRenderer.act(() => view.unmount());
     jest.restoreAllMocks();
@@ -724,10 +707,10 @@ test.each([['en', 'reminder'], ['es', 'reminder'], ['en', 'medicine'], ['es', 'm
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     let view!: ReactTestRenderer.ReactTestRenderer;
     await ReactTestRenderer.act(async () => { view = ReactTestRenderer.create(<App />); });
-    const save = () => view.root.findAllByType(PillAction).find(node => node.props.title === (type === 'medicine' ? translations[language].setup.save : translations[language].setup.saveReminder))!.props.onPress();
+    const save = () => view.root.findAllByType(PillAction).find(node => node.props.title === translations[language].setup.saveReminder)!.props.onPress();
     await ReactTestRenderer.act(async () => { save(); });
     expect(alert).toHaveBeenCalledTimes(1);
-    expect(alert.mock.calls[0][0]).toBe(type === 'medicine' ? translations[language].setup.duplicateMedicine : translations[language].setup.duplicateReminder);
+    expect(alert.mock.calls[0][0]).toBe(translations[language].setup.duplicateReminder);
     expect(saveScheduled).not.toHaveBeenCalled();
     await ReactTestRenderer.act(async () => { await alert.mock.calls[0][2]![0].onPress?.(); });
     expect(saveScheduled).not.toHaveBeenCalled();
