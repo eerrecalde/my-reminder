@@ -149,6 +149,22 @@ test('loads older history without losing tied occurrences or retained details', 
   await ReactTestRenderer.act(() => view.unmount());
 });
 
+test.each(['en', 'es'])('shows occurrence Details in history in %s', async language => {
+  const repo = require('../src/reminderRepository');
+  repo.reminderRepository = {
+    state: jest.fn().mockResolvedValue({ enabled: true, exactAlarms: true, notifications: true, language, medicines: [{ id: 'r', type: 'reminder', name: 'Current', instructions: 'New details', times: ['09:00'] }], todayDoses: [], upcoming: [] }),
+    historyPage: jest.fn().mockResolvedValue([{ medicineId: 'r', scheduledAt: 2000, outcome: 'completed', name: 'Original', instructions: 'Café\nSecond line', type: 'reminder' }, { medicineId: 'empty', scheduledAt: 1000, outcome: 'skipped', name: 'Empty', instructions: '', type: 'reminder' }]),
+  };
+  let view!: ReactTestRenderer.ReactTestRenderer;
+  await ReactTestRenderer.act(async () => { view = ReactTestRenderer.create(<App />); });
+  await ReactTestRenderer.act(async () => { view.root.findByProps({ testID: 'nav-history' }).props.onPress(); });
+  const texts = view.root.findAllByType(Text).map(node => JSON.stringify(node.props.children));
+  expect(texts.some(value => value.includes('Café'))).toBe(true);
+  expect(texts.some(value => value.includes('New details'))).toBe(false);
+  expect(texts.some(value => value.includes('Empty'))).toBe(true);
+  await ReactTestRenderer.act(() => view.unmount());
+});
+
 test('offers a retry instead of reporting empty history when loading fails', async () => {
   const repo = require('../src/reminderRepository');
   const historyPage = jest.fn().mockRejectedValueOnce(new Error('unavailable')).mockResolvedValueOnce([{ medicineId: 'm', scheduledAt: 2000, outcome: 'skipped', name: 'Water', type: 'reminder' }]);

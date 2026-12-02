@@ -286,7 +286,7 @@ class AlarmActivity : Activity() {
         }
       } else if (occurrence != null) {
         val medicine = occurrence.type == "medicine"
-        occurrence.instructions?.takeIf { medicine && it.isNotBlank() }?.let { instructions ->
+        occurrence.instructions?.takeIf { it.isNotBlank() }?.let { instructions ->
           addView(TextView(context).apply {
             text = instructions
             setTextColor(Color.rgb(22, 37, 36))

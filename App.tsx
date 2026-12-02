@@ -352,7 +352,7 @@ export default function App() {
           <View style={styles.occurrenceCopy}>
             <Text style={styles.itemName}>
               {medicine.name}
-              {medicine.type === 'medicine' && medicine.instructions
+              {medicine.instructions
                 ? ` — ${medicine.instructions}`
                 : ''}
             </Text>
