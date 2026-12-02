@@ -6,10 +6,10 @@
 
 **Status:** ready-for-agent
 
-- [ ] Recheck the current advisories and resolved dependency paths. Address [GHSA-ghv9-86vm-4v8m / CVE-2026-137199](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) and [GHSA-g3hv-75wg-m249 / CVE-2026-118764](https://github.com/advisories/GHSA-g3hv-75wg-m249) with compatible updates, or document a concrete blocker and remaining exposure.
-- [ ] Review upstream compatibility and the changed lockfile and transitive graph. Avoid forcing an incompatible major version solely to suppress an advisory.
-- [ ] Run typecheck, lint, the full JavaScript tests, translation checks and applicable Android build and tests; exercise Windows tooling if a Windows environment is available, and explicitly report any unverified platform.
-- [ ] Repeat a suitable advisory check without disclosing the dependency inventory to a service unless separately authorised; record source, date, findings and limitations in the [security review](../preparation/security-review.md).
+- [x] Recheck the current advisories and resolved dependency paths. Address [GHSA-ghv9-86vm-4v8m / CVE-2026-137199](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) and [GHSA-g3hv-75wg-m249 / CVE-2026-118764](https://github.com/advisories/GHSA-g3hv-75wg-m249) with compatible updates, or document a concrete blocker and remaining exposure.
+- [x] Review upstream compatibility and the changed lockfile and transitive graph. Avoid forcing an incompatible major version solely to suppress an advisory.
+- [x] Run typecheck, lint, the full JavaScript tests, translation checks and applicable Android build and tests; exercise Windows tooling if a Windows environment is available, and explicitly report any unverified platform.
+- [x] Repeat a suitable advisory check without disclosing the dependency inventory to a service unless separately authorised; record source, date, findings and limitations in the [security review](../preparation/security-review.md).
 - [ ] Follow the repository's feature-branch, review, commit, push and merge workflow; recheck the release artifact if the changes affect what ships.
 
 ## Context
