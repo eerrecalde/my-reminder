@@ -1,33 +1,26 @@
 # My Reminders
 
-Language for reminders, medicines, scheduled occurrences, and outcomes.
+Language for reminders, scheduled occurrences, and outcomes.
 
 **Reminder**:
 An item with a name and schedule that prompts a person at its scheduled times.
 
-**Medicine**:
-A reminder with optional dosage instructions. The app records these instructions without recommending a dose.
+**Details**:
+Optional free-text context for a **Reminder**.
 
 ## Language
 
 **Setup link**:
-A shareable link containing the proposed details for one new **Reminder** or **Medicine**.
+A shareable link containing the proposed settings for one new **Reminder**.
 
 **Reminder occurrence**:
-A single scheduled instance of a Reminder or Medicine at a particular date and time.
+A single scheduled instance of a **Reminder** at a particular date and time.
 
 **Missed occurrence**:
-An unanswered occurrence whose next occurrence has arrived. This does not establish whether a person took a medicine.
+An unanswered **Reminder occurrence** whose next occurrence has arrived.
 
-**Dose occurrence**:
-A single scheduled dose of a medicine at a particular date and time. A dose already due remains the same occurrence when the medicine's future schedule changes.
-
-**Unconfirmed dose**:
-A dose occurrence that is due or past due with neither a taken nor a skipped outcome recorded. An unconfirmed dose does not establish whether the person actually took the medicine.
-_Avoid_: Forgotten dose
-
-**Paused medicine**:
-A medicine whose reminders are suspended until resumed. Pausing preserves doses already due; resuming continues at the next future dose without catch-up reminders.
+**Paused reminder**:
+A **Reminder** whose future alerts are suspended until it is resumed. Occurrences already due remain available; resuming continues at the next future occurrence without catch-up alerts.
 
 **Alarm screen**:
 A dedicated view for a due reminder occurrence in Alarm mode. It can appear over the lock screen while the phone remains locked.
