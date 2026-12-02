@@ -878,7 +878,7 @@ class ReminderFoundationTest {
         AppLanguage.set(context, if (language == "en") "es" else "en")
         val now = System.currentTimeMillis()
         val time = LocalTime.now().plusHours(2).format(DateTimeFormatter.ofPattern("HH:mm"))
-        val item = MedicineRepository(context).use { it.save("Personal name", "", listOf(time), now - 10_000, type) }
+        val item = MedicineRepository(context).use { it.save("Personal name", "Private Details\nSecond line", listOf(time), now - 10_000, type) }
         val due = now - 1_000
         val notificationId = ("${item.id}:$due").hashCode()
         try {
@@ -1424,7 +1424,7 @@ class ReminderFoundationTest {
         val now = System.currentTimeMillis()
         val at = now + 6000
         val item = MedicineRepository(context).use {
-          it.save("Private alarm name", if (medicine) "Private dosage instructions" else "", listOf("09:00"),
+          it.save("Private alarm name", "Private dosage instructions", listOf("09:00"),
             now, type, "alarm", scheduleKind = "interval", intervalHours = 2, intervalAnchor = at)
         }
         val notificationId = ("${item.id}:$at").hashCode()
@@ -1475,7 +1475,7 @@ class ReminderFoundationTest {
           shell("input keyevent KEYCODE_ENTER")
           awaitCondition("Unlock should reveal the reminder name") { nodes(item.name).isNotEmpty() }
           assertFalse(keyguard.isDeviceLocked)
-          if (medicine) assertTrue(nodes(item.instructions).isNotEmpty())
+          assertTrue(nodes(item.instructions).isNotEmpty())
           assertTrue(nodes(complete).isNotEmpty())
           assertTrue(nodes(skip).isNotEmpty())
           assertTrue(nodes(if (spanish) "Posponer" else "Snooze").isNotEmpty())

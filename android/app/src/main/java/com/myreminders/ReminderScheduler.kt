@@ -394,8 +394,7 @@ object ReminderScheduler {
     val legacyChannel = manager.getNotificationChannel(CHANNEL)
     if (legacyChannel?.importance == NotificationManager.IMPORTANCE_NONE) return
     val open = PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-    val body = medicine.instructions.takeIf { medicine.type == "medicine" && it.isNotBlank() }
-      ?: localized.getString(if (medicine.type == "medicine") R.string.reminder_due else R.string.general_reminder_due)
+    val body = localized.getString(if (medicine.type == "medicine") R.string.reminder_due else R.string.general_reminder_due)
     val choice = MedicineRepository(context).use { it.soundChoice(medicine.id, "notification") }
     val sound = ReminderSounds.resolve(context, "notification", choice)
     val systemMuted = legacyChannel != null && !ReminderSounds.channelAllowsSound(legacyChannel)
