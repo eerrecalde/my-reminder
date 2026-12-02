@@ -4,14 +4,14 @@
 
 **Blocked by:** 01 — Set Ding's application ID; 02 — Create the Play developer account; 04 — Review release security and dependencies.
 
-**Status:** needs-info
+**Status:** ready-for-agent
 
 - [x] Confirm application ID availability and register Ding; resolve any conflict before continuing.
 - [x] Establish Play App Signing, upload-key ownership, secure backups, versioning and certificate fingerprints, keeping credentials out of source and logs.
 - [x] Build the actual release bundle, run current appropriate quality and emulator checks, and inspect the bundle and Play-delivered APK for identity, version, signing, permissions and debuggability.
 - [x] Install via an internal Play track and verify an update preserves test Reminders, schedules, outcomes and settings; document the device, build and results.
 - [ ] Complete the release-artifact security checks from ticket 04 and record applicable findings and decisions.
-- [ ] Follow documented Android toolchain and repository workflow; distinguish any owner-controlled and Play approval steps.
+- [x] Follow documented Android toolchain and repository workflow; distinguish any owner-controlled and Play approval steps.
 
 ## Comments
 
@@ -24,3 +24,5 @@ Later on 1 December: Emiliano built and uploaded an AAB from source revision `3e
 2 December 2026 update verification: On Emiliano's Pixel 9a running Android 17, Google Play installed version 3 (1.0.2) and then updated the same installation to version 4 (1.0.3); Android reported `com.android.vending` as installer and retained the original install time. Emiliano confirmed that the synthetic Reminder, its daily schedule, recorded outcome and system-default language setting remained present. Before and after the update, Android showed the same exact Reminder alarm for 3 December at 14:16, plus its watchdog. This verifies the registered future alarm, not its eventual delivery. Emiliano deleted the test Reminder afterward; no Ding RTC alarm remained. The earlier unrelated installation was not modified.
 
 The version 4 AAB from revision `1112ab786960de0b82b0078e3722dac552a21733` had SHA-256 `6ead41f359ab829149564303b9dce86f55218e8de055f2a85d2915a83dd8419b`; bundletool validated it, jarsigner verified it and its upload certificate matched the recorded key. Play accepted and released it to the internal track. Both installed base APKs verified against the Play Console's downloaded signing certificates, including both Android 17 hybrid certificates; see the [security review](../preparation/security-review.md). The full 85-test Android 16 emulator run was on version 3 with the same app code, and the version-only change passed the JS, translation, Android unit and debug-build checks. Play's no-deobfuscation-file warning remains; release minification is not enabled. Internal testing remains unreviewed by Play, and tickets 03 and 06 retain the privacy and Setup-link work before closed testing.
+
+Emiliano agreed to keep the one-person internal test running while the npm tooling advisories are fixed in [ticket 09](09-fix-npm-tooling-advisories.md); this is not acceptance for broader distribution. The security criterion remains open while the outstanding SDK, network, hosting and privacy disclosure reconciliation from the ticket 04 handoff is completed with [ticket 03](03-prepare-privacy-and-play-content.md).
