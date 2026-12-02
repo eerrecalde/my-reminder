@@ -6,10 +6,10 @@
 
 **Status:** ready-for-agent
 
-- [ ] Review current app and dependency data handling, including Setup links and hosting, with evidence sufficient to support the privacy policy and Data safety answers.
-- [ ] Prepare an accurate publicly accessible privacy policy and health-app disclosures consistent with current Play policy; do not assert no data collection or sharing without evidence.
+- [x] Review current app and dependency data handling, including Setup links and hosting, with evidence sufficient to support the privacy policy and Data safety answers.
+- [x] Prepare an accurate publicly accessible privacy policy and health-app disclosures consistent with current Play policy; do not assert no data collection or sharing without evidence.
 - [x] Prepare English and Spanish listing content and assets using the established Ding branding and an accurate Reminder and Medicine description.
-- [ ] Prepare Data safety and health declaration answers and identify the support email with Emiliano; record any remaining steps requiring account access.
+- [x] Prepare Data safety and health declaration answers and identify the support email with Emiliano; record any remaining steps requiring account access.
 - [ ] Verify privacy policy availability and content against the release before closed-test submission; record review limitations.
 
 ## Comments
@@ -31,3 +31,5 @@
 2 December 2026: Saved the Health apps declaration as Medication and treatment management and saved the published privacy-policy URL in Play Console. Both are staged in Publishing overview and were not sent for review. Rechecked Google's installer-check and anti-tamper descriptions and Surge's published logging policy; the inferences and limits are recorded in [preparation](../preparation/privacy-and-play-draft.md#play-declarations-and-installer-check-review--2-december-2026). Data safety and release-specific reconciliation remain open; no additional acceptance criterion is fully verified.
 
 2 December 2026: With Emiliano's permission, exercised a synthetic Medicine proposal on the disposable Play-installed Pixel 9a (Android 17, version 4) and attempted to inspect per-app network accounting. The accounting did not provide usable app-specific byte totals, so no conclusion about collection or sharing is drawn. Cleared only the disposable Ding app data, resetting its settings and removing the test Medicine; no active Ding wakeup alarms remained. No support was contacted. Remaining audit, declaration and final pre-submission criteria stay unchecked.
+
+2 December 2026: Completed a bounded review of Play version 4, the release graph, installer-check configuration, Setup sharing and Surge's published practices. Recorded a concrete proposed Data safety answer and its interpretive and runtime limitations in [the assessment](../preparation/privacy-and-play-draft.md#bounded-assessment-and-proposed-play-answers--2-december-2026). The published bilingual policy was fetched and matched repository source; the Play-installed app had already opened it on the Pixel 9a. The Health declaration and policy URL are saved in Play Console; Data safety is prepared but not submitted. The final checkbox remains open until the policy is checked against the actual release immediately before closed-test submission; revisit the proposed answers if release, hosting or SDK evidence changes.
