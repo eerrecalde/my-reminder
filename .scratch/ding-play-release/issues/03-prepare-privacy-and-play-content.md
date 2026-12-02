@@ -4,13 +4,13 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [x] Review current app and dependency data handling, including Setup links and hosting, with evidence sufficient to support the privacy policy and Data safety answers.
 - [x] Prepare an accurate publicly accessible privacy policy and health-app disclosures consistent with current Play policy; do not assert no data collection or sharing without evidence.
 - [x] Prepare English and Spanish listing content and assets using the established Ding branding and an accurate Reminder and Medicine description.
 - [x] Prepare Data safety and health declaration answers and identify the support email with Emiliano; record any remaining steps requiring account access.
-- [ ] Verify privacy policy availability and content against the release before closed-test submission; record review limitations.
+- [x] Verify privacy policy availability and content against the release before closed-test submission; record review limitations.
 
 ## Comments
 
@@ -37,3 +37,5 @@
 2 December 2026: Following Emiliano's instruction, saved the proposed “No” answer to Play Console's Data safety collection/sharing question as a draft. Play's preview says no data collection declared and no data shared with third parties; it requires the target-audience declaration before the questionnaire can be submitted. The draft is not submitted or approved. The interpretation and evidence limitations are in [preparation](../preparation/privacy-and-play-draft.md#data-safety-draft-saved--2-december-2026). The final policy/release check remains open until immediately before closed-test submission.
 
 2 December 2026: Emiliano confirmed Ding targets adults while not requesting an optional block on minors. In Play Console, saved the target age 18 and over with “Restrict users that Google has determined to be minors” unchecked. Prerequisite declarations were saved as no ads and no restricted app access/sign-in. The previously drafted Data safety answer was saved as a completed declaration after its prerequisite was met. These changes are staged in Publishing overview and have not been sent for review or approved. The policy recheck against the eventual closed-test release remains unchecked.
+
+2 December 2026: Reconciled the pre-submission evidence: the policy was available and reviewed against Play-installed version 4 (1.0.3) on the same day, before submission, and Play Console confirms the closed-test release uses that version. The policy was also accessible in the browser after submission. Play Console shows the release, listing and declarations in review. The bounded assessment's SDK, installer-protection and hosting interpretation limitations remain; the post-submission check is not represented as a pre-submission check. Google review and the closed test are tracked separately.
