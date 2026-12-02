@@ -10,7 +10,7 @@
 - [x] Review upstream compatibility and the changed lockfile and transitive graph. Avoid forcing an incompatible major version solely to suppress an advisory.
 - [x] Run typecheck, lint, the full JavaScript tests, translation checks and applicable Android build and tests; exercise Windows tooling if a Windows environment is available, and explicitly report any unverified platform.
 - [x] Repeat a suitable advisory check without disclosing the dependency inventory to a service unless separately authorised; record source, date, findings and limitations in the [security review](../preparation/security-review.md).
-- [ ] Follow the repository's feature-branch, review, commit, push and merge workflow; recheck the release artifact if the changes affect what ships.
+- [x] Follow the repository's feature-branch, review, commit, push and merge workflow; recheck the release artifact if the changes affect what ships.
 
 ## Context
 
