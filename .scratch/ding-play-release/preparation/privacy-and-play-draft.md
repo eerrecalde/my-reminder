@@ -10,6 +10,10 @@ The internal Play release adds Google Play automatic protection: the delivered A
 
 In Ding’s Play Console, Protected with Play showed one of one automatic-protection services active and zero of seven Play Integrity API services active. Automatic protection settings showed **Installer check: on**; the page presented no anti-tamper or “Share app telemetry with Google” control. No settings were changed. The missing control does not establish a telemetry setting or prove no data is transmitted. Confirm whether Google’s anti-tamper telemetry description applies to this configuration before making a definitive Data safety statement; continue the release SDK, hosting and pre-submission checks.
 
+### Play-installed policy access — 2 December 2026
+
+On a Pixel 9a running Android 17, Play-installed Ding version 4 (1.0.3) showed the health disclaimer and its Privacy policy button opened the live policy in Brave. The rendered page showed the Ding policy and support address; an HTTPS fetch matched `web/privacy.html`. No Reminder data or settings were changed. This establishes access on this device on this date, not the policy’s completeness or the mandatory final check immediately before closed-test submission. The Play-injected code, dependency and Setup-link hosting disclosures remain to be reconciled.
+
 ## Evidence and limitations
 
 - `android/app/src/main/java/com/myreminders/MedicineRepository.kt` stores names, instructions, schedule and occurrence/outcome records in app-private SQLite. Preferences include language, sound and access settings. Deleting an item marks it deleted; clearing history sets a flag. Neither is evidence of immediate physical deletion. Uninstall or clearing app storage removes local app data; there is no supported restore. Manifest sets `allowBackup=false`. Android's sandbox is the primary access boundary; there is no application-level encryption evidenced in the earlier review.
