@@ -2,6 +2,10 @@
 
 Reviewed 29 November 2026 against repository commit `58853ab`. This is preparation, not a final policy, declaration, or approval. The actual Play release, SDKs, hosting practices and public policy must be rechecked before submission. Public support and privacy contact confirmed by Emiliano: emierredevelopment@gmail.com.
 
+### Play release evidence — 2 December 2026
+
+The internal Play release adds Google Play automatic protection: the delivered APK uses `com.pairip.application.Application`, an unexported licence activity and `com.android.vending.CHECK_LICENSE`. Google says its [installer check](https://support.google.com/googleplay/android-developer/answer/15621622?hl=en-GB) generally works without a data connection but may need one periodically after prolonged offline use. Google also describes optional telemetry for anti-tamper protection in its [automatic protection guidance](https://support.google.com/googleplay/android-developer/answer/10183279?hl=en-GB); the active Console configuration and whether that telemetry applies to this app need verification. Reassess the published policy, offline description and Data safety answers against this Play-injected code, current SDK behaviour and hosting evidence before closed testing. No conclusion that the Play build is network-silent follows from the source-only review. See the [security review](security-review.md) for artifact and dependency checks.
+
 ## Evidence and limitations
 
 - `android/app/src/main/java/com/myreminders/MedicineRepository.kt` stores names, instructions, schedule and occurrence/outcome records in app-private SQLite. Preferences include language, sound and access settings. Deleting an item marks it deleted; clearing history sets a flag. Neither is evidence of immediate physical deletion. Uninstall or clearing app storage removes local app data; there is no supported restore. Manifest sets `allowBackup=false`. Android's sandbox is the primary access boundary; there is no application-level encryption evidenced in the earlier review.
