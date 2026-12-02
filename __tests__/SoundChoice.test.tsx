@@ -131,7 +131,6 @@ test('keeps the two choices when changing mode and saves them together', async (
       await button.props.onPress();
     });
   };
-  await press('Reminder');
   await press('Next');
   await press('Notification sound: Default sound');
   const selectMode = async (label: string) => {

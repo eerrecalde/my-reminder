@@ -867,8 +867,7 @@ export default function App() {
                                       ? t.reminder
                                       : t.medicine}
                                   </Text>
-                                  {medicine.type === 'medicine' &&
-                                    !!medicine.instructions && (
+                                  {!!medicine.instructions && (
                                       <Text style={styles.text}>
                                         {medicine.instructions}
                                       </Text>

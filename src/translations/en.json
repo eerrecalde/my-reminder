@@ -146,7 +146,7 @@
     "reminderRequired": "Enter a reminder name",
     "saveReminder": "Save reminder",
     "name": "Medicine name",
-    "instructions": "Dose instructions (optional)",
+    "instructions": "Details (optional)",
     "next": "Next",
     "required": "Enter a medicine name",
     "schedule": "Schedule",
@@ -191,11 +191,13 @@
     "duplicateCancel": "Cancel",
     "duplicateAdd": "Add anyway",
     "reviewName": "Name",
-    "reviewInstructions": "Instructions",
+    "reviewInstructions": "Details",
     "reviewAlert": "Alert",
     "reviewDays": "Days",
     "reviewMonthDay": "Day of month",
-    "reviewInterval": "Every {hours} hours"
+    "reviewInterval": "Every {hours} hours",
+    "shareDetailsUnavailable": "Sharing a setup with Details is not yet available.",
+    "detailsTooLong": "Details must be 2,000 characters or fewer."
   },
   "sound": {
     "alarm": "Alarm sound",

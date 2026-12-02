@@ -146,7 +146,7 @@
     "reminderRequired": "Escribe el nombre del recordatorio",
     "saveReminder": "Guardar recordatorio",
     "name": "Nombre del medicamento",
-    "instructions": "Indicaciones de la dosis (opcional)",
+    "instructions": "Detalles (opcional)",
     "next": "Continuar",
     "required": "Escribe el nombre del medicamento",
     "schedule": "Horario",
@@ -191,11 +191,13 @@
     "duplicateCancel": "Cancelar",
     "duplicateAdd": "Añadir de todos modos",
     "reviewName": "Nombre",
-    "reviewInstructions": "Indicaciones",
+    "reviewInstructions": "Detalles",
     "reviewAlert": "Alerta",
     "reviewDays": "Días",
     "reviewMonthDay": "Día del mes",
-    "reviewInterval": "Cada {hours} horas"
+    "reviewInterval": "Cada {hours} horas",
+    "shareDetailsUnavailable": "Todavía no se puede compartir una configuración con detalles.",
+    "detailsTooLong": "Los detalles deben tener 2.000 caracteres o menos."
   },
   "sound": {
     "alarm": "Sonido de alarma",

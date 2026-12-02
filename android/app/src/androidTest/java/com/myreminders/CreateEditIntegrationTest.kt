@@ -65,6 +65,11 @@ class CreateEditIntegrationTest {
       val args = Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, value) }
       assertTrue("Set reminder name", field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args))
     }
+    fun setDetails(value: String) {
+      val field = awaitNode("details") { it.isEditable && it.contentDescription?.toString() == "Details (optional)" }
+      val args = Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, value) }
+      assertTrue("Set details", field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args))
+    }
     fun scrollTo(label: String) {
       val deadline = SystemClock.elapsedRealtime() + 20_000
       while (SystemClock.elapsedRealtime() < deadline) {
@@ -105,7 +110,7 @@ class CreateEditIntegrationTest {
       context.startActivity(launch)
       remindersTab()
       click("Add reminder")
-      text("Choose a type")
+      text("Reminder name")
       val brandBounds = android.graphics.Rect()
       text("ding").getBoundsInScreen(brandBounds)
       val metrics = context.resources.displayMetrics
@@ -114,8 +119,8 @@ class CreateEditIntegrationTest {
       val backBounds = android.graphics.Rect()
       button("Back").getBoundsInScreen(backBounds)
       assertTrue("Back must not overlap the brand", backBounds.right <= brandBounds.left)
-      click("Reminder")
       setName(createdName)
+      setDetails("Café\nSecond line")
       click("Next")
       click("Repeat: Once")
       click("Every day")
@@ -126,11 +131,13 @@ class CreateEditIntegrationTest {
       scrollTo("Review")
       click("Review")
       text("Next three reminders")
+      text("Café\nSecond line")
       scrollTo("Save reminder")
       click("Save reminder")
       remindersTab()
       text(createdName)
       val created = MedicineRepository(context).use { it.all().single { item -> item.name == createdName } }
+      assertEquals("Café\nSecond line", created.instructions)
       assertEquals("daily", created.scheduleKind)
       assertEquals(listOf(createdTime.format(clockFormat)), created.times)
       val firstAlarm = MedicineRepository(context).use { it.alarm(created.id) }
@@ -141,8 +148,8 @@ class CreateEditIntegrationTest {
         context.getSystemService(AlarmManager::class.java).nextAlarmClock?.triggerTime)
 
       click("Edit")
-      click("Reminder")
       setName(editedName)
+      setDetails("Updated details")
       click("Next")
       button("Repeat: Every day")
       scrollTo("Change time: ${createdTime.format(clockFormat)}")
@@ -156,6 +163,7 @@ class CreateEditIntegrationTest {
       remindersTab()
       text(editedName)
       val edited = MedicineRepository(context).use { it.all().single { item -> item.name == editedName } }
+      assertEquals("Updated details", edited.instructions)
       assertEquals(created.id, edited.id)
       assertEquals(listOf(editedTime.format(clockFormat)), edited.times)
       assertEquals(created.scheduleKind, edited.scheduleKind)

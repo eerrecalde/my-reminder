@@ -59,12 +59,6 @@ test('shows an English weekday when its Spanish translation is missing', async (
   await ReactTestRenderer.act(() =>
     view.root
       .findAllByType(PillAction)
-      .find(button => button.props.title === 'Medicamento')!
-      .props.onPress(),
-  );
-  await ReactTestRenderer.act(() =>
-    view.root
-      .findAllByType(PillAction)
       .find(button => button.props.title === 'Continuar')!
       .props.onPress(),
   );

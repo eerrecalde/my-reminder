@@ -518,13 +518,7 @@ test.each([
   await press(resume);
   expect(setStatus).toHaveBeenCalledWith('m', 'active');
   await press(edit);
-  expect(
-    view.root
-      .findAllByType(PillAction)
-      .some(
-        b => b.props.title === (language === 'en' ? 'Medicine' : 'Medicamento'),
-      ),
-  ).toBe(true);
+  expect(view.root.findAllByType(require('react-native').TextInput)[0].props.value).toBe(item.name);
   await ReactTestRenderer.act(() => view.unmount());
 });
 
