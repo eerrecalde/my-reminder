@@ -8,7 +8,7 @@ import java.time.ZoneId
 class MonthlyScheduleTest {
   private val utc = ZoneId.of("UTC")
   private fun monthly(day: Int?, policy: String = "last", time: String = "09:00") =
-    Medicine("m", "Water", "", listOf(time), 0, scheduleKind = "monthly", monthlyDay = day, shortMonthPolicy = policy)
+    Reminder("m", "Water", "", listOf(time), 0, scheduleKind = "monthly", monthlyDay = day, shortMonthPolicy = policy)
 
   @Test fun `short months use last day or skip according to policy`() {
     val after = Instant.parse("2025-01-31T09:00:00Z")

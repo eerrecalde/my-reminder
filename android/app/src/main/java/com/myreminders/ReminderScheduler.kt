@@ -95,7 +95,7 @@ object ReminderScheduler {
         cancelSnooze(context, id, at)
         return
       }
-      val original = medicine.copy(name = occurrence.name ?: medicine.name, instructions = occurrence.instructions ?: medicine.instructions, type = occurrence.type ?: medicine.type, mode = occurrence.mode ?: medicine.mode)
+      val original = medicine.copy(name = occurrence.name ?: medicine.name, instructions = occurrence.instructions ?: medicine.instructions, mode = occurrence.mode ?: medicine.mode)
       notifyOccurrence(context, original, at)
       if (original.mode == "alarm") AlarmSoundService.start(context, id, at)
       cancelSnooze(context, id, at)
@@ -103,7 +103,7 @@ object ReminderScheduler {
     }
   }
 
-  private fun reconcileOccurrences(context: Context, repo: MedicineRepository, medicine: Medicine, now: Instant, zone: ZoneId) {
+  private fun reconcileOccurrences(context: Context, repo: MedicineRepository, medicine: Reminder, now: Instant, zone: ZoneId) {
     var cursor = Instant.ofEpochMilli(maxOf(medicine.createdAt, repo.trackingStart(medicine.id)))
     val due = mutableListOf<Long>()
     while (true) {
@@ -166,7 +166,7 @@ object ReminderScheduler {
     alarmManager(context).setAlarmClock(AlarmManager.AlarmClockInfo(alarm.at, show), pending(context, alarm))
   }
 
-  @Synchronized fun schedule(context: Context, medicine: Medicine, after: Instant = Instant.now()) {
+  @Synchronized fun schedule(context: Context, medicine: Reminder, after: Instant = Instant.now()) {
     if (!enabled(context) || medicine.status != "active") return
     MedicineRepository(context).use { repo ->
       val old = repo.alarm(medicine.id)
@@ -307,13 +307,13 @@ object ReminderScheduler {
     }
   }
 
-  @Synchronized fun edit(context: Context, id: String, name: String, instructions: String, times: List<String>, type: String, mode: String, startDate: String? = null, endDate: String? = null, scheduleKind: String = "daily", weekdays: List<Int> = emptyList(), intervalHours: Int? = null, intervalAnchor: Long? = null, monthlyDay: Int? = null, shortMonthPolicy: String = "last", soundChoices: MedicineRepository.SoundChoices? = null) {
+  @Synchronized fun edit(context: Context, id: String, name: String, instructions: String, times: List<String>, mode: String, startDate: String? = null, endDate: String? = null, scheduleKind: String = "daily", weekdays: List<Int> = emptyList(), intervalHours: Int? = null, intervalAnchor: Long? = null, monthlyDay: Int? = null, shortMonthPolicy: String = "last", soundChoices: MedicineRepository.SoundChoices? = null) {
     rebuild(context)
     MedicineRepository(context).use { repo ->
       val old = requireNotNull(repo.all().find { it.id == id && it.status != "deleted" })
       try {
         beginTransition(context, repo, id)
-        repo.edit(id, name, instructions, times, type, mode, startDate = startDate, endDate = endDate, scheduleKind = scheduleKind, weekdays = weekdays, intervalHours = intervalHours, intervalAnchor = intervalAnchor, monthlyDay = monthlyDay, shortMonthPolicy = shortMonthPolicy, soundChoices = soundChoices)
+        repo.edit(id, name, instructions, times, mode, startDate = startDate, endDate = endDate, scheduleKind = scheduleKind, weekdays = weekdays, intervalHours = intervalHours, intervalAnchor = intervalAnchor, monthlyDay = monthlyDay, shortMonthPolicy = shortMonthPolicy, soundChoices = soundChoices)
         if (old.status == "active") schedule(context, requireNotNull(repo.all().find { it.id == id }))
         repo.transition(id)?.let { finishTransition(context, repo, it) }
       } catch (error: Exception) {
@@ -387,15 +387,14 @@ object ReminderScheduler {
     return PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
   }
 
-  private fun notifyOccurrence(context: Context, medicine: Medicine, at: Long) {
+  private fun notifyOccurrence(context: Context, medicine: Reminder, at: Long) {
     val localized = AppLanguage.context(context)
     val manager = context.getSystemService(NotificationManager::class.java)
     manager.createNotificationChannel(NotificationChannel(CHANNEL, localized.getString(R.string.reminder_channel), NotificationManager.IMPORTANCE_HIGH).apply { enableVibration(true) })
     val legacyChannel = manager.getNotificationChannel(CHANNEL)
     if (legacyChannel?.importance == NotificationManager.IMPORTANCE_NONE) return
     val open = PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-    val body = medicine.instructions.takeIf { medicine.type == "medicine" && it.isNotBlank() }
-      ?: localized.getString(if (medicine.type == "medicine") R.string.reminder_due else R.string.general_reminder_due)
+    val body = localized.getString(R.string.general_reminder_due)
     val choice = MedicineRepository(context).use { it.soundChoice(medicine.id, "notification") }
     val sound = ReminderSounds.resolve(context, "notification", choice)
     val systemMuted = legacyChannel != null && !ReminderSounds.channelAllowsSound(legacyChannel)
@@ -430,7 +429,7 @@ object ReminderScheduler {
       .setContentTitle(medicine.name).setContentText(body).setContentIntent(open).setAutoCancel(false)
       .setCategory(NotificationCompat.CATEGORY_REMINDER)
       .setSilent(!useAlarmAlertChannel && (isAlarm || systemMuted || suppressAlert)).setPriority(NotificationCompat.PRIORITY_HIGH)
-      .addAction(0, localized.getString(if (medicine.type == "medicine") R.string.taken else R.string.completed), outcomeIntent(context, medicine.id, at, "completed"))
+      .addAction(0, localized.getString(R.string.completed), outcomeIntent(context, medicine.id, at, "completed"))
       .addAction(0, localized.getString(R.string.skip), outcomeIntent(context, medicine.id, at, "skipped"))
       .addAction(0, localized.getString(R.string.snooze_ten), outcomeIntent(context, medicine.id, at, "snooze"))
     if (useAlarmAlertChannel) {

@@ -2,7 +2,7 @@ import { PillAction } from '../src/PillAction';
 import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import { Text, TextInput } from 'react-native';
-import { MedicineSetup } from '../src/MedicineSetup';
+import { ReminderSetup } from '../src/ReminderSetup';
 
 test.each([
   [
@@ -25,20 +25,20 @@ test.each([
   ],
   [
     'en',
-    'Medicine',
+    'Reminder',
     'Next',
     'Every X hours',
     'Review',
-    'Save medicine',
+    'Save reminder',
     'interval',
   ],
   [
     'es',
-    'Medicamento',
+    'Recordatorio',
     'Continuar',
     'Cada X horas',
     'Revisar',
-    'Guardar medicamento',
+    'Guardar recordatorio',
     'interval',
   ],
   ['en', 'Reminder', 'Next', 'Monthly', 'Review', 'Save reminder', 'monthly'],
@@ -58,7 +58,7 @@ test.each([
     let view!: ReactTestRenderer.ReactTestRenderer;
     await ReactTestRenderer.act(() => {
       view = ReactTestRenderer.create(
-        <MedicineSetup
+        <ReminderSetup
           onExit={() => {}}
           language={language}
           now={new Date(2026, 0, 1, 12)}
@@ -74,7 +74,6 @@ test.each([
           .find(b => b.props.title === title)!
           .props.onPress();
       });
-    await button(type);
     await ReactTestRenderer.act(() =>
       view.root.findAllByType(TextInput)[0].props.onChangeText('Test'),
     );
@@ -125,7 +124,7 @@ test('discarding invalid interval and monthly settings allows another schedule t
   let view!: ReactTestRenderer.ReactTestRenderer;
   await ReactTestRenderer.act(() => {
     view = ReactTestRenderer.create(
-      <MedicineSetup
+      <ReminderSetup
         onExit={() => {}}
         language="en"
         now={new Date(2026, 0, 1)}
@@ -168,7 +167,6 @@ test('discarding invalid interval and monthly settings allows another schedule t
         .props.onPress(),
     );
   };
-  await button('Reminder');
   await ReactTestRenderer.act(() =>
     view.root.findAllByType(TextInput)[0].props.onChangeText('Water'),
   );

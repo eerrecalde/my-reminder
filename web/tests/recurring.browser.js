@@ -18,9 +18,8 @@ async page => {
   assert(link.searchParams.get('schedule') === 'weekday' && link.searchParams.get('weekdays') === '1,5' && link.searchParams.get('times') === '08:00,18:30' && link.searchParams.get('end') === '2024-03-04', 'weekday link');
   await page.goto('http://127.0.0.1:8877/create/');
   await page.selectOption('#language', 'es');
-  await page.getByLabel('Medicamento', { exact: true }).check();
   await page.getByLabel('Nombre', { exact: true }).fill('Café');
-  await page.getByLabel('Instrucciones (opcional)').fill('Con comida');
+  await page.getByLabel('Detalles (opcional)').fill('Con comida');
   await page.getByRole('button', { name: 'Continuar' }).click();
   await page.getByLabel('Todos los días').check();
   await page.getByLabel('Fecha de inicio').fill('2024-02-29');
@@ -40,7 +39,7 @@ async page => {
   assert((await page.locator('dl').innerText()).includes('Todos los días'), 'daily review');
   const daily = await page.locator('#link').inputValue();
   const params = new URL(daily).searchParams;
-  assert(params.get('schedule') === 'daily' && params.get('times') === '09:00,21:00' && !params.has('end') && params.get('type') === 'medicine', 'daily link');
+  assert(params.get('schedule') === 'daily' && params.get('times') === '09:00,21:00' && !params.has('end') && !params.has('type') && params.get('details') === 'Con comida', 'daily link');
   await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async text => { window.copiedLink = text; } } }));
   await page.getByRole('button', { name: 'Copiar enlace' }).click();
   assert(await page.evaluate(() => window.copiedLink) === daily, 'daily clipboard');

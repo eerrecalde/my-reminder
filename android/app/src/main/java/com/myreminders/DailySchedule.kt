@@ -6,7 +6,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 object DailySchedule {
-  fun next(medicine: Medicine, after: Instant, zone: ZoneId): Instant? {
+  fun next(medicine: Reminder, after: Instant, zone: ZoneId): Instant? {
     if (medicine.scheduleKind == "weekday") return WeekdaySchedule.next(medicine.times, medicine.weekdays, after, zone, medicine.startDate, medicine.endDate)
     if (medicine.scheduleKind == "interval") {
       val start = medicine.startDate?.let { LocalDate.parse(it).atStartOfDay(zone).toInstant().minusNanos(1) }
@@ -25,7 +25,7 @@ object DailySchedule {
     }
     return null
   }
-  fun dueToday(medicine: Medicine, now: Instant, zone: ZoneId): List<Instant> {
+  fun dueToday(medicine: Reminder, now: Instant, zone: ZoneId): List<Instant> {
     val created = Instant.ofEpochMilli(maxOf(medicine.createdAt, medicine.changedAt))
     if (medicine.scheduleKind == "weekday") return WeekdaySchedule.dueToday(medicine.times, medicine.weekdays, created, now, zone, medicine.startDate, medicine.endDate)
     if (medicine.scheduleKind == "interval") {

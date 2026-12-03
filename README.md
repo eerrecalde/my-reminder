@@ -1,6 +1,8 @@
 # Ding
 
-An offline Android reminder app with medicine support, built with React Native, TypeScript and Kotlin. It supports Android 8.0 (API 26) and later. The app is named **Ding** in English and Spanish.
+An offline general-purpose Android reminder app with optional Details, built with React Native, TypeScript and Kotlin. It supports Android 8.0 (API 26) and later. The app is named **Ding** in English and Spanish.
+
+The current Reminder model has no type field. Database upgrades retain the older schema steps so existing installations can reach version 22, which removes the obsolete type columns while retaining reminders, alarms and occurrences. The medicine-named database, tables and bridge identifiers still support shared reminder infrastructure.
 
 Ding uses the application ID `com.dingreminders`. There are no existing user installations requiring migration from the former `com.myreminders` ID; Android treats the two IDs as separate apps.
 
@@ -58,6 +60,12 @@ For a manual build, in the build shell set `MY_REMINDERS_KEYSTORE` to the absolu
 
 Before distributing, verify the actual APK with `"$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs android/app/build/outputs/apk/release/app-release.apk` and compare its SHA-256 certificate fingerprint with the recorded release-key fingerprint. Keep that fingerprint alongside the encrypted backup, separately from the passwords. The setup-link fallback currently offers the verified APK as a public download; for private distribution, share it only with the intended testers. Increase `versionCode` in `android/app/build.gradle` for each distributed update and update `versionName` as appropriate. Subsequent APKs must keep the same application ID and signing key to install as updates and retain reminders and schedules. A lost key prevents ordinary same-key updates; restore it from the encrypted backup. A build signed with the debug key or a different key cannot update an installation signed with the release key.
 
+## Play internal releases
+
+For a Play update, increase `versionCode` and update `versionName` in `android/app/build.gradle`, run the release checks, then provide the same protected signing environment variables described above and run `(cd android && ./gradlew --no-configuration-cache :app:bundleRelease)`. Remove any previous `android/app/build/outputs/bundle/release/app-release.aab` before building; do not upload a stale artifact after a failed build. Check the resulting AAB signature with `"$JAVA_HOME/bin/jarsigner" -verify android/app/build/outputs/bundle/release/app-release.aab` and compare `"$JAVA_HOME/bin/keytool" -printcert -jarfile android/app/build/outputs/bundle/release/app-release.aab` with the upload certificate in Play Console. Record the source revision, version and SHA-256 hash. Do not put passwords in files, logs or shell history.
+
+Emiliano owns the existing private-release key, which is also Ding's Play upload key. Google manages separate app-signing keys for Play-delivered APKs; compare delivered APK certificates with Play Console, including the hybrid certificates used on Android 17. The upload certificate is not the Play app-signing certificate. Request an upload-key reset through Play if necessary, following [Google's signing instructions](https://support.google.com/googleplay/android-developer/answer/9842756). Play automatic protection modifies delivered APKs and adds an installer check; its behaviour and data practices must be included in the release and privacy review. Keep configuration cache disabled for release builds unless the handling of signing credentials in cached configuration has been reviewed.
+
 ## Develop and test
 
 For live editing, run `npm start` in one terminal and `npm run android` in another with the phone connected. If the debug build cannot reach Metro over USB, run `adb reverse tcp:8081 tcp:8081` and reopen the app.
@@ -94,7 +102,7 @@ ANDROID_SERIAL=emulator-5554 ./scripts/test-android-emulator.sh com.myreminders.
 ANDROID_SERIAL=emulator-5554 ./scripts/test-android-emulator.sh 'com.myreminders.CreateEditIntegrationTest#createAndEditReminderThroughAppRegistersItsSchedule'
 ```
 
-Choose tests from `android/app/src/androidTest/java/com/myreminders`: use `MedicineRepositoryTest` for storage and upgrades, `CreateEditIntegrationTest` for the app-to-schedule path, the channel integration and delivery tests for notification access, `ReminderSoundsTest` for sound choices, and relevant `ReminderFoundationTest` methods for scheduling, recovery, Alarm delivery and display behaviour. Include both affected types and languages where applicable. A focused run gives confidence only in the selected tests. Run the full command with no selector at release checkpoints, before private distribution, and after significant cross-cutting changes to scheduling, recovery, storage, notification delivery or shared Android behaviour.
+Choose tests from `android/app/src/androidTest/java/com/myreminders`: use `MedicineRepositoryTest` for storage and upgrades, `CreateEditIntegrationTest` for the app-to-schedule path, the channel integration and delivery tests for notification access, `ReminderSoundsTest` for sound choices, and relevant `ReminderFoundationTest` methods for scheduling, recovery, Alarm delivery and display behaviour. Check British English and Latin American Spanish where applicable. A focused run gives confidence only in the selected tests. Run the full command with no selector at release checkpoints, before private distribution, and after significant cross-cutting changes to scheduling, recovery, storage, notification delivery or shared Android behaviour.
 
 Both modes check the serial and virtual-device name, build the app and test APKs, install them on that emulator only, enable reminder permissions there, and run instrumentation. They report failed, empty or incomplete runs as errors. The recovery test requires the test installation to have no saved reminders. A disposable emulator can be reset using Device Manager if necessary; resetting deletes its data.
 

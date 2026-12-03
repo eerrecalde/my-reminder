@@ -1,11 +1,11 @@
-import type { DailyMedicineInput } from './MedicineSetup';
+import type { ReminderInput } from './ReminderSetup';
 import { localDate, nextDailyOccurrences } from './dailySchedule';
 import { nextWeekdayOccurrences } from './weekdaySchedule';
 import { nextIntervalOccurrences } from './intervalSchedule';
 import { nextMonthlyOccurrences } from './monthlySchedule';
 
 export function hasFutureOccurrence(
-  schedule: DailyMedicineInput,
+  schedule: ReminderInput,
   now: Date,
 ): boolean {
   const { times, startDate, endDate } = schedule;

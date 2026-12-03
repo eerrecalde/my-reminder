@@ -17,7 +17,6 @@ import {
   localDateString,
   nextDailyOccurrences,
 } from './dailySchedule';
-import type { ReminderType } from './reminderRepository';
 import { PillAction } from './PillAction';
 import type { FullScreenAccess } from './reminderRepository';
 import { ReminderAlertChoice } from './ReminderAlertChoice';
@@ -26,20 +25,16 @@ import { SetupReview } from './SetupReview';
 import { ScheduleFrequency } from './ScheduleFrequency';
 import { createSetupLink } from './setupLink';
 import { hasFutureOccurrence } from './pastSchedules';
-import {
-  hasReminderName,
-  reminderTypes,
-  shortMonthPolicies,
-} from './creationRules';
+import { hasReminderName, shortMonthPolicies } from './creationRules';
 
-import type { DailyMedicineInput } from './reminderModel';
-export type { DailyMedicineInput } from './reminderModel';
+import type { ReminderInput } from './reminderModel';
+export type { ReminderInput } from './reminderModel';
 type Props = {
   language: 'en' | 'es';
-  initial?: DailyMedicineInput;
+  initial?: ReminderInput;
   initialReview?: boolean;
   now?: Date;
-  onSave: (medicine: DailyMedicineInput) => void | Promise<void>;
+  onSave: (medicine: ReminderInput) => void | Promise<void>;
   onExit: () => void;
   fullScreenAccess?: FullScreenAccess;
   openFullScreenSettings?: () => void;
@@ -53,7 +48,7 @@ type Props = {
 
 import { translations } from './translations';
 
-export function MedicineSetup({
+export function ReminderSetup({
   language,
   initial,
   initialReview,
@@ -76,8 +71,7 @@ export function MedicineSetup({
       date.getMinutes(),
     ).padStart(2, '0')}`;
   };
-  const [step, setStep] = useState(initialReview ? 3 : 0);
-  const [type, setType] = useState<ReminderType>(initial?.type ?? 'reminder');
+  const [step, setStep] = useState(initialReview ? 3 : 1);
   const [mode, setMode] = useState<'notification' | 'alarm'>(
     initial?.mode ?? 'notification',
   );
@@ -97,7 +91,7 @@ export function MedicineSetup({
     initial?.endDate ?? null,
   );
   const [scheduleKind, setScheduleKind] = useState<
-    NonNullable<DailyMedicineInput['scheduleKind']> | 'once'
+    NonNullable<ReminderInput['scheduleKind']> | 'once'
   >(
     initial && isOneOffSchedule(initial)
       ? 'once'
@@ -160,8 +154,7 @@ export function MedicineSetup({
     scheduleKind === 'once' &&
     nextDailyOccurrences([onceTime], now ?? new Date(), 1, onceDate, onceDate)
       .length === 0;
-  const preparedInput = (): DailyMedicineInput => ({
-    type,
+  const preparedInput = (): ReminderInput => ({
     scheduleKind: scheduleKind === 'once' ? 'daily' : scheduleKind,
     weekdays,
     intervalHours: scheduleKind === 'interval' ? Number(intervalHours) : null,
@@ -175,8 +168,7 @@ export function MedicineSetup({
     notificationSound,
     alarmSound,
     name: name.trim(),
-    instructions:
-      type === 'medicine' || !initialReview ? instructions.trim() : '',
+    instructions: instructions.trim(),
     times:
       scheduleKind === 'once'
         ? [onceTime]
@@ -193,7 +185,7 @@ export function MedicineSetup({
   const expiredLink = initialReview && step === 3 && expiredRecurring();
   const goBack = useCallback(() => {
     setError('');
-    if (step === 0 || (initialReview && step === 3)) onExit();
+    if (step === 1 || (initialReview && step === 3)) onExit();
     else setStep(step - 1);
   }, [step, onExit, initialReview]);
   useEffect(() => {
@@ -206,8 +198,12 @@ export function MedicineSetup({
   const [saving, setSaving] = useState(false);
   const savingRef = useRef(false);
   const next = () => {
+    if (instructions.length > 2000) {
+      setError(t.detailsTooLong);
+      return;
+    }
     if (step === 1 && !hasReminderName(name)) {
-      setError(type === 'medicine' ? t.required : t.reminderRequired);
+      setError(t.reminderRequired);
       return;
     }
     if (
@@ -303,52 +299,26 @@ export function MedicineSetup({
         keyboardShouldPersistTaps="handled"
       >
         <Text accessibilityRole="header" style={styles.heading}>
-          {
-            [
-              t.choose,
-              type === 'medicine' ? t.medicine : t.reminder,
-              t.schedule,
-              t.review,
-            ][step]
-          }
+          {[t.reminder, t.schedule, t.review][step - 1]}
         </Text>
-        {step === 0 && (
-          <View style={styles.actions}>
-            <Text style={styles.label}>{t.shareSetupIntro}</Text>
-            {reminderTypes.map(choice => (
-              <PillAction
-                key={choice}
-                title={t[choice]}
-                onPress={() => {
-                  setType(choice);
-                  setStep(1);
-                }}
-              />
-            ))}
-          </View>
-        )}
         {step === 1 && (
           <>
-            <Text style={styles.label}>
-              {type === 'medicine' ? t.name : t.reminderName}
-            </Text>
+            <Text style={styles.label}>{t.reminderName}</Text>
             <TextInput
-              accessibilityLabel={type === 'medicine' ? t.name : t.reminderName}
+              accessibilityLabel={t.reminderName}
               style={styles.input}
               value={name}
               onChangeText={setName}
             />
-            {type === 'medicine' && (
-              <>
-                <Text style={styles.label}>{t.instructions}</Text>
-                <TextInput
-                  accessibilityLabel={t.instructions}
-                  style={styles.input}
-                  value={instructions}
-                  onChangeText={setInstructions}
-                />
-              </>
-            )}
+            <Text style={styles.label}>{t.instructions}</Text>
+            <TextInput
+              accessibilityLabel={t.instructions}
+              style={styles.input}
+              value={instructions}
+              onChangeText={setInstructions}
+              multiline
+              maxLength={2000}
+            />
           </>
         )}
         {step === 2 && (
@@ -645,7 +615,6 @@ export function MedicineSetup({
         {step === 3 && (
           <SetupReview
             language={language}
-            type={type}
             name={name}
             instructions={instructions}
             mode={mode}
@@ -706,10 +675,14 @@ export function MedicineSetup({
           ) : step === 3 ? (
             <>
               <PillAction
-                title={type === 'medicine' ? t.save : t.saveReminder}
+                title={t.saveReminder}
                 disabled={saving}
                 onPress={async () => {
                   if (savingRef.current) return;
+                  if (instructions.length > 2000) {
+                    setError(t.detailsTooLong);
+                    return;
+                  }
                   if (expiredRecurring()) {
                     setError(t.expiredEnd);
                     return;
@@ -769,6 +742,7 @@ export function MedicineSetup({
                       }
                     }}
                   />
+                  <Text>{t.sharePrivacyWarning}</Text>
                   <PillAction secondary title={t.closeSetup} onPress={onExit} />
                 </>
               )}

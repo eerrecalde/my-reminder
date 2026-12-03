@@ -21,8 +21,8 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { MedicineSetup } from './src/MedicineSetup';
-import type { DailyMedicineInput } from './src/MedicineSetup';
+import { ReminderSetup } from './src/ReminderSetup';
+import type { ReminderInput } from './src/ReminderSetup';
 import { parseSetupLink } from './src/setupLink';
 import { matchesSetup } from './src/duplicateSetup';
 import { hasFutureOccurrence } from './src/pastSchedules';
@@ -34,7 +34,7 @@ import {
   ReminderState,
   Occurrence,
   Outcome,
-  Medicine,
+  Reminder,
 } from './src/reminderRepository';
 
 import { translations } from './src/translations';
@@ -48,8 +48,8 @@ export default function App() {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [pastExpanded, setPastExpanded] = useState(false);
   const [expandedGroups, setExpandedGroups] = useState<string[]>([]);
-  const [editing, setEditing] = useState<Medicine>();
-  const [linkProposal, setLinkProposal] = useState<DailyMedicineInput>();
+  const [editing, setEditing] = useState<Reminder>();
+  const [linkProposal, setLinkProposal] = useState<ReminderInput>();
   const [linkKey, setLinkKey] = useState(0);
   useEffect(() => {
     let active = true;
@@ -274,7 +274,7 @@ export default function App() {
       hour: '2-digit',
       minute: '2-digit',
     });
-  const scheduleLabel = (medicine: Medicine) => {
+  const scheduleLabel = (medicine: Reminder) => {
     const kind = medicine.scheduleKind ?? 'daily';
     if (isOneOffSchedule(medicine))
       return `${t.once} · ${medicine.startDate} · ${medicine.times[0]}`;
@@ -313,27 +313,22 @@ export default function App() {
   };
   const occurrenceView = (
     occurrence: Occurrence,
-    medicine: Medicine,
+    medicine: Reminder,
     compact = false,
   ) => {
     medicine = {
       ...medicine,
       name: occurrence.name ?? medicine.name,
       instructions: occurrence.instructions ?? medicine.instructions,
-      type: occurrence.type ?? medicine.type,
     };
     const label =
       occurrence.outcome === 'completed'
-        ? medicine.type === 'reminder'
-          ? t.done
-          : t.taken
+        ? t.done
         : occurrence.outcome === 'skipped'
         ? t.skipped
         : occurrence.outcome === 'missed'
         ? t.missed
-        : medicine.type === 'reminder'
-        ? t.unconfirmedReminder
-        : t.unconfirmed;
+        : t.unconfirmedReminder;
     const context = `${medicine.name}, ${timeLabel(occurrence.scheduledAt)}`;
     const key = `${occurrence.medicineId}:${occurrence.scheduledAt}`;
     const showActions = !compact || expanded === key;
@@ -345,19 +340,19 @@ export default function App() {
         <View style={styles.occurrenceHeading}>
           <View style={styles.iconCircle}>
             <AppIcon
-              name={medicine.type === 'medicine' ? 'pill' : 'clock'}
+              name="clock"
               color="#805a19"
             />
           </View>
           <View style={styles.occurrenceCopy}>
             <Text style={styles.itemName}>
               {medicine.name}
-              {medicine.type === 'medicine' && medicine.instructions
+              {medicine.instructions
                 ? ` — ${medicine.instructions}`
                 : ''}
             </Text>
             <Text style={styles.text}>
-              {medicine.type === 'reminder' ? t.reminder : t.medicine} · {label}
+              {t.reminder} · {label}
               : {timeLabel(occurrence.scheduledAt)}
             </Text>
           </View>
@@ -373,10 +368,8 @@ export default function App() {
         {showActions && (
           <>
             <PillAction
-              title={medicine.type === 'reminder' ? t.done : t.taken}
-              accessibilityLabel={`${
-                medicine.type === 'reminder' ? t.done : t.taken
-              }, ${context}`}
+              title={t.done}
+              accessibilityLabel={`${t.done}, ${context}`}
               onPress={() => changeOutcome(occurrence, 'completed')}
             />
             <PillAction
@@ -439,7 +432,7 @@ export default function App() {
           </View>
         ) : screen === 'setup' ? (
           <>
-            <MedicineSetup
+            <ReminderSetup
               key={linkKey}
               initial={linkProposal ?? editing}
               initialReview={!!linkProposal}
@@ -473,7 +466,6 @@ export default function App() {
                       : reminderRepository.saveScheduled.bind(
                           reminderRepository,
                         ))(
-                      medicine.type,
                       medicine.name,
                       medicine.instructions,
                       medicine.times,
@@ -504,7 +496,7 @@ export default function App() {
                   if (latest.medicines.some(item => matchesSetup(item, medicine))) {
                     const copy = translations[language].setup;
                     const confirmed = await new Promise<boolean>(resolve => {
-                      Alert.alert(medicine.type === 'medicine' ? copy.duplicateMedicine : copy.duplicateReminder, copy.duplicateMessage, [
+                      Alert.alert(copy.duplicateReminder, copy.duplicateMessage, [
                         { text: copy.duplicateCancel, style: 'cancel', onPress: () => resolve(false) },
                         { text: copy.duplicateAdd, onPress: () => resolve(true) },
                       ], { cancelable: true, onDismiss: () => resolve(false) });
@@ -614,7 +606,6 @@ export default function App() {
                           id: item.medicineId,
                           name: item.name ?? '',
                           instructions: item.instructions ?? '',
-                          type: item.type ?? 'reminder',
                           times: [],
                           mode: 'notification',
                         },
@@ -687,42 +678,21 @@ export default function App() {
                         key: 'done',
                         label: t.done,
                         outcome: 'completed',
-                        type: 'reminder',
-                      },
-                      {
-                        key: 'taken',
-                        label: t.taken,
-                        outcome: 'completed',
-                        type: 'medicine',
                       },
                       {
                         key: 'skipped',
                         label: t.skipped,
                         outcome: 'skipped',
-                        type: null,
                       },
                       {
                         key: 'missed',
                         label: t.missed,
                         outcome: 'missed',
-                        type: null,
                       },
                     ] as const
                   ).map(group => {
                     const items = state.todayDoses
-                      .filter(item => {
-                        const medicine = state.medicines.find(
-                          m => m.id === item.medicineId,
-                        );
-                        const type =
-                          item.type ??
-                          medicine?.type ??
-                          (medicine ? 'medicine' : 'reminder');
-                        return (
-                          item.outcome === group.outcome &&
-                          (group.type == null || group.type === type)
-                        );
-                      })
+                      .filter(item => item.outcome === group.outcome)
                       .sort((a, b) => b.scheduledAt - a.scheduledAt);
                     if (!items.length) return null;
                     const isExpanded = expandedGroups.includes(group.key);
@@ -773,8 +743,7 @@ export default function App() {
                                 id: item.medicineId,
                                 name: item.name ?? '',
                                 instructions: item.instructions ?? '',
-                                type: item.type ?? 'reminder',
-                                times: [],
+                                      times: [],
                                 mode: 'notification',
                               },
                               true,
@@ -863,12 +832,9 @@ export default function App() {
                                     <Text style={styles.text}>{t.paused}</Text>
                                   )}
                                   <Text style={styles.text}>
-                                    {medicine.type === 'reminder'
-                                      ? t.reminder
-                                      : t.medicine}
+                                    {t.reminder}
                                   </Text>
-                                  {medicine.type === 'medicine' &&
-                                    !!medicine.instructions && (
+                                  {!!medicine.instructions && (
                                       <Text style={styles.text}>
                                         {medicine.instructions}
                                       </Text>
@@ -1353,7 +1319,7 @@ const styles = StyleSheet.create({
   },
   warningText: { color: '#4b2925', fontSize: 16, lineHeight: 23 },
   accessIntro: { color: '#41483d', fontSize: 16, lineHeight: 23 },
-  accessReady: { color: '#326a35', fontSize: 16, fontWeight: '600' },
+  accessReady: { color: '#7c5614', fontSize: 16, fontWeight: '600' },
   permissionCard: {
     backgroundColor: '#fffdf7',
     borderColor: '#e4dfd0',
@@ -1370,12 +1336,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  permissionAllowed: { backgroundColor: '#3c773d' },
+  permissionAllowed: { backgroundColor: '#7c5614' },
   permissionDenied: { backgroundColor: '#b83229' },
   permissionHeading: { flex: 1, gap: 2 },
   permissionTitle: { color: '#162524', fontSize: 18, fontWeight: '700' },
   permissionStatus: { fontSize: 15, fontWeight: '600' },
-  allowedText: { color: '#326a35' },
+  allowedText: { color: '#7c5614' },
   deniedText: { color: '#a13027' },
   permissionHelp: { color: '#41483d', fontSize: 16, lineHeight: 22 },
   accessFoot: { color: '#41483d', fontSize: 15, lineHeight: 22 },
@@ -1436,12 +1402,12 @@ const styles = StyleSheet.create({
     minHeight: 48,
     paddingHorizontal: 14,
     borderRadius: 13,
-    backgroundColor: '#e1ebc8',
+    backgroundColor: '#f0e1bd',
     gap: 10,
   },
   outcomeSkipped: { backgroundColor: '#f4e4cc' },
   overdue: { color: '#80551c', fontWeight: '600' },
   outcomeMissed: { backgroundColor: '#f4ded6' },
-  outcomeLabel: { color: '#1b2a1c', fontSize: 17, fontWeight: '700', flex: 1 },
+  outcomeLabel: { color: '#594014', fontSize: 17, fontWeight: '700', flex: 1 },
   error: { color: '#a01818', fontSize: 18 },
 });

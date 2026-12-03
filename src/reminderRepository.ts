@@ -1,9 +1,7 @@
 import { NativeModules } from 'react-native';
-import type { DailyMedicineInput } from './MedicineSetup';
+import type { ReminderInput } from './ReminderSetup';
 
-export type { ReminderType } from './creationRules';
-import type { ReminderType } from './creationRules';
-export type Medicine = DailyMedicineInput & {
+export type Reminder = ReminderInput & {
   id: string;
   status?: 'active' | 'paused';
   blockedNotificationChannel?: string | null;
@@ -17,7 +15,6 @@ export type Occurrence = {
   medicineId: string;
   name?: string;
   instructions?: string;
-  type?: ReminderType;
   scheduledAt: number;
   outcome?: Outcome | null;
   outstanding?: boolean;
@@ -32,7 +29,7 @@ export type ReminderState = {
   notifications: boolean;
   language: 'en' | 'es';
   languagePreference: 'system' | 'en' | 'es';
-  medicines: Medicine[];
+  medicines: Reminder[];
   todayDoses: Occurrence[];
   historyRevision?: number;
   upcoming: Occurrence[];
@@ -75,49 +72,13 @@ export interface ReminderRepository {
     previousCleared: boolean,
   ): Promise<void>;
   clearHistory(): Promise<void>;
-  save(name: string, instructions: string, times: string[]): Promise<void>;
-  saveTyped(
-    type: ReminderType,
-    name: string,
-    instructions: string,
-    times: string[],
-    mode: 'notification' | 'alarm',
-  ): Promise<void>;
-  edit(
-    id: string,
-    type: ReminderType,
-    name: string,
-    instructions: string,
-    times: string[],
-    mode: 'notification' | 'alarm',
-  ): Promise<void>;
   setStatus(id: string, status: 'active' | 'paused' | 'deleted'): Promise<void>;
   openAlarmSettings(): void;
   openFullScreenSettings(): Promise<void>;
   openNotificationSettings(): void;
   openNotificationChannelSettings(channel: string): void;
   testReminder(): void;
-  saveDated(
-    type: ReminderType,
-    name: string,
-    instructions: string,
-    times: string[],
-    mode: 'notification' | 'alarm',
-    startDate: string,
-    endDate: string | null,
-  ): Promise<void>;
-  editDated(
-    id: string,
-    type: ReminderType,
-    name: string,
-    instructions: string,
-    times: string[],
-    mode: 'notification' | 'alarm',
-    startDate: string,
-    endDate: string | null,
-  ): Promise<void>;
   saveScheduled(
-    type: ReminderType,
     name: string,
     instructions: string,
     times: string[],
@@ -135,7 +96,6 @@ export interface ReminderRepository {
   ): Promise<string>;
   editScheduled(
     id: string,
-    type: ReminderType,
     name: string,
     instructions: string,
     times: string[],

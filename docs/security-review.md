@@ -2,6 +2,8 @@
 
 Reviewed 24 November 2026 against the source and the locally available merged release manifest. This is a focused source and configuration review for private family distribution, not a penetration test or a complete vulnerability assessment. Revisit it when dependencies, release configuration or Android integration change.
 
+This review records the implementation as it stood on the review date. The current app uses a general Reminder with optional Details; notification previews exclude Details.
+
 ## Findings and follow-up
 
 | Finding | Risk and disposition |

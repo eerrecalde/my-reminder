@@ -285,8 +285,7 @@ class AlarmActivity : Activity() {
           finish()
         }
       } else if (occurrence != null) {
-        val medicine = occurrence.type == "medicine"
-        occurrence.instructions?.takeIf { medicine && it.isNotBlank() }?.let { instructions ->
+        occurrence.instructions?.takeIf { it.isNotBlank() }?.let { instructions ->
           addView(TextView(context).apply {
             text = instructions
             setTextColor(Color.rgb(22, 37, 36))
@@ -294,7 +293,7 @@ class AlarmActivity : Activity() {
             gravity = Gravity.CENTER
           }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(8) })
         }
-        val completion = if (medicine) R.string.taken else R.string.completed
+        val completion = R.string.completed
         addPrimaryAction(localized.getString(completion)) {
           answer(id, at, "completed", completion)
         }

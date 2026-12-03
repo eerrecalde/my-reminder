@@ -1,7 +1,7 @@
 import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import { Alert, AppState, Linking, PermissionsAndroid, Platform, Share, Text, TextInput } from 'react-native';
-import type { Medicine } from '../src/reminderRepository';
+import type { Reminder } from '../src/reminderRepository';
 import { translations } from '../src/translations';
 import App from '../App';
 import { PillAction } from '../src/PillAction';
@@ -10,7 +10,7 @@ import { createRecurringProposal } from '../src/recurringCreation';
 import { createSetupLink } from '../src/setupLink';
 
 test.each(['en', 'es'] as const)(
-  'a recurring Medicine can be reviewed, edited and saved in %s',
+  'a recurring Reminder can be reviewed, edited and saved in %s',
   async language => {
     const saveScheduled = jest.fn().mockResolvedValue('new');
     require('../src/reminderRepository').reminderRepository = {
@@ -26,7 +26,7 @@ test.each(['en', 'es'] as const)(
     jest
       .spyOn(Linking, 'getInitialURL')
       .mockResolvedValue(
-        createSetupLink(createRecurringProposal({ type: 'medicine', name: 'Example', instructions: 'Food', mode: 'notification', scheduleKind: 'weekday', startDate: '2000-01-01', endDate: '', times: ['08:00', '18:30'], weekdays: [1, 5] })!),
+        createSetupLink(createRecurringProposal({ name: 'Example', instructions: 'Food', mode: 'notification', scheduleKind: 'weekday', startDate: '2000-01-01', endDate: '', times: ['08:00', '18:30'], weekdays: [1, 5] })!),
       );
     let view!: ReactTestRenderer.ReactTestRenderer;
     await ReactTestRenderer.act(async () => {
@@ -57,9 +57,8 @@ test.each(['en', 'es'] as const)(
     await press(copy.next);
     await press(copy.review);
     expect(saveScheduled).not.toHaveBeenCalled();
-    await press(copy.save);
+    await press(copy.saveReminder);
     expect(saveScheduled).toHaveBeenCalledWith(
-      'medicine',
       'Changed',
       'Food',
       ['08:00', '18:30'],
@@ -84,7 +83,7 @@ test.each(['en', 'es'] as const)('a web-generated daily schedule is retained in 
   require('../src/reminderRepository').reminderRepository = {
     state: jest.fn().mockResolvedValue({ enabled: true, language, medicines: [], todayDoses: [], upcoming: [] }),
   };
-  jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(createSetupLink(createRecurringProposal({ type: 'reminder', name: 'Walk', instructions: '', mode: 'alarm', scheduleKind: 'daily', startDate: '2099-02-28', endDate: '2099-03-01', times: ['09:00', '21:00'], weekdays: [] })!));
+  jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(createSetupLink(createRecurringProposal({ name: 'Walk', instructions: '', mode: 'alarm', scheduleKind: 'daily', startDate: '2099-02-28', endDate: '2099-03-01', times: ['09:00', '21:00'], weekdays: [] })!));
   let view!: ReactTestRenderer.ReactTestRenderer;
   await ReactTestRenderer.act(async () => { view = ReactTestRenderer.create(<App />); });
   const copy = translations[language].setup;
@@ -128,9 +127,11 @@ test.each(['en', 'es'] as const)(
           .props.onPress();
       });
     await press(language === 'en' ? 'Add reminder' : translations.es.app.add);
-    await press(copy.reminder);
     await ReactTestRenderer.act(() =>
       view.root.findAllByType(TextInput)[0].props.onChangeText('Water'),
+    );
+    await ReactTestRenderer.act(() =>
+      view.root.findAllByType(TextInput)[1].props.onChangeText('Línea 1\n💧 <water>'),
     );
     await press(copy.next);
     await ReactTestRenderer.act(() =>
@@ -160,14 +161,14 @@ test.each(['en', 'es'] as const)(
     const link = share.mock.calls[0][0].message!;
     expect(require('../src/setupLink').parseSetupLink(link)).toMatchObject({
       name: 'Water',
+      instructions: 'Línea 1\n💧 <water>',
       scheduleKind: 'daily',
       times: ['09:15'],
     });
     await press(copy.saveReminder);
     expect(saveScheduled).toHaveBeenCalledWith(
-      'reminder',
       'Water',
-      '',
+      'Línea 1\n💧 <water>',
       ['09:15'],
       'notification',
       expect.any(String),
@@ -237,7 +238,6 @@ test.each(['en', 'es'] as const)(
         medicines: [
           {
             id: 'existing',
-            type: 'reminder',
             name: 'Existing',
             instructions: '',
             times: ['09:00'],
@@ -252,7 +252,7 @@ test.each(['en', 'es'] as const)(
     jest
       .spyOn(Linking, 'getInitialURL')
       .mockResolvedValue(
-        createSetupLink(createOneTimeProposal({ type: 'reminder', name: 'Water', instructions: '', date: '2099-06-30', time: '09:15', mode: 'notification' })!),
+        createSetupLink(createOneTimeProposal({ name: 'Water', instructions: '', date: '2099-06-30', time: '09:15', mode: 'notification' })!),
       );
     let view!: ReactTestRenderer.ReactTestRenderer;
     await ReactTestRenderer.act(async () => {
@@ -283,7 +283,7 @@ test.each(['en', 'es'] as const)(
 );
 
 test.each(['en', 'es'] as const)(
-  'a running app reviews a Medicine link without changing existing items in %s',
+  'a running app reviews a Reminder link without changing existing items in %s',
   async language => {
     const saveScheduled = jest.fn().mockResolvedValue('new');
     const editScheduled = jest.fn();
@@ -296,7 +296,6 @@ test.each(['en', 'es'] as const)(
         medicines: [
           {
             id: 'existing',
-            type: 'reminder',
             name: 'Existing',
             instructions: '',
             times: ['09:00'],
@@ -322,13 +321,13 @@ test.each(['en', 'es'] as const)(
     });
     await ReactTestRenderer.act(() =>
       receive({
-        url: 'https://setup-links.example.com/setup?v=1&name=Example&type=medicine&instructions=With%20food&mode=alarm&date=2099-06-30&time=09%3A15',
+        url: createSetupLink(createOneTimeProposal({ name: 'Example', instructions: 'Línea 1\n💧 <water>', date: '2099-06-30', time: '09:15', mode: 'alarm' })!),
       }),
     );
     expect(
       view.root
         .findAllByType(Text)
-        .some(node => node.props.children === 'With food'),
+        .some(node => node.props.children === 'Línea 1\n💧 <water>'),
     ).toBe(true);
     expect(saveScheduled).not.toHaveBeenCalled();
     const edit = view.root
@@ -365,13 +364,12 @@ test.each(['en', 'es'] as const)(
     await ReactTestRenderer.act(async () => {
       await view.root
         .findAllByType(PillAction)
-        .find(node => node.props.title === copy.save)!
+        .find(node => node.props.title === copy.saveReminder)!
         .props.onPress();
     });
     expect(saveScheduled).toHaveBeenCalledWith(
-      'medicine',
       'Changed',
-      'With food',
+      'Línea 1\n💧 <water>',
       ['09:15'],
       'alarm',
       '2099-06-30',
@@ -545,7 +543,6 @@ test('cancelling a valid link leaves existing items untouched', async () => {
       medicines: [
         {
           id: 'existing',
-          type: 'reminder',
           name: 'Existing',
           instructions: '',
           times: ['09:00'],
@@ -576,13 +573,11 @@ test('cancelling a valid link leaves existing items untouched', async () => {
 });
 
 test.each([
-  ['en', 'medicine'],
-  ['es', 'medicine'],
-  ['en', 'reminder'],
-  ['es', 'reminder'],
+  ['en'],
+  ['es'],
 ] as const)(
-  'shares a prepared %s %s without saving, then saves an independent copy',
-  async (language, type) => {
+  'shares a prepared %s reminder without saving, then saves an independent copy',
+  async language => {
     const share = jest.spyOn(Share, 'share').mockResolvedValue({
       action: Share.dismissedAction,
       activityType: undefined,
@@ -620,21 +615,13 @@ test.each([
           .props.onPress();
       });
     await press(language === 'en' ? 'Add reminder' : translations.es.app.add);
-    await press(
-      type === 'medicine'
-        ? translations[language].setup.medicine
-        : translations[language].setup.reminder,
-    );
     await ReactTestRenderer.act(() => {
       const inputs = view.root.findAllByType(TextInput);
       inputs[0].props.onChangeText('Café & tea');
-      if (type === 'medicine')
-        inputs[1].props.onChangeText('After food & water');
     });
     const copy = translations[language].setup;
     await press(copy.next);
-    if (type === 'reminder')
-      await ReactTestRenderer.act(() =>
+    await ReactTestRenderer.act(() =>
         view.root
           .findAll(
             node =>
@@ -665,22 +652,20 @@ test.each([
     const link = share.mock.calls[0][0].message;
     expect(link).toContain('ding-reminders.surge.sh/setup?');
     expect(require('../src/setupLink').parseSetupLink(link)).toMatchObject({
-      type,
-      mode: type === 'medicine' ? 'notification' : 'alarm',
+      mode: 'alarm',
       name: 'Café & tea',
-      instructions: type === 'medicine' ? 'After food & water' : '',
+      instructions: '',
       startDate: '2099-06-30',
       endDate: '2099-06-30',
       times: ['09:15'],
     });
-    await press(type === 'medicine' ? copy.save : copy.saveReminder);
+    await press(copy.saveReminder);
     expect(saveScheduled).toHaveBeenCalledTimes(1);
     expect(saveScheduled).toHaveBeenCalledWith(
-      type,
       'Café & tea',
-      type === 'medicine' ? 'After food & water' : '',
+      '',
       ['09:15'],
-      type === 'medicine' ? 'notification' : 'alarm',
+      'alarm',
       '2099-06-30',
       '2099-06-30',
       'daily',
@@ -698,12 +683,6 @@ test.each([
         .findAllByType(Text)
         .some(node => node.props.children === 'Café & tea'),
     ).toBe(true);
-    if (type === 'medicine')
-      expect(
-        view.root
-          .findAllByType(Text)
-          .some(node => node.props.children === 'After food & water'),
-      ).toBe(true);
     expect(saveScheduled).toHaveBeenCalledTimes(1);
     await ReactTestRenderer.act(() => view.unmount());
     jest.restoreAllMocks();
@@ -711,23 +690,23 @@ test.each([
 );
 
 
-test.each([['en', 'reminder'], ['es', 'reminder'], ['en', 'medicine'], ['es', 'medicine']] as const)(
-  'a matching %s %s setup link warns before adding a separate item',
-  async (language, type) => {
-    const existing = { id: 'existing', type: 'reminder', name: '  WATER  ', instructions: '', mode: 'notification', scheduleKind: 'daily', times: ['09:15'], startDate: '2099-06-30', endDate: '2099-06-30' };
+test.each(['en', 'es'] as const)(
+  'a matching setup link warns before adding a separate item in %s',
+  async language => {
+    const existing = { id: 'existing', name: '  WATER  ', instructions: '', mode: 'notification', scheduleKind: 'daily', times: ['09:15'], startDate: '2099-06-30', endDate: '2099-06-30' };
     const saveScheduled = jest.fn().mockResolvedValue('new');
     const editScheduled = jest.fn();
     require('../src/reminderRepository').reminderRepository = {
       state: jest.fn().mockResolvedValue({ enabled: true, language, medicines: [existing], todayDoses: [], upcoming: [] }), saveScheduled, editScheduled,
     };
-    jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(`https://setup-links.example.com/setup?v=1&type=${type}&name=Water&date=2099-06-30&time=09%3A15`);
+    jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(`https://setup-links.example.com/setup?v=1&name=Water&date=2099-06-30&time=09%3A15`);
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     let view!: ReactTestRenderer.ReactTestRenderer;
     await ReactTestRenderer.act(async () => { view = ReactTestRenderer.create(<App />); });
-    const save = () => view.root.findAllByType(PillAction).find(node => node.props.title === (type === 'medicine' ? translations[language].setup.save : translations[language].setup.saveReminder))!.props.onPress();
+    const save = () => view.root.findAllByType(PillAction).find(node => node.props.title === translations[language].setup.saveReminder)!.props.onPress();
     await ReactTestRenderer.act(async () => { save(); });
     expect(alert).toHaveBeenCalledTimes(1);
-    expect(alert.mock.calls[0][0]).toBe(type === 'medicine' ? translations[language].setup.duplicateMedicine : translations[language].setup.duplicateReminder);
+    expect(alert.mock.calls[0][0]).toBe(translations[language].setup.duplicateReminder);
     expect(saveScheduled).not.toHaveBeenCalled();
     await ReactTestRenderer.act(async () => { await alert.mock.calls[0][2]![0].onPress?.(); });
     expect(saveScheduled).not.toHaveBeenCalled();
@@ -743,8 +722,8 @@ test.each([['en', 'reminder'], ['es', 'reminder'], ['en', 'medicine'], ['es', 'm
 
 test('reopening a saved link and a separately produced matching link both warn', async () => {
   const items: object[] = [];
-  const saveScheduled = jest.fn(async (type, name, instructions, times, mode, startDate, endDate, scheduleKind) => {
-    items.push({ id: `item-${items.length}`, type, name, instructions, times, mode, startDate, endDate, scheduleKind });
+  const saveScheduled = jest.fn(async (name, instructions, times, mode, startDate, endDate, scheduleKind) => {
+    items.push({ id: `item-${items.length}`, name, instructions, times, mode, startDate, endDate, scheduleKind });
   });
   require('../src/reminderRepository').reminderRepository = {
     state: jest.fn(async () => ({ enabled: true, language: 'en', medicines: [...items], todayDoses: [], upcoming: [] })),
@@ -783,7 +762,7 @@ test.each(['en', 'es'] as const)(
   'a recipient can save with missing alert access and sees updated guidance in %s',
   async language => {
     let allowed = false;
-    const items: Medicine[] = [];
+    const items: Reminder[] = [];
     let resume!: (state: 'active') => void;
     jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, callback) => {
       resume = callback as typeof resume;
@@ -798,8 +777,8 @@ test.each(['en', 'es'] as const)(
       enabled: allowed, notifications: allowed, exactAlarms: allowed,
       fullScreenAccess: 'allowed', language, medicines: [...items], todayDoses: [], upcoming: [],
     }));
-    const saveScheduled = jest.fn(async (type, name, instructions, times, mode, startDate, endDate, scheduleKind) => {
-      items.push({ id: 'saved', type, name, instructions, times, mode, startDate, endDate, scheduleKind });
+    const saveScheduled = jest.fn(async (name, instructions, times, mode, startDate, endDate, scheduleKind) => {
+      items.push({ id: 'saved', name, instructions, times, mode, startDate, endDate, scheduleKind });
     });
     require('../src/reminderRepository').reminderRepository = { state, saveScheduled, openAlarmSettings, openNotificationSettings };
     jest.spyOn(Linking, 'getInitialURL').mockResolvedValue('https://setup-links.example.com/setup?v=1&name=Water&date=2099-06-30&time=09%3A15');
@@ -825,14 +804,14 @@ test.each(['en', 'es'] as const)(
 );
 
 test.each([
-  ['en', 'reminder', false, true, 'notification'],
-  ['es', 'medicine', true, false, 'alarm'],
+  ['en', false, true, 'notification'],
+  ['es', true, false, 'alarm'],
 ] as const)(
-  'review identifies only the missing access for a %s %s',
-  async (language, type, notifications, exactAlarms, mode) => {
+  'review identifies only the missing access in %s',
+  async (language, notifications, exactAlarms, mode) => {
     const state = jest.fn().mockResolvedValue({ enabled: false, notifications, exactAlarms, fullScreenAccess: 'denied', language, medicines: [], todayDoses: [], upcoming: [] });
     require('../src/reminderRepository').reminderRepository = { state, openFullScreenSettings: jest.fn(), openAlarmSettings: jest.fn(), openNotificationSettings: jest.fn() };
-    jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(`https://setup-links.example.com/setup?v=1&type=${type}&mode=${mode}&name=Water&date=2099-06-30&time=09%3A15`);
+    jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(`https://setup-links.example.com/setup?v=1&mode=${mode}&name=Water&date=2099-06-30&time=09%3A15`);
     let view!: ReactTestRenderer.ReactTestRenderer;
     await ReactTestRenderer.act(async () => { view = ReactTestRenderer.create(<App />); });
     const actions = view.root.findAllByType(PillAction).map(node => node.props.title);

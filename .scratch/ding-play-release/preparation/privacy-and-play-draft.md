@@ -1,6 +1,57 @@
 # Ding Play privacy and listing preparation
 
+> Historical evidence below describes earlier releases. For the general Reminder release, use the updated listing drafts below and [ticket 06](../../general-reminders/issues/06-align-publication-materials.md). Earlier screenshots and the previously saved Play declarations require reassessment; the currently hosted privacy policy still describes the earlier product until deployed.
+
 Reviewed 29 November 2026 against repository commit `58853ab`. This is preparation, not a final policy, declaration, or approval. The actual Play release, SDKs, hosting practices and public policy must be rechecked before submission. Public support and privacy contact confirmed by Emiliano: emierredevelopment@gmail.com.
+
+### Play release evidence — 2 December 2026
+
+The internal Play release adds Google Play automatic protection: the delivered APK uses `com.pairip.application.Application`, an unexported licence activity and `com.android.vending.CHECK_LICENSE`. Google says its [installer check](https://support.google.com/googleplay/android-developer/answer/15621622?hl=en-GB) generally works without a data connection but may need one periodically after prolonged offline use. Google also describes optional telemetry for anti-tamper protection in its [automatic protection guidance](https://support.google.com/googleplay/android-developer/answer/10183279?hl=en-GB); the active Console configuration and whether that telemetry applies to this app need verification. Reassess the published policy, offline description and Data safety answers against this Play-injected code, current SDK behaviour and hosting evidence before closed testing. No conclusion that the Play build is network-silent follows from the source-only review. See the [security review](security-review.md) for artifact and dependency checks.
+
+### Console settings inspected — 2 December 2026
+
+In Ding’s Play Console, Protected with Play showed one of one automatic-protection services active and zero of seven Play Integrity API services active. Automatic protection settings showed **Installer check: on**; the page presented no anti-tamper or “Share app telemetry with Google” control. No settings were changed. The missing control does not establish a telemetry setting or prove no data is transmitted. Confirm whether Google’s anti-tamper telemetry description applies to this configuration before making a definitive Data safety statement; continue the release SDK, hosting and pre-submission checks.
+
+### Play declarations and installer-check review — 2 December 2026
+
+Play Console's Health apps form was saved with **Medication and treatment management** selected. Its regional-requirements step stated that no additional regional information is currently required. The privacy-policy form was saved with `https://ding-reminders.surge.sh/privacy`. Both changes were saved in Publishing overview, ready to send for review; neither was sent for review. Data safety remains incomplete.
+
+[Google's automatic-protection guidance](https://support.google.com/googleplay/android-developer/answer/10183279?hl=en) describes installer checks and anti-tamper protection as separate features; it discusses optional telemetry under anti-tamper. Ding's Console displayed only installer check as its active automatic-protection service and no telemetry switch. **Inference:** the specific anti-tamper telemetry description is not evidence that anti-tamper is active for Ding. It is not an attestation of zero network transmission by the installer check, Play services or other libraries. [Google's installer-check guidance](https://support.google.com/googleplay/android-developer/answer/15621622?hl=en-GB) says it generally works offline but may require a connection after a prolonged period without Play Store connectivity. Keep that distinction when describing offline behaviour.
+
+[Surge's published policy](https://surge.sh/privacy) allows logs to contain information available in HTTPS requests and gives purpose-based, variable retention. Treat URL query strings as potentially exposed to the host without claiming they are definitely logged or promising a deletion period. The live policy already warns of host and intermediary exposure. Recheck the actual release and hosted Setup-link behaviour before finalising Data safety. No support contact was made.
+
+### Play-installed policy access — 2 December 2026
+
+On a Pixel 9a running Android 17, Play-installed Ding version 4 (1.0.3) showed the health disclaimer and its Privacy policy button opened the live policy in Brave. The rendered page showed the Ding policy and support address; an HTTPS fetch matched `web/privacy.html`. No Reminder data or settings were changed. This establishes access on this device on this date, not the policy’s completeness or the mandatory final check immediately before closed-test submission. The Play-injected code, dependency and Setup-link hosting disclosures remain to be reconciled.
+
+### Play-installed synthetic-data observation — 2 December 2026
+
+Emiliano confirmed that the Ding installation was disposable and had no reminders. On his Pixel 9a (Android 17), Play-installed `com.dingreminders` version 4 (1.0.3) was restarted, and an explicitly targeted synthetic Medicine Setup link was opened and saved. This exercised a limited launch and setup path; it was not ordinary verified-link resolution. Android netstats was polled before and after; its output did not provide usable app-specific byte totals for the period, so the attempt does **not** establish what data was or was not transmitted. There was no attribution of Play services or host traffic, no payload inspection, and no comprehensive SDK attestation. No production data was used. After testing, `pm clear com.dingreminders` cleared the explicitly disposable Ding data and reset its settings; a check found no active Ding RTC or elapsed wakeup alarms. The installed app and other apps were left in place.
+
+The user requested this review proceed without contacting support. Surge’s published policy permits logs to contain information available in HTTPS requests and does not confirm that query strings are excluded; the public policy warns about this possible exposure rather than promising specific logging or retention. Google describes optional telemetry under the separately documented anti-tamper feature, while Ding’s Console showed the installer check as its only active automatic protection feature; this narrows the concern but does not establish the absence of all installer-check or SDK data collection. The Data safety form must not be submitted with an unsupported no-collection claim. Review updated release dependencies and obtain sufficient data-handling evidence by non-support means before choosing a final answer. Recheck policy and form against the actual closed-test release immediately before submission.
+
+### Bounded assessment and proposed Play answers — 2 December 2026
+
+Scope: the version 4 (1.0.3) Play-installed artifact and release graph recorded in [security review](security-review.md), app-owned data paths, the actual Play Console protection settings, and the current public Setup host and policy. The network-accounting attempt was inconclusive; this is a source/artifact and published-guidance assessment, not proof that every SDK path is silent. The 1 December graph selected Okio 3.6.0; earlier 2.9.0 references below are historical.
+
+**Proposed answer to the first Data safety question:** **No**, based on the observed app-owned paths and the interpretation below, subject to rechecking the release and unresolved Play/SDK behaviour before submission. This is a reasoned proposed answer, not a verified declaration that nothing is ever transmitted. If the release, SDK, Google-protection configuration or evidence shows an in-scope transmission, change the answer to **Yes** and disclose the affected types and purposes; do not rely on this assessment unchanged.
+
+- Local names, instructions, schedules and outcomes stay in app-private storage in the reviewed app code. Play defines data processed only on-device as outside its collection definition.
+- The sender initiates `Share.share` and selects another app; the proposed Setup URL contains name, optional instructions and schedule. Applying Play's user-initiated transfer exception to this expected share is an **interpretation** of [Google's Data safety guidance](https://support.google.com/googleplay/android-developer/answer/10787469); it is not a claim that the recipient or sharing app receives nothing.
+- An external browser opening a Setup link can send the URL and IP to Surge. The browser-hosted fallback is not an in-app WebView; the policy discloses this host exposure. Treat query strings as potentially logged and avoid promising a fixed deletion period. Whether Play considers this specific browser-to-host flow attributable to the app's Data safety form remains an interpretive limitation; if it is in scope, select **Yes**, assess health info and other user-generated content as potentially collected for app functionality, optional when users choose link sharing, and assess IP-derived data as applicable. Do not claim precise types or retention without evidence.
+- Play Console showed installer check on and only one automatic-protection service active. Google describes telemetry under its separate anti-tamper feature, which was not shown for Ding. The installer check may need a connection after prolonged Play Store offline use. No SDK telemetry transfer was identified, but the attempted phone counters were inconclusive. Reassess on new SDK or Play configuration evidence.
+- No Ding user accounts are implemented: propose **No** to account creation if the form asks. Encryption-in-transit and deletion answers are conditional on which data types the form requires for the final collection/sharing answer; do not infer global encryption or deletion of third-party copies. No independent security-review badge is claimed.
+- Health: **Medication and treatment management**; already saved in Play Console, along with the policy URL, both awaiting submission for review. Support: `emierredevelopment@gmail.com`.
+
+The published bilingual policy describes local data, sharing, potential Surge exposure, support email and deletion limitations without claiming no collection. It was reachable over HTTPS and matched `web/privacy.html`; on 2 December the Play-installed app opened it and showed the health disclaimer on a Pixel 9a. Recheck before closed-test submission and if the build, host, distribution configuration or policy changes. The Data safety form was subsequently saved as a draft, as recorded below; it has not been submitted or approved.
+
+### Data safety draft saved — 2 December 2026
+
+With Emiliano's instruction to answer the proposed question, selected **No** for “Does your app collect or share any of the required user data types?” and saved it as a draft. Play's preview states “No data collection declared” and “No data shared with third parties”; these are Play form statements under its definitions and exceptions, not a claim that the chosen sharing app, recipient or host never receives Setup-link information. Play indicated the target-audience and content declaration must be completed before the Data safety questionnaire can be submitted. The draft was not submitted for review. The bounded assessment above remains subject to its stated SDK, installer-check and browser-host interpretation limitations; reassess if new evidence or release changes affect the answer. Health and policy URL remain separately saved pending review.
+
+### Play Console audience and Data safety — 2 December 2026
+
+Emiliano chose adults as the intended audience without an optional block on minors. Play Console's target-audience form was saved with **18 and over** selected and the optional restriction on users determined to be minors unchecked. Its prerequisite ads declaration was saved as **no ads**, and the sign-in details declaration as **no restricted app access**. After this, the Data safety form's previously prepared **No** answer was saved as a completed declaration; the preview said no data collection declared and no data shared with third parties. These changes are saved in Publishing overview, not sent for review or approved. The underlying sharing/host interpretations and network-observation limits in the bounded assessment remain applicable; recheck them if the release changes.
 
 ## Evidence and limitations
 
@@ -61,47 +112,47 @@ App name in both locales: **Ding**. Support email: emierredevelopment@gmail.com.
 
 ### English (UK)
 
-Short: Reminders and medicine schedules, with alerts and a simple history.
+Short: Everyday reminders with alerts, optional details and sharing.
 
 Full:
 
-Ding helps you organise everyday reminders and medicine schedules on your Android phone.
+Ding helps you organise reminders for a task, an event or a medicine on your Android phone.
 
-- Create one-off or repeating Reminders and Medicines, with optional medicine instructions.
+- Create one-off or repeating reminders with optional Details.
 - Choose notification or Alarm alerts and record a response when a reminder is due.
-- Review your history and share a Setup link so someone can review a proposed reminder.
+- Review your history and share a Setup link so someone can review a proposed reminder before saving it. Anyone with the link can read its contents, including Details.
 
 Ding is not a medical device and does not diagnose, treat, cure or prevent any medical condition. Consult a healthcare professional for medical advice, diagnosis or treatment. A recorded response does not establish whether medicine was taken.
 
 ### Español (Latinoamérica)
 
-Short: Recordatorios y horarios de medicamentos, con alertas e historial.
+Short: Recordatorios con alertas, detalles opcionales y enlaces para compartir.
 
 Full:
 
-Ding te ayuda a organizar recordatorios cotidianos y horarios de medicamentos en tu teléfono Android.
+Ding te ayuda a organizar recordatorios para una tarea, un evento o un medicamento en tu teléfono Android.
 
-- Crea recordatorios y medicamentos únicos o recurrentes, con instrucciones opcionales para medicamentos.
+- Crea recordatorios únicos o recurrentes con detalles opcionales.
 - Elige alertas mediante notificación o alarma y registra una respuesta cuando llegue la hora.
-- Consulta el historial y comparte un enlace de configuración para que otra persona revise un recordatorio propuesto.
+- Consulta el historial y comparte un enlace de configuración para que otra persona revise un recordatorio antes de guardarlo. Cualquier persona con el enlace puede leer su contenido, incluidos los detalles.
 
 Ding no es un dispositivo médico y no diagnostica, trata, cura ni previene ninguna enfermedad. Consulta a un profesional de la salud para recibir asesoramiento médico, un diagnóstico o tratamiento. Una respuesta registrada no demuestra que se haya tomado un medicamento.
 
-## Proposed Play declarations — verify before submission
+## Historical proposed Play declarations — reassess for the general Reminder release
 
 - Health apps: **Medication and Treatment Management** fits reminders and schedules. Select other categories only if the actual release supports them. Determine whether the app is regulated as a medical device in the target markets; the non-device disclaimer above is conditional on that assessment. Google's health policy requires a professional-consultation reminder and a policy accessible in-app and publicly; verify the former inside the app as well as the listing.
 - Data safety: local-only processing is not collection under Google's definition, but the share sheet sends information to a user-selected app and browser links may contact the host. Assess Google's user-initiated sharing exception and all SDK transfers against the actual release and hosting evidence; don't assert a final yes/no yet. Determine applicable data types, purposes, optionality, transit security, deletion answers and any exception with the actual Console form. Health information may be included in Setup links.
 - In Play Console, set support email, enter the final public policy URL, complete Health apps and Data safety, and upload localized listing assets. Confirm account and app-specific prompts. No Console submission has been made.
 
-## Prepared listing assets
+## Listing assets
 
-`assets/en/` and `assets/es/` contain a 1024 × 500 RGB feature graphic and two 1080 × 1920 JPEG screenshots per locale. Screenshots were captured from the self-contained debug build at commit `25a3495` on the disposable Android 16 emulator using synthetic information; they are not proof of the Play-delivered release. The graphic source is `assets/graphic.html` and reuses `assets/google-play-icon.png`. Recheck them against the actual release before upload. The existing Play icon is 512 × 512 RGBA.
+The 1024 × 500 RGB feature graphics in `assets/en/` and `assets/es/` were regenerated on 3 December 2026 from `assets/graphic.html`, using general-reminder wording and the existing Play icon. The `create-general.png` and `review-general.png` files in each language are 1080 × 1920 screenshots of the self-contained debug build on a Pixel 9a running Android 17, captured on 3 December with unsaved synthetic Reminders. They were cropped from the phone's 1080 × 2424 screen to remove status and navigation bars and meet the 9:16 listing aspect ratio; no app content was fabricated. On 3 December both sets of graphics, screenshots and listing text were saved as a Play Console draft, not sent for review or published. Recheck them against the final release before submission. The older JPEG screenshots in those directories depict the obsolete Medicine type and must not be used for the general Reminder release. The existing Play icon is 512 × 512 RGBA.
 
 ## Remaining release gates
 
 1. Confirm hosting/provider logs and retention, and actual release runtime SDK data practices. Inspect release manifest and bundle and capture representative release network traffic where necessary. Reconcile all disclosures with evidence.
 2. Recheck the published policy and in-app link immediately before closed-test submission, against the actual release and hosting evidence. The link was visible and launched Chrome on the debug emulator; Chrome first-run setup prevented verification of the final browser page on that emulator. Desktop HTTPS fetched the published page without authentication; geographic reach has not been independently tested.
-3. Review the prepared localized graphics and screenshots against the actual release before uploading them to Play. Verify the existing 512 × 512 Play icon against current requirements.
-4. Finalise the health disclaimer, and complete Console declarations. Record the release version, review date, public URL and actual verification results on ticket 03. The account, Play signing and final release are not yet established.
+3. Recheck the localized graphics and screenshots saved in the Console draft against the actual release before submission. Verify the existing 512 × 512 Play icon against current requirements.
+4. Finalise the health disclaimer and Console declarations. Record the release version, review date, public URL and actual verification results on ticket 03. The account and Play signing exist, but account eligibility following the rejection, the final release artifact and its signing verification remain unresolved.
 
 Sources: [Google Play user data policy](https://support.google.com/googleplay/android-developer/answer/10144311), [Data safety definitions](https://support.google.com/googleplay/android-developer/answer/10787469), [Health content and services](https://support.google.com/googleplay/android-developer/answer/16679511), [Health apps declaration](https://support.google.com/googleplay/android-developer/answer/14738291), [Store listing fields](https://support.google.com/googleplay/android-developer/answer/9859152), [Preview assets](https://support.google.com/googleplay/android-developer/answer/9866151).

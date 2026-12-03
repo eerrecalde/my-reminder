@@ -93,7 +93,7 @@ test('explains an unavailable sound in Spanish', async () => {
 });
 
 test('keeps the two choices when changing mode and saves them together', async () => {
-  const { MedicineSetup } = require('../src/MedicineSetup');
+  const { ReminderSetup } = require('../src/ReminderSetup');
   const { PillAction } = require('../src/PillAction');
   picker
     .mockResolvedValueOnce('')
@@ -103,13 +103,12 @@ test('keeps the two choices when changing mode and saves them together', async (
   let view!: ReactTestRenderer.ReactTestRenderer;
   await ReactTestRenderer.act(() => {
     view = ReactTestRenderer.create(
-      <MedicineSetup
+      <ReminderSetup
         language="en"
         onExit={() => {}}
         onSave={save}
         now={new Date(2026, 5, 1, 12)}
         initial={{
-          type: 'reminder',
           name: 'Water',
           instructions: '',
           mode: 'notification',
@@ -131,7 +130,6 @@ test('keeps the two choices when changing mode and saves them together', async (
       await button.props.onPress();
     });
   };
-  await press('Reminder');
   await press('Next');
   await press('Notification sound: Default sound');
   const selectMode = async (label: string) => {

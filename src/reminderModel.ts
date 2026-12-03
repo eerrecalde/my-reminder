@@ -1,7 +1,6 @@
-import type { AlertMode, ReminderType } from './creationRules';
+import type { AlertMode } from './creationRules';
 
-export type DailyMedicineInput = {
-  type: ReminderType;
+export type ReminderInput = {
   scheduleKind?: 'daily' | 'weekday' | 'interval' | 'monthly';
   weekdays?: number[];
   intervalHours?: number | null;

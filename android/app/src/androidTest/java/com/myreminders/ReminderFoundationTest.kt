@@ -41,7 +41,7 @@ class ReminderFoundationTest {
     val now = System.currentTimeMillis()
     val at = now + 7000
     val item = MedicineRepository(context).use {
-      it.save("Answered sleep test", "", listOf("09:00"), now, "reminder", "alarm",
+      it.save("Answered sleep test", "", listOf("09:00"), now, "alarm",
         scheduleKind = "interval", intervalHours = 2, intervalAnchor = at)
     }
     try {
@@ -100,7 +100,7 @@ class ReminderFoundationTest {
     val now = System.currentTimeMillis()
     val at = now + 7000
     val item = MedicineRepository(context).use {
-      it.save("Sleep test", "", listOf("09:00"), now, "reminder", "alarm",
+      it.save("Sleep test", "", listOf("09:00"), now, "alarm",
         scheduleKind = "interval", intervalHours = 2, intervalAnchor = at)
     }
     try {
@@ -149,9 +149,9 @@ class ReminderFoundationTest {
     val zone = java.time.ZoneId.systemDefault()
     val date = java.time.LocalDate.now(zone).minusDays(2)
     val at = date.atTime(9, 0).atZone(zone).toInstant().toEpochMilli()
-    for (type in listOf("reminder", "medicine")) {
+    run {
       val item = MedicineRepository(context).use { repo ->
-        val saved = repo.save("Past one-off", "", listOf("09:00"), at - 60000, type, startDate = date.toString(), endDate = date.toString())
+        val saved = repo.save("Past one-off", "", listOf("09:00"), at - 60000, startDate = date.toString(), endDate = date.toString())
         repo.recordDue(saved.id, at)
         saved
       }
@@ -164,7 +164,7 @@ class ReminderFoundationTest {
           assertFalse(occurrence.outstanding)
           assertNull(repo.alarm(item.id))
           assertFalse(context.getSystemService(NotificationManager::class.java).activeNotifications.any { it.id == ("${item.id}:$at").hashCode() })
-          repo.edit(item.id, "Edited", "", listOf("00:00"), type, "notification", now = at + 60_000)
+          repo.edit(item.id, "Edited", "", listOf("00:00"), "notification", now = at + 60_000)
         }
         val change = requireNotNull(ReminderScheduler.recordOutcome(context, item.id, at, "completed"))
         assertTrue(ReminderScheduler.undoOutcome(context, item.id, at, null, change.revision))
@@ -173,7 +173,7 @@ class ReminderFoundationTest {
           assertFalse(restored.missedAcknowledged)
           assertTrue(TodayPolicy.actionable(restored, repo.all().single { it.id == item.id }, java.time.Instant.now(), zone))
           repo.setOutcome(item.id, at, "completed")
-          repo.edit(item.id, "Past one-off", "", listOf("09:00"), type, "notification", startDate = date.toString(), endDate = date.toString())
+          repo.edit(item.id, "Past one-off", "", listOf("09:00"), "notification", startDate = date.toString(), endDate = date.toString())
           repo.clearHistory()
         }
         ReminderScheduler.rebuild(context, recovery = true)
@@ -201,7 +201,7 @@ class ReminderFoundationTest {
     val due = now - 1000
     val time = LocalTime.now().plusHours(2).format(DateTimeFormatter.ofPattern("HH:mm"))
     val item = MedicineRepository(context).use { repo ->
-      val saved = repo.save("Cleanup", "", listOf(time), now - 10000, "reminder")
+      val saved = repo.save("Cleanup", "", listOf(time), now - 10000)
       repo.setAlarm(saved.id, due, "cleanup-due")
       saved
     }
@@ -236,7 +236,7 @@ class ReminderFoundationTest {
     val now = System.currentTimeMillis()
     val time = LocalTime.now().plusHours(2).format(DateTimeFormatter.ofPattern("HH:mm"))
     val item = MedicineRepository(context).use { repo ->
-      val saved = repo.save("Retry", "", listOf(time), now - 10000, "reminder")
+      val saved = repo.save("Retry", "", listOf(time), now - 10000)
       repo.setAlarm(saved.id, now - 1000, "retry-transition")
       repo.markAlarmRegistered(saved.id, "retry-transition")
       repo.beginTransition(saved.id)
@@ -274,8 +274,8 @@ class ReminderFoundationTest {
     val now = System.currentTimeMillis()
     val oldTime = LocalTime.now().plusHours(2).format(DateTimeFormatter.ofPattern("HH:mm"))
     val newTime = LocalTime.now().plusHours(4).format(DateTimeFormatter.ofPattern("HH:mm"))
-    val first = MedicineRepository(context).use { it.save("Original", "", listOf(oldTime), now - 10000, "reminder") }
-    val second = MedicineRepository(context).use { it.save("Other", "", listOf(oldTime), now - 10000, "reminder") }
+    val first = MedicineRepository(context).use { it.save("Original", "", listOf(oldTime), now - 10000) }
+    val second = MedicineRepository(context).use { it.save("Other", "", listOf(oldTime), now - 10000) }
     try {
       ReminderScheduler.schedule(context, first)
       ReminderScheduler.schedule(context, second)
@@ -288,7 +288,7 @@ class ReminderFoundationTest {
         assertEquals(original, repo.alarm(first.id))
         assertEquals(other, repo.alarm(second.id))
         repo.beginTransition(first.id)
-        repo.edit(first.id, "Changed", "", listOf(newTime), "reminder", "notification", System.currentTimeMillis())
+        repo.edit(first.id, "Changed", "", listOf(newTime), "notification", System.currentTimeMillis())
         assertNull(repo.alarm(first.id))
         assertTrue(requireNotNull(repo.transition(first.id)).committed)
       }
@@ -326,8 +326,8 @@ class ReminderFoundationTest {
     assertTrue(MedicineRepository(context).use { it.all().isEmpty() })
     val now = System.currentTimeMillis()
     val time = LocalTime.now().plusHours(2).format(DateTimeFormatter.ofPattern("HH:mm"))
-    val first = MedicineRepository(context).use { it.save("First", "", listOf(time), now - 10000, "reminder") }
-    val second = MedicineRepository(context).use { it.save("Second", "", listOf(time), now - 10000, "reminder") }
+    val first = MedicineRepository(context).use { it.save("First", "", listOf(time), now - 10000) }
+    val second = MedicineRepository(context).use { it.save("Second", "", listOf(time), now - 10000) }
     val due = now - 1000
     try {
       MedicineRepository(context).use { it.setAlarm(first.id, due, "first-due") }
@@ -335,7 +335,7 @@ class ReminderFoundationTest {
       ReminderScheduler.schedule(context, second)
       val secondAlarm = MedicineRepository(context).use { it.alarm(second.id) }
       try {
-        ReminderScheduler.edit(context, first.id, "", "", listOf(time), "reminder", "notification")
+        ReminderScheduler.edit(context, first.id, "", "", listOf(time), "notification")
         fail("Invalid edits should fail")
       } catch (_: IllegalArgumentException) { }
       assertNotNull(MedicineRepository(context).use { it.alarm(first.id) })
@@ -374,7 +374,7 @@ class ReminderFoundationTest {
     val now = System.currentTimeMillis()
     val at = now - 1_000
     val item = MedicineRepository(context).use { repo ->
-      repo.save("Unregistered", "", listOf("09:00"), now - 10_000, "reminder").also {
+      repo.save("Unregistered", "", listOf("09:00"), now - 10_000).also {
         repo.setAlarm(it.id, at, "unregistered")
         repo.writableDatabase.execSQL("CREATE TRIGGER reject_recovery_due BEFORE INSERT ON doses BEGIN SELECT RAISE(ABORT, 'simulated interruption'); END")
       }
@@ -405,7 +405,7 @@ class ReminderFoundationTest {
     val at = now - 2 * 24 * 60 * 60 * 1000L
     val time = LocalTime.now().minusMinutes(1).format(DateTimeFormatter.ofPattern("HH:mm"))
     val item = MedicineRepository(context).use { repo ->
-      val medicine = repo.save("Old alarm", "", listOf(time), at - 10000, "reminder", "alarm")
+      val medicine = repo.save("Old alarm", "", listOf(time), at - 10000, "alarm")
       repo.writableDatabase.execSQL("UPDATE occurrence_tracking SET starts_after = ? WHERE medicine_id = ?", arrayOf(now - 60000, medicine.id))
       repo.setAlarm(medicine.id, at, "old")
       medicine
@@ -431,7 +431,7 @@ class ReminderFoundationTest {
     assertTrue(MedicineRepository(context).use { it.all().isEmpty() })
     val now = System.currentTimeMillis()
     val time = LocalTime.now().minusHours(1).format(DateTimeFormatter.ofPattern("HH:mm"))
-    val item = MedicineRepository(context).use { it.save("Recovery test", "", listOf(time), now - 3 * 24 * 60 * 60 * 1000L, "reminder") }
+    val item = MedicineRepository(context).use { it.save("Recovery test", "", listOf(time), now - 3 * 24 * 60 * 60 * 1000L) }
     try {
       ReminderScheduler.rebuild(context, recovery = true)
       val occurrences = MedicineRepository(context).use { repo -> repo.occurrences().filter { it.medicineId == item.id } }
@@ -463,7 +463,7 @@ class ReminderFoundationTest {
     val created = day.atStartOfDay(zone).toInstant().toEpochMilli()
     val at = day.atTime(9, 0).atZone(zone).toInstant().toEpochMilli()
     val item = MedicineRepository(context).use { repo ->
-      repo.save("Reserved", "", listOf("09:00"), created, "reminder").also {
+      repo.save("Reserved", "", listOf("09:00"), created).also {
         repo.setAlarm(it.id, at, "old-registered")
         repo.markAlarmRegistered(it.id, "old-registered")
       }
@@ -497,7 +497,7 @@ class ReminderFoundationTest {
     val created = firstDay.atStartOfDay(zone).toInstant().toEpochMilli()
     val laterAt = firstDay.plusDays(4).atTime(9, 0).atZone(zone).toInstant().toEpochMilli()
     val item = MedicineRepository(context).use { repo ->
-      repo.save("Older gap", "", listOf("09:00"), created, "reminder").also {
+      repo.save("Older gap", "", listOf("09:00"), created).also {
         repo.recordDue(it.id, laterAt)
         repo.setOutcome(it.id, laterAt, "completed")
         // Version 17 used the same schema but inferred progress from the latest row.
@@ -525,7 +525,7 @@ class ReminderFoundationTest {
     assertTrue(MedicineRepository(context).use { it.all().isEmpty() })
     val now = System.currentTimeMillis()
     val item = MedicineRepository(context).use { repo ->
-      repo.save("Paged history", "", listOf("09:00"), now - 1_000_000, "reminder").also {
+      repo.save("Paged history", "", listOf("09:00"), now - 1_000_000).also {
         val times = (0L until 300L).map { offset -> now - 900_000 + offset * 1_000 }
         repo.recordDueBatch(it.id, times)
         repo.setOutcome(it.id, times[127], "completed")
@@ -562,7 +562,7 @@ class ReminderFoundationTest {
     try {
       val now = System.currentTimeMillis()
       val id = MedicineRepository(context, databaseName).use { repo ->
-        val item = repo.save("Existing history", "", listOf("09:00"), now - 10_000, "reminder")
+        val item = repo.save("Existing history", "", listOf("09:00"), now - 10_000)
         repo.recordDueBatch(item.id, listOf(now - 5_000, now - 4_000))
         repo.setOutcome(item.id, now - 5_000, "completed")
         repo.retainUnconfirmed(item.id)
@@ -600,7 +600,7 @@ class ReminderFoundationTest {
     val created = firstDay.atStartOfDay(zone).toInstant().toEpochMilli()
     val firstAt = firstDay.atTime(9, 0).atZone(zone).toInstant().toEpochMilli()
     val item = MedicineRepository(context).use { repo ->
-      repo.save("Long gap", "", listOf("09:00"), created, "reminder").also {
+      repo.save("Long gap", "", listOf("09:00"), created).also {
         val partial = (0L until 128L).map { day -> firstDay.plusDays(day).atTime(9, 0).atZone(zone).toInstant().toEpochMilli() }
         repo.recordDueBatch(it.id, partial)
         repo.setOutcome(it.id, firstAt, "completed")
@@ -630,15 +630,15 @@ class ReminderFoundationTest {
       }
     }
   }
-  @Test fun notificationActionsDismissWithoutConfirmationAndKeepFutureScheduleForBothTypes() {
+  @Test fun notificationActionsDismissWithoutConfirmationAndKeepFutureSchedule() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val manager = context.getSystemService(NotificationManager::class.java)
     assertTrue(ReminderScheduler.enabled(context))
     assertTrue(MedicineRepository(context).use { it.all().isEmpty() })
-    listOf("medicine", "reminder").forEach { type ->
+    run {
       val now = System.currentTimeMillis()
       val time = LocalTime.now().plusHours(2).format(DateTimeFormatter.ofPattern("HH:mm"))
-      val item = MedicineRepository(context).use { it.save("Action test", "", listOf(time), now - 10000, type) }
+      val item = MedicineRepository(context).use { it.save("Action test", "", listOf(time), now - 10000) }
       val due = now - 1000
       val notificationId = ("${item.id}:$due").hashCode()
       try {
@@ -646,7 +646,7 @@ class ReminderFoundationTest {
         ReminderScheduler.deliver(context, item.id, due, "action-test")
         val future = MedicineRepository(context).use { it.alarm(item.id) }
         val notification = requireNotNull(manager.activeNotifications.find { it.id == notificationId }).notification
-        assertEquals(context.getString(if (type == "medicine") R.string.taken else R.string.completed), notification.actions[0].title.toString())
+        assertEquals(context.getString(R.string.completed), notification.actions[0].title.toString())
         val action = notification.actions[0].actionIntent
         action.send()
         repeat(50) { if (MedicineRepository(context).use { it.outcome(item.id, due) } != "completed") Thread.sleep(50) }
@@ -673,7 +673,7 @@ class ReminderFoundationTest {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val now = System.currentTimeMillis()
     val time = LocalTime.now().plusHours(2).format(DateTimeFormatter.ofPattern("HH:mm"))
-    val item = MedicineRepository(context).use { it.save("Snooze test", "", listOf(time), now - 10000, "reminder") }
+    val item = MedicineRepository(context).use { it.save("Snooze test", "", listOf(time), now - 10000) }
     val due = now - 1000
     try {
       MedicineRepository(context).use { it.setAlarm(item.id, due, "snooze-test") }
@@ -698,18 +698,18 @@ class ReminderFoundationTest {
       }
     }
   }
-  @Test fun androidDeliversNewScheduleKindsForBothTypes() {
+  @Test fun androidDeliversNewScheduleKinds() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val manager = context.getSystemService(NotificationManager::class.java)
     assertTrue(ReminderScheduler.enabled(context))
     val target = java.time.ZonedDateTime.now().plusMinutes(2).withSecond(0).withNano(0)
     val at = target.toInstant().toEpochMilli()
     val clock = target.toLocalTime().format(DateTimeFormatter.ofPattern("HH:mm"))
-    val items = mutableListOf<Medicine>()
+    val items = mutableListOf<Reminder>()
     try {
-      for (type in listOf("reminder", "medicine")) for (kind in listOf("weekday", "interval", "monthly", "once")) {
+      for (kind in listOf("weekday", "interval", "monthly", "once")) {
         val item = MedicineRepository(context).use { repo ->
-          repo.save("Delivery $kind $type", "", listOf(clock), System.currentTimeMillis() - 1000, type,
+          repo.save("Delivery $kind", "", listOf(clock), System.currentTimeMillis() - 1000,
             mode = if (kind == "once") "alarm" else "notification",
             startDate = if (kind == "once") target.toLocalDate().toString() else null,
             endDate = if (kind == "once") target.toLocalDate().toString() else null,
@@ -731,7 +731,7 @@ class ReminderFoundationTest {
       }) Thread.sleep(200)
       MedicineRepository(context).use { repo ->
         for (item in items) {
-          assertTrue("Android should deliver ${item.scheduleKind} for ${item.type}", repo.occurrences().any { it.medicineId == item.id && it.at == at })
+          assertTrue("Android should deliver ${item.scheduleKind}", repo.occurrences().any { it.medicineId == item.id && it.at == at })
           if (item.endDate != null) assertNull("A one-off must not schedule another occurrence", repo.alarm(item.id))
           else assertTrue("A future occurrence should be registered", requireNotNull(repo.alarm(item.id)).let { it.registered && it.at > at })
           assertTrue("Notification should be visible", manager.activeNotifications.any { it.id == ("${item.id}:$at").hashCode() })
@@ -752,14 +752,14 @@ class ReminderFoundationTest {
       }
     }
   }
-  @Test fun androidDeliversSnoozesForBothTypesAndModes() {
+  @Test fun androidDeliversSnoozesForBothModes() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val manager = context.getSystemService(NotificationManager::class.java)
     assertTrue(ReminderScheduler.enabled(context))
-    for (type in listOf("medicine", "reminder")) for (mode in listOf("notification", "alarm")) {
+    for (mode in listOf("notification", "alarm")) {
       val now = System.currentTimeMillis()
       val time = LocalTime.now().plusHours(2).format(DateTimeFormatter.ofPattern("HH:mm"))
-      val item = MedicineRepository(context).use { it.save("Delivery $type $mode", "", listOf(time), now - 10000, type, mode) }
+      val item = MedicineRepository(context).use { it.save("Delivery $mode", "", listOf(time), now - 10000, mode) }
       val due = now - 1000
       val notificationId = ("${item.id}:$due").hashCode()
       try {
@@ -795,7 +795,7 @@ class ReminderFoundationTest {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val now = System.currentTimeMillis()
     val time = LocalTime.now().plusHours(2).format(DateTimeFormatter.ofPattern("HH:mm"))
-    val item = MedicineRepository(context).use { it.save("Interrupted snooze", "", listOf(time), now - 10000, "reminder") }
+    val item = MedicineRepository(context).use { it.save("Interrupted snooze", "", listOf(time), now - 10000) }
     val due = now - 1000
     try {
       MedicineRepository(context).use { repo ->
@@ -866,7 +866,7 @@ class ReminderFoundationTest {
     } finally { AppLanguage.set(base, "system") }
   }
 
-  @Test fun directDeliveryUsesLocalizedTextAndActionsForBothTypes() {
+  @Test fun directDeliveryUsesLocalizedTextAndActions() {
     val base = ApplicationProvider.getApplicationContext<Context>()
     val manager = base.getSystemService(NotificationManager::class.java)
     assertTrue(ReminderScheduler.enabled(base))
@@ -874,11 +874,11 @@ class ReminderFoundationTest {
       val config = android.content.res.Configuration(base.resources.configuration)
       config.setLocale(java.util.Locale.forLanguageTag(language))
       val context = base.createConfigurationContext(config)
-      for (type in listOf("reminder", "medicine")) {
+      run {
         AppLanguage.set(context, if (language == "en") "es" else "en")
         val now = System.currentTimeMillis()
         val time = LocalTime.now().plusHours(2).format(DateTimeFormatter.ofPattern("HH:mm"))
-        val item = MedicineRepository(context).use { it.save("Personal name", "", listOf(time), now - 10_000, type) }
+        val item = MedicineRepository(context).use { it.save("Personal name", "Private Details\nSecond line", listOf(time), now - 10_000) }
         val due = now - 1_000
         val notificationId = ("${item.id}:$due").hashCode()
         try {
@@ -897,14 +897,14 @@ class ReminderFoundationTest {
           ReminderScheduler.deliver(context, item.id, due, "locale-test")
           val notification = requireNotNull(manager.activeNotifications.find { it.id == notificationId }).notification
           val expectedBody = if (language == "en") {
-            if (type == "medicine") "Your medicine is due" else "Your reminder is due"
+            "Your reminder is due"
           } else {
-            if (type == "medicine") "Es hora de tomar tu medicamento" else "Es hora de tu recordatorio"
+            "Es hora de tu recordatorio"
           }
           val expectedActions = if (language == "en") {
-            listOf(if (type == "medicine") "Taken" else "Done", "Skip", "Snooze 10 minutes")
+            listOf("Done", "Skip", "Snooze 10 minutes")
           } else {
-            listOf(if (type == "medicine") "Tomado" else "Hecho", "Omitir", "Posponer 10 minutos")
+            listOf("Hecho", "Omitir", "Posponer 10 minutos")
           }
           assertEquals("Personal name", notification.extras.getCharSequence(Notification.EXTRA_TITLE).toString())
           assertEquals(expectedBody, notification.extras.getCharSequence(Notification.EXTRA_TEXT).toString())
@@ -935,7 +935,7 @@ class ReminderFoundationTest {
     val otherZone = if (originalZone == "Europe/London") "UTC" else "Europe/London"
     val now = System.currentTimeMillis()
     val time = LocalTime.now().plusHours(2).format(DateTimeFormatter.ofPattern("HH:mm"))
-    val item = MedicineRepository(context).use { it.save("Recovery test", "", listOf(time), now, "reminder") }
+    val item = MedicineRepository(context).use { it.save("Recovery test", "", listOf(time), now) }
     try {
       ReminderScheduler.schedule(context, item)
       val original = requireNotNull(MedicineRepository(context).use { it.alarm(item.id) })
@@ -959,7 +959,7 @@ class ReminderFoundationTest {
     }
   }
 
-  @Test fun bothTypesRecoverTheirDailyScheduleAndDeliverTheRightText() {
+  @Test fun remindersRecoverTheirDailyScheduleAndDeliverTheRightText() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     assertTrue("Enable notification and exact-alarm access before this test", ReminderScheduler.enabled(context))
     assertTrue("Run this test only on a disposable installation with no reminders", MedicineRepository(context).use { it.all().isEmpty() })
@@ -967,10 +967,10 @@ class ReminderFoundationTest {
     val notificationIds = mutableListOf<Int>()
     val notifications = context.getSystemService(NotificationManager::class.java)
     try {
-      listOf("medicine", "reminder").forEach { type ->
+      listOf("first", "second").forEach { name ->
         val now = System.currentTimeMillis()
         val time = LocalTime.now().plusHours(2).format(DateTimeFormatter.ofPattern("HH:mm"))
-        val item = MedicineRepository(context).use { repo -> repo.save("02b test $type", "", listOf(time), now - 10_000, type) }
+        val item = MedicineRepository(context).use { repo -> repo.save("02b test $name", "", listOf(time), now - 10_000) }
         ids.add(item.id)
         ReminderScheduler.schedule(context, item)
         val original = MedicineRepository(context).use { it.alarm(item.id) }
@@ -991,7 +991,7 @@ class ReminderFoundationTest {
         notificationIds.add(notificationId)
         val notification = notifications.activeNotifications.find { it.id == notificationId }
         assertNotNull(notification)
-        val expected = context.getString(if (type == "medicine") R.string.reminder_due else R.string.general_reminder_due)
+        val expected = context.getString(R.string.general_reminder_due)
         assertEquals(expected, notification!!.notification.extras.getCharSequence(Notification.EXTRA_TEXT).toString())
         val next = MedicineRepository(context).use { it.alarm(item.id) }
         assertNotNull(next)
@@ -1016,11 +1016,11 @@ class ReminderFoundationTest {
     assertTrue(ReminderScheduler.enabled(context))
     assertTrue(MedicineRepository(context).use { it.all().isEmpty() })
     val manager = context.getSystemService(NotificationManager::class.java)
-    val items = mutableListOf<Medicine>()
+    val items = mutableListOf<Reminder>()
     val at = System.currentTimeMillis() - 1_000
     try {
-      for (type in listOf("medicine", "reminder")) {
-        val item = MedicineRepository(context).use { it.save("Sounding", "", listOf(LocalTime.now().plusHours(2).format(DateTimeFormatter.ofPattern("HH:mm"))), at - 10_000, type, "alarm") }
+      repeat(2) {
+        val item = MedicineRepository(context).use { it.save("Sounding", "", listOf(LocalTime.now().plusHours(2).format(DateTimeFormatter.ofPattern("HH:mm"))), at - 10_000, "alarm") }
         items.add(item)
         MedicineRepository(context).use { it.setAlarm(item.id, at, item.id) }
         ReminderScheduler.deliver(context, item.id, at, item.id)
@@ -1056,10 +1056,10 @@ class ReminderFoundationTest {
     val due = System.currentTimeMillis() + 5000
     val notifications = context.getSystemService(NotificationManager::class.java)
     try {
-      listOf("medicine", "reminder", "reminder").forEachIndexed { index, type ->
+      repeat(3) { index ->
         val now = System.currentTimeMillis()
         val time = LocalTime.now().plusHours(2).format(DateTimeFormatter.ofPattern("HH:mm"))
-        val item = MedicineRepository(context).use { it.save("Alarm test", "", listOf(time), now - 10_000, type, "alarm") }
+        val item = MedicineRepository(context).use { it.save("Alarm test", "", listOf(time), now - 10_000, "alarm") }
         ids.add(item.id)
         val at = due + if (index == 2) 1000 else 0
         val token = "test-$index"
@@ -1108,9 +1108,9 @@ class ReminderFoundationTest {
       assertFalse("Acting on all occurrences should end the session", notifications.activeNotifications.any { it.id == 119348 })
 
       // Start two fresh unresolved occurrences to check the shared Stop sound action.
-      listOf("reminder", "medicine").forEachIndexed { index, type ->
+      repeat(2) { index ->
         val now = System.currentTimeMillis()
-        val item = MedicineRepository(context).use { it.save("Stop test", "", listOf(LocalTime.now().plusHours(2).format(DateTimeFormatter.ofPattern("HH:mm"))), now - 10_000, type, "alarm") }
+        val item = MedicineRepository(context).use { it.save("Stop test", "", listOf(LocalTime.now().plusHours(2).format(DateTimeFormatter.ofPattern("HH:mm"))), now - 10_000, "alarm") }
         ids.add(item.id)
         val stopAt = now - 1000
         dueTimes.add(stopAt)
@@ -1171,7 +1171,7 @@ class ReminderFoundationTest {
     val at = due.toInstant().toEpochMilli()
     val time = due.toLocalTime().format(DateTimeFormatter.ofPattern("HH:mm"))
     val item = MedicineRepository(context).use {
-      it.save("Private medicine name", "Private dosage instructions", listOf(time), now, "medicine", "alarm")
+      it.save("Private reminder name", "Private reminder details", listOf(time), now, "alarm")
     }
     val notificationId = ("${item.id}:$at").hashCode()
     val language = AppLanguage.preference(context)
@@ -1277,18 +1277,18 @@ class ReminderFoundationTest {
     if (android.os.Build.VERSION.SDK_INT >= 34) assertTrue(notifications.canUseFullScreenIntent())
     assertTrue(MedicineRepository(context).use { it.all().isEmpty() })
     assertFalse(keyguard.isKeyguardSecure)
-    val items = mutableListOf<Medicine>()
+    val items = mutableListOf<Reminder>()
     try {
       assertTrue(shell("locksettings set-pin 5731").contains("Pin set"))
       AppLanguage.set(context, locale)
       val now = System.currentTimeMillis()
       val firstAt = now + 7000
       val secondAt = firstAt + if (action == "simultaneous") 0 else 4000
-      listOf(Triple("First private medicine", "medicine", firstAt),
-        Triple("Second private reminder", "reminder", secondAt)).forEach { (name, type, at) ->
+      listOf(Triple("First private reminder", "Private details", firstAt),
+        Triple("Second private reminder", "", secondAt)).forEach { (name, details, at) ->
         val item = MedicineRepository(context).use {
-          it.save(name, if (type == "medicine") "Private instructions" else "", listOf("09:00"),
-            now, type, "alarm", scheduleKind = "interval", intervalHours = 2, intervalAnchor = at)
+          it.save(name, details, listOf("09:00"),
+            now, "alarm", scheduleKind = "interval", intervalHours = 2, intervalAnchor = at)
         }
         items.add(item)
         ReminderScheduler.schedule(context, item)
@@ -1306,7 +1306,7 @@ class ReminderFoundationTest {
       assertTrue(keyguard.isDeviceLocked)
       assertTrue(nodes(items[0].name).isEmpty())
       assertTrue(nodes(items[1].name).isEmpty())
-      assertTrue(nodes("Private instructions").isEmpty())
+      assertTrue(nodes("Private details").isEmpty())
       assertTrue(notifications.activeNotifications.any { it.id == firstNotification })
       assertTrue(notifications.activeNotifications.any { it.id == secondNotification })
       if (action == "close" || action == "simultaneous") {
@@ -1331,7 +1331,7 @@ class ReminderFoundationTest {
         shell("input text 5731")
         shell("input keyevent KEYCODE_ENTER")
         awaitCondition("Unlock should show the first Alarm") { nodes(items[0].name).isNotEmpty() }
-        tap("Taken")
+        tap("Done")
         awaitCondition("Answering the first Alarm should show the second") { nodes(items[1].name).isNotEmpty() }
         MedicineRepository(context).use { repo ->
           assertEquals("completed", repo.outcome(items[0].id, firstAt))
@@ -1417,30 +1417,25 @@ class ReminderFoundationTest {
     assertFalse("The disposable emulator should start without a PIN", keyguard.isKeyguardSecure)
     try {
       assertTrue(shell("locksettings set-pin 5731").contains("Pin set"))
-      for (locale in listOf("en", "es")) for (type in listOf("medicine", "reminder")) {
+      for (locale in listOf("en", "es")) {
         AppLanguage.set(context, locale)
         val spanish = locale == "es"
-        val medicine = type == "medicine"
         val now = System.currentTimeMillis()
         val at = now + 6000
         val item = MedicineRepository(context).use {
-          it.save("Private alarm name", if (medicine) "Private dosage instructions" else "", listOf("09:00"),
-            now, type, "alarm", scheduleKind = "interval", intervalHours = 2, intervalAnchor = at)
+          it.save("Private alarm name", "Private reminder details", listOf("09:00"),
+            now, "alarm", scheduleKind = "interval", intervalHours = 2, intervalAnchor = at)
         }
         val notificationId = ("${item.id}:$at").hashCode()
         val due = if (spanish) "Recordatorio pendiente" else "Reminder due"
         val unlock = if (spanish) "Desbloquear para ver" else "Unlock to view"
-        val complete = if (spanish) {
-          if (medicine) "Tomado" else "Hecho"
-        } else {
-          if (medicine) "Taken" else "Done"
-        }
+        val complete = if (spanish) "Hecho" else "Done"
         val skip = if (spanish) "Omitir" else "Skip"
         fun assertGeneric() {
           awaitCondition("The scheduled Alarm should wake the locked display") { power.isInteractive && nodes(due).isNotEmpty() }
           assertTrue(keyguard.isDeviceLocked)
           assertTrue(nodes(item.name).isEmpty())
-          assertTrue(nodes("Private dosage instructions").isEmpty())
+          assertTrue(nodes("Private reminder details").isEmpty())
           assertTrue(nodes(complete).isEmpty())
           assertTrue(nodes(skip).isEmpty())
         }
@@ -1475,7 +1470,7 @@ class ReminderFoundationTest {
           shell("input keyevent KEYCODE_ENTER")
           awaitCondition("Unlock should reveal the reminder name") { nodes(item.name).isNotEmpty() }
           assertFalse(keyguard.isDeviceLocked)
-          if (medicine) assertTrue(nodes(item.instructions).isNotEmpty())
+          assertTrue(nodes(item.instructions).isNotEmpty())
           assertTrue(nodes(complete).isNotEmpty())
           assertTrue(nodes(skip).isNotEmpty())
           assertTrue(nodes(if (spanish) "Posponer" else "Snooze").isNotEmpty())
@@ -1520,7 +1515,7 @@ class ReminderFoundationTest {
     val nextAt = next.toInstant().toEpochMilli()
     val priorAt = now - 1000
     val time = next.toLocalTime().format(DateTimeFormatter.ofPattern("HH:mm"))
-    val item = MedicineRepository(context).use { it.save("Supersession test", "", listOf(time), now - 10_000, "reminder", "alarm") }
+    val item = MedicineRepository(context).use { it.save("Supersession test", "", listOf(time), now - 10_000, "alarm") }
     val oldNotification = ("${item.id}:$priorAt").hashCode()
     val nextNotification = ("${item.id}:$nextAt").hashCode()
     try {

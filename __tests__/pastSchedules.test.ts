@@ -1,7 +1,6 @@
 import { hasFutureOccurrence } from '../src/pastSchedules';
 
 const base = {
-  type: 'reminder' as const,
   name: 'Test',
   instructions: '',
   mode: 'notification' as const,

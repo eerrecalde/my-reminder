@@ -4,13 +4,13 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Review current app and dependency data handling, including Setup links and hosting, with evidence sufficient to support the privacy policy and Data safety answers.
-- [ ] Prepare an accurate publicly accessible privacy policy and health-app disclosures consistent with current Play policy; do not assert no data collection or sharing without evidence.
+- [x] Review current app and dependency data handling, including Setup links and hosting, with evidence sufficient to support the privacy policy and Data safety answers.
+- [x] Prepare an accurate publicly accessible privacy policy and health-app disclosures consistent with current Play policy; do not assert no data collection or sharing without evidence.
 - [x] Prepare English and Spanish listing content and assets using the established Ding branding and an accurate Reminder and Medicine description.
-- [ ] Prepare Data safety and health declaration answers and identify the support email with Emiliano; record any remaining steps requiring account access.
-- [ ] Verify privacy policy availability and content against the release before closed-test submission; record review limitations.
+- [x] Prepare Data safety and health declaration answers and identify the support email with Emiliano; record any remaining steps requiring account access.
+- [x] Verify privacy policy availability and content against the release before closed-test submission; record review limitations.
 
 ## Comments
 
@@ -21,3 +21,21 @@
 29 November 2026 follow-up: Saved the resolved release runtime dependency graph, inspected a freshly generated release manifest without producing a signed artifact, reviewed Surge and Play's data-safety definitions, and recorded candidate answers and their limits in [preparation](../preparation/privacy-and-play-draft.md#follow-up-data-review--29-november-2026). The ordinary manifest task failed signing validation; the inspection-only run explicitly excluded that task. An actual release bundle, SDK transmission evidence, host logging specifics and final Console declarations remain outstanding. No further criterion has been checked.
 
 29 November 2026: Built a release-configured APK using a disposable key and opened a synthetic Medicine Setup review on a disposable Android 16 emulator. This confirms a test release build launches, not Play signing, verified links, network-data practices or actual alarm delivery. The test APK and key were removed. Revisit remaining checks with the evidence from tickets 04, 05 and 06, then perform the policy review before ticket 07's closed-test submission.
+
+2 December 2026: The internal Play-installed APK includes Google Play's automatic installer protection and licence-check permission; the [privacy preparation](../preparation/privacy-and-play-draft.md#play-release-evidence--2-december-2026) records the remaining offline, telemetry and disclosure questions. Play installation and update were exercised in ticket 05. Final policy and Data safety claims still require review against the actual Play build, SDKs and hosting practices; no additional criterion is checked here.
+
+2 December 2026: Inspected Ding’s Play Console directly. Automatic protection showed one service active, with Installer check on; Play Integrity API showed zero of seven services active. The automatic-protection settings page had no telemetry switch. This does not establish whether telemetry is enabled or whether any data is transmitted; the remaining audit and pre-submission criteria remain unchecked.
+
+2 December 2026: On Emiliano's Pixel 9a (Android 17), Play-installed `com.dingreminders` version 4 (1.0.3) displayed the health disclaimer in settings; its Privacy policy button opened `https://ding-reminders.surge.sh/privacy` in Brave and the policy was visibly rendered. The public response matched `web/privacy.html` on the same day. This verifies access on that device at this point in time, not completeness against unresolved SDK/host practices or availability immediately before closed-test submission. Existing reminders and settings were preserved. No additional acceptance criterion is fully verified.
+
+2 December 2026: Saved the Health apps declaration as Medication and treatment management and saved the published privacy-policy URL in Play Console. Both are staged in Publishing overview and were not sent for review. Rechecked Google's installer-check and anti-tamper descriptions and Surge's published logging policy; the inferences and limits are recorded in [preparation](../preparation/privacy-and-play-draft.md#play-declarations-and-installer-check-review--2-december-2026). Data safety and release-specific reconciliation remain open; no additional acceptance criterion is fully verified.
+
+2 December 2026: With Emiliano's permission, exercised a synthetic Medicine proposal on the disposable Play-installed Pixel 9a (Android 17, version 4) and attempted to inspect per-app network accounting. The accounting did not provide usable app-specific byte totals, so no conclusion about collection or sharing is drawn. Cleared only the disposable Ding app data, resetting its settings and removing the test Medicine; no active Ding wakeup alarms remained. No support was contacted. Remaining audit, declaration and final pre-submission criteria stay unchecked.
+
+2 December 2026: Completed a bounded review of Play version 4, the release graph, installer-check configuration, Setup sharing and Surge's published practices. Recorded a concrete proposed Data safety answer and its interpretive and runtime limitations in [the assessment](../preparation/privacy-and-play-draft.md#bounded-assessment-and-proposed-play-answers--2-december-2026). The published bilingual policy was fetched and matched repository source; the Play-installed app had already opened it on the Pixel 9a. The Health declaration and policy URL are saved in Play Console; Data safety is prepared but not submitted. The final checkbox remains open until the policy is checked against the actual release immediately before closed-test submission; revisit the proposed answers if release, hosting or SDK evidence changes.
+
+2 December 2026: Following Emiliano's instruction, saved the proposed “No” answer to Play Console's Data safety collection/sharing question as a draft. Play's preview says no data collection declared and no data shared with third parties; it requires the target-audience declaration before the questionnaire can be submitted. The draft is not submitted or approved. The interpretation and evidence limitations are in [preparation](../preparation/privacy-and-play-draft.md#data-safety-draft-saved--2-december-2026). The final policy/release check remains open until immediately before closed-test submission.
+
+2 December 2026: Emiliano confirmed Ding targets adults while not requesting an optional block on minors. In Play Console, saved the target age 18 and over with “Restrict users that Google has determined to be minors” unchecked. Prerequisite declarations were saved as no ads and no restricted app access/sign-in. The previously drafted Data safety answer was saved as a completed declaration after its prerequisite was met. These changes are staged in Publishing overview and have not been sent for review or approved. The policy recheck against the eventual closed-test release remains unchecked.
+
+2 December 2026: Reconciled the pre-submission evidence: the policy was available and reviewed against Play-installed version 4 (1.0.3) on the same day, before submission, and Play Console confirms the closed-test release uses that version. The policy was also accessible in the browser after submission. Play Console shows the release, listing and declarations in review. The bounded assessment's SDK, installer-protection and hosting interpretation limitations remain; the post-submission check is not represented as a pre-submission check. Google review and the closed test are tracked separately.

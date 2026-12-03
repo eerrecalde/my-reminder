@@ -1,11 +1,10 @@
-import type { DailyMedicineInput } from './reminderModel';
+import type { ReminderInput } from './reminderModel';
 import {
   hasReminderName,
   isAlertMode,
   isIntervalHours,
   isMonthlyDay,
   shortMonthPolicies,
-  isReminderType,
 } from './creationRules';
 import {
   isDailyTime,
@@ -15,7 +14,7 @@ import {
 } from './dailySchedule';
 
 /** Parse only the supported version, rejecting any information we cannot honour. */
-export function parseSetupLink(url: string): DailyMedicineInput | null {
+export function parseSetupLink(url: string): ReminderInput | null {
   const match =
     /^https:\/\/(ding-reminders\.surge\.sh|setup-links\.example\.com)\/setup\?([^#]*)$/.exec(
       url,
@@ -36,9 +35,8 @@ export function parseSetupLink(url: string): DailyMedicineInput | null {
           'name',
           'date',
           'time',
-          'type',
           'mode',
-          'instructions',
+          'details',
           'schedule',
           'start',
           'end',
@@ -57,13 +55,12 @@ export function parseSetupLink(url: string): DailyMedicineInput | null {
   } catch {
     return null;
   }
-  const { v, name, date, time, type, mode, instructions } = fields;
+  const { v, name, date, time, mode, details } = fields;
   if (
     v !== '1' ||
     !hasReminderName(name ?? '') ||
-    (type !== undefined && !isReminderType(type)) ||
     (mode !== undefined && !isAlertMode(mode)) ||
-    (instructions !== undefined && type !== 'medicine')
+    (details !== undefined && details.length > 2000)
   )
     return null;
   const validDate = (value: string | undefined) =>
@@ -71,9 +68,8 @@ export function parseSetupLink(url: string): DailyMedicineInput | null {
     /^\d{4}-\d{2}-\d{2}$/.test(value) &&
     localDateString(localDate(value)) === value;
   const common = {
-    type: type ?? 'reminder',
     name: name.trim(),
-    instructions: instructions?.trim() ?? '',
+    instructions: details?.trim() ?? '',
     mode: mode ?? 'notification',
   } as const;
   if (fields.schedule !== undefined) {
@@ -91,9 +87,8 @@ export function parseSetupLink(url: string): DailyMedicineInput | null {
     const allowed = [
       'v',
       'name',
-      'type',
       'mode',
-      'instructions',
+      'details',
       'schedule',
       'start',
       'end',
@@ -171,7 +166,7 @@ export function parseSetupLink(url: string): DailyMedicineInput | null {
   if (
     Object.keys(fields).some(
       key =>
-        !['v', 'name', 'date', 'time', 'type', 'mode', 'instructions'].includes(
+        !['v', 'name', 'date', 'time', 'mode', 'details'].includes(
           key,
         ),
     ) ||
@@ -190,13 +185,12 @@ export function parseSetupLink(url: string): DailyMedicineInput | null {
 
 /** Create a test-host link until the production host is verified. */
 export function createSetupLink(
-  input: DailyMedicineInput,
+  input: ReminderInput,
   intervalAnchorLocal?: string,
 ): string {
   const fields: [string, string][] = [
     ['v', '1'],
     ['name', input.name],
-    ['type', input.type],
     ['mode', input.mode],
   ];
   if (isOneOffSchedule(input)) {
@@ -225,8 +219,7 @@ export function createSetupLink(
         );
     }
   }
-  if (input.type === 'medicine' && input.instructions)
-    fields.push(['instructions', input.instructions]);
+  if (input.instructions.trim()) fields.push(['details', input.instructions.trim()]);
   return `https://ding-reminders.surge.sh/setup?${fields
     .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
     .join('&')}`;

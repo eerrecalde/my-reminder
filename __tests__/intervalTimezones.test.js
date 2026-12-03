@@ -22,7 +22,7 @@ test('a link created in Los Angeles is interpreted in New York local time across
     'America/Los_Angeles',
     `
     const { createIntervalProposalLink } = require('./src/recurringCreation.ts');
-    process.stdout.write(createIntervalProposalLink({ type: 'medicine', name: 'Medicine', instructions: '', mode: 'alarm', startDate: '2024-03-09', endDate: '2024-03-12', hours: '8', anchorDate: '2024-03-09', anchorTime: '09:00' }));
+    process.stdout.write(createIntervalProposalLink({ name: 'Walk', instructions: '', mode: 'alarm', startDate: '2024-03-09', endDate: '2024-03-12', hours: '8', anchorDate: '2024-03-09', anchorTime: '09:00' }));
   `,
   );
   const result = JSON.parse(

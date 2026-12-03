@@ -10,8 +10,8 @@ class TodayPolicyTest {
     val zone = ZoneId.of("UTC")
     val at = Instant.parse("2026-06-01T09:00:00Z").toEpochMilli()
     val now = Instant.parse("2026-06-03T12:00:00Z")
-    for (type in listOf("reminder", "medicine")) {
-      val medicine = Medicine("id", "Example", "", listOf("09:00"), 0, type, startDate = "2026-06-01", endDate = "2026-06-01")
+    run {
+      val medicine = Reminder("id", "Example", "", listOf("09:00"), 0, startDate = "2026-06-01", endDate = "2026-06-01")
       val due = MedicineRepository.Occurrence("id", at, null, oneOff = true)
       assertTrue(TodayPolicy.includes(due, medicine, now, zone))
       assertFalse(TodayPolicy.includes(due.copy(outcome = "completed"), medicine, now, zone))
@@ -26,7 +26,7 @@ class TodayPolicyTest {
     val zone = ZoneId.of("UTC")
     val at = Instant.parse("2026-06-01T09:00:00Z").toEpochMilli()
     val due = MedicineRepository.Occurrence("id", at, null)
-    val medicine = Medicine("id", "Example", "", listOf("09:00"), 0)
+    val medicine = Reminder("id", "Example", "", listOf("09:00"), 0)
     val beforeNext = Instant.parse("2026-06-02T08:59:00Z")
     val afterNext = Instant.parse("2026-06-02T09:00:00Z")
     assertTrue(TodayPolicy.actionable(due, medicine, beforeNext, zone))
@@ -42,7 +42,7 @@ class TodayPolicyTest {
     val zone = ZoneId.of("Europe/London")
     val occurrence = MedicineRepository.Occurrence("id", Instant.parse("2026-06-01T09:00:00Z").toEpochMilli(), null)
     val now = Instant.parse("2026-06-03T12:00:00Z")
-    val medicine = Medicine("id", "Example", "", listOf("09:00"), 0)
+    val medicine = Reminder("id", "Example", "", listOf("09:00"), 0)
     assertFalse(TodayPolicy.includes(occurrence, medicine, now, zone))
     assertTrue(TodayPolicy.includes(occurrence.copy(retained = true), medicine, now, zone))
     assertTrue(TodayPolicy.includes(occurrence, medicine.copy(status = "paused"), now, zone))
@@ -52,7 +52,7 @@ class TodayPolicyTest {
   @Test fun editedScheduleKeepsPriorOutstandingOccurrenceUntilNextFutureReminder() {
     val zone = ZoneId.of("UTC")
     val occurrence = MedicineRepository.Occurrence("id", Instant.parse("2026-06-01T07:00:00Z").toEpochMilli(), null, outstanding = true)
-    val medicine = Medicine("id", "Example", "", listOf("08:00"), 0, changedAt = Instant.parse("2026-06-01T09:00:00Z").toEpochMilli())
+    val medicine = Reminder("id", "Example", "", listOf("08:00"), 0, changedAt = Instant.parse("2026-06-01T09:00:00Z").toEpochMilli())
     assertTrue(TodayPolicy.includes(occurrence, medicine, Instant.parse("2026-06-02T07:30:00Z"), zone))
     assertFalse(TodayPolicy.includes(occurrence, medicine, Instant.parse("2026-06-02T08:00:00Z"), zone))
   }
@@ -60,8 +60,8 @@ class TodayPolicyTest {
     val zone = ZoneId.of("Europe/London")
     val at = Instant.parse("2026-06-01T22:55:00Z").toEpochMilli()
     val now = Instant.parse("2026-06-01T23:05:00Z")
-    for (type in listOf("reminder", "medicine")) for (mode in listOf("notification", "alarm")) {
-      val medicine = Medicine("id", "Example", "", listOf("23:55"), 0, type, mode)
+    for (mode in listOf("notification", "alarm")) {
+      val medicine = Reminder("id", "Example", "", listOf("23:55"), 0, mode)
       val due = MedicineRepository.Occurrence("id", at, null, outstanding = true)
       assertTrue(TodayPolicy.includes(due, medicine, now, zone))
       assertFalse(TodayPolicy.includes(due.copy(outcome = "completed"), medicine, now, zone))

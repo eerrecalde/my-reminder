@@ -35,7 +35,7 @@ class ReminderSoundsTest {
     val manager = context.getSystemService(NotificationManager::class.java)
     val now = System.currentTimeMillis()
     val time = java.time.LocalTime.now().plusHours(2).format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
-    val item = MedicineRepository(context).use { it.save("Sound test", "", listOf(time), now - 10000, "reminder") }
+    val item = MedicineRepository(context).use { it.save("Sound test", "", listOf(time), now - 10000) }
     val at = now - 1000
     val notificationId = ("${item.id}:$at").hashCode()
     try {
@@ -72,7 +72,7 @@ class ReminderSoundsTest {
     val alarms = context.getSystemService(android.app.AlarmManager::class.java)
     val now = System.currentTimeMillis()
     val time = java.time.LocalTime.now().plusHours(2).format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
-    val item = MedicineRepository(context).use { it.save("Actual sound delivery", "", listOf(time), now - 10000, "medicine", soundChoices = MedicineRepository.SoundChoices("", null)) }
+    val item = MedicineRepository(context).use { it.save("Actual sound delivery", "", listOf(time), now - 10000, soundChoices = MedicineRepository.SoundChoices("", null)) }
     val at = now + 3000
     val token = "actual-sound-delivery"
     val id = ("${item.id}:$at").hashCode()
@@ -109,7 +109,7 @@ class ReminderSoundsTest {
     val notifications = mutableListOf<Int>()
     try {
       listOf("", RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION).toString()).forEachIndexed { index, sound ->
-        val item = MedicineRepository(context).use { repo -> repo.save("Sound session $index", "", listOf(time), now - 10000, "reminder", "alarm", soundChoices = MedicineRepository.SoundChoices(null, sound)) }
+        val item = MedicineRepository(context).use { repo -> repo.save("Sound session $index", "", listOf(time), now - 10000, "alarm", soundChoices = MedicineRepository.SoundChoices(null, sound)) }
         ids.add(item.id)
         val at = now - 1000 + index
         val token = "session-$index"
@@ -157,7 +157,7 @@ class ReminderSoundsTest {
     val audio = context.getSystemService(android.media.AudioManager::class.java)
     val now = System.currentTimeMillis()
     val time = java.time.LocalTime.now().plusHours(2).format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
-    val item = MedicineRepository(context).use { it.save("Snoozed alarm sound", "", listOf(time), now - 10000, "medicine", "alarm") }
+    val item = MedicineRepository(context).use { it.save("Snoozed alarm sound", "", listOf(time), now - 10000, "alarm") }
     val at = now - 1000
     try {
       ReminderSounds.setDefault(context, "alarm", "")
@@ -200,7 +200,7 @@ class ReminderSoundsTest {
     val priorFilter = manager.currentInterruptionFilter
     val now = System.currentTimeMillis()
     val time = java.time.LocalTime.now().plusHours(2).format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
-    val item = MedicineRepository(context).use { it.save("DND sound test", "", listOf(time), now - 10000, "reminder", "alarm", soundChoices = MedicineRepository.SoundChoices(null, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION).toString())) }
+    val item = MedicineRepository(context).use { it.save("DND sound test", "", listOf(time), now - 10000, "alarm", soundChoices = MedicineRepository.SoundChoices(null, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION).toString())) }
     val at = now - 1000
     try {
       if (!hadAccess) automation.executeShellCommand("cmd notification allow_dnd ${context.packageName}").close()

@@ -2,7 +2,7 @@ import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import { Text } from 'react-native';
 import { SoundChoice } from '../src/SoundChoice';
-import { MedicineSetup } from '../src/MedicineSetup';
+import { ReminderSetup } from '../src/ReminderSetup';
 import { PillAction } from '../src/PillAction';
 
 jest.mock('../src/translations/es.json', () => {
@@ -40,12 +40,11 @@ test('shows an English weekday when its Spanish translation is missing', async (
   let view!: ReactTestRenderer.ReactTestRenderer;
   await ReactTestRenderer.act(() => {
     view = ReactTestRenderer.create(
-      <MedicineSetup
+      <ReminderSetup
         language="es"
         onExit={() => {}}
         onSave={() => {}}
         initial={{
-          type: 'medicine',
           name: 'Test',
           instructions: '',
           times: ['09:00'],
@@ -56,12 +55,6 @@ test('shows an English weekday when its Spanish translation is missing', async (
       />,
     );
   });
-  await ReactTestRenderer.act(() =>
-    view.root
-      .findAllByType(PillAction)
-      .find(button => button.props.title === 'Medicamento')!
-      .props.onPress(),
-  );
   await ReactTestRenderer.act(() =>
     view.root
       .findAllByType(PillAction)
