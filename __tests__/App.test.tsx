@@ -365,28 +365,24 @@ test('shows a recovered dose as unconfirmed on Today', async () => {
     renderer.root
       .findAllByType(Text)
       .some(text =>
-        JSON.stringify(text.props.children).includes('Unconfirmed dose'),
+        JSON.stringify(text.props.children).includes('Unconfirmed reminder'),
       ),
   ).toBe(true);
   await ReactTestRenderer.act(() => renderer.unmount());
 });
 
 test.each([
-  ['en', 'Medicine', 'Reminder', 'Unconfirmed dose', 'Unconfirmed reminder'],
+  ['en', 'Reminder', 'Unconfirmed reminder'],
   [
     'es',
-    'Medicamento',
     'Recordatorio',
-    'Dosis sin confirmar',
     'Recordatorio sin confirmar',
   ],
 ])(
-  'shows type-appropriate wording on Today in %s',
+  'shows general reminder wording on Today in %s',
   async (
     language,
-    medicineLabel,
     reminderLabel,
-    doseLabel,
     reminderDueLabel,
   ) => {
     const repository = require('../src/reminderRepository');
@@ -399,7 +395,7 @@ test.each([
         medicines: [
           {
             id: 'm',
-            type: 'medicine',
+            type: 'reminder',
             name: 'Aspirin',
             instructions: 'One tablet',
             times: ['09:00'],
@@ -426,10 +422,8 @@ test.each([
       .findAllByType(Text)
       .map(text => JSON.stringify(text.props.children));
     for (const label of [
-      medicineLabel,
-      reminderLabel,
-      doseLabel,
-      reminderDueLabel,
+        reminderLabel,
+        reminderDueLabel,
       'One tablet',
     ]) {
       expect(labels.some(text => text.includes(label))).toBe(true);
@@ -568,7 +562,7 @@ test('shows and corrects a deleted reminder occurrence using its saved details',
     view = ReactTestRenderer.create(<App />);
   });
   await ReactTestRenderer.act(() => {
-    view.root.findByProps({ accessibilityLabel: 'Taken (1)' }).props.onPress();
+    view.root.findByProps({ accessibilityLabel: 'Done (1)' }).props.onPress();
   });
   expect(
     view.root
@@ -619,11 +613,11 @@ test.each([
 });
 
 test.each([
-  ['en', 'Done', 'Taken', 'Skipped', 'Missed'],
-  ['es', 'Hecho', 'Tomado', 'Omitido', 'No confirmado a tiempo'],
+  ['en', 'Done', 'Skipped', 'Missed'],
+  ['es', 'Hecho', 'Omitido', 'No confirmado a tiempo'],
 ])(
   'groups earlier outcomes separately and expands their details in %s',
-  async (language, done, taken, skipped, missed) => {
+  async (language, done, skipped, missed) => {
     const repository = require('../src/reminderRepository');
     repository.reminderRepository = {
       state: jest.fn().mockResolvedValue({
@@ -643,14 +637,14 @@ test.each([
           {
             medicineId: 'm1',
             name: 'Vitamin A',
-            type: 'medicine',
+            type: 'reminder',
             scheduledAt: 2000,
             outcome: 'completed',
           },
           {
             medicineId: 'm2',
             name: 'Vitamin B',
-            type: 'medicine',
+            type: 'reminder',
             scheduledAt: 3000,
             outcome: 'completed',
           },
@@ -676,8 +670,7 @@ test.each([
       view = ReactTestRenderer.create(<App />);
     });
     for (const label of [
-      `${done} (1)`,
-      `${taken} (2)`,
+      `${done} (3)`,
       `${skipped} (1)`,
       `${missed} (1)`,
     ]) {
@@ -693,19 +686,19 @@ test.each([
     expect(hasName('Vitamin A')).toBe(false);
     await ReactTestRenderer.act(() =>
       view.root
-        .findByProps({ accessibilityLabel: `${taken} (2)` })
+        .findByProps({ accessibilityLabel: `${done} (3)` })
         .props.onPress(),
     );
     expect(hasName('Vitamin A')).toBe(true);
     expect(hasName('Vitamin B')).toBe(true);
-    expect(hasName('Water plants')).toBe(false);
+    expect(hasName('Water plants')).toBe(true);
     expect(
-      view.root.findByProps({ accessibilityLabel: `${taken} (2)` }).props
+      view.root.findByProps({ accessibilityLabel: `${done} (3)` }).props
         .accessibilityState.expanded,
     ).toBe(true);
     await ReactTestRenderer.act(() =>
       view.root
-        .findByProps({ accessibilityLabel: `${taken} (2)` })
+        .findByProps({ accessibilityLabel: `${done} (3)` })
         .props.onPress(),
     );
     expect(hasName('Vitamin A')).toBe(false);

@@ -617,7 +617,6 @@ export function MedicineSetup({
         {step === 3 && (
           <SetupReview
             language={language}
-            type={type}
             name={name}
             instructions={instructions}
             mode={mode}

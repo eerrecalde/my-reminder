@@ -394,7 +394,7 @@ object ReminderScheduler {
     val legacyChannel = manager.getNotificationChannel(CHANNEL)
     if (legacyChannel?.importance == NotificationManager.IMPORTANCE_NONE) return
     val open = PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-    val body = localized.getString(if (medicine.type == "medicine") R.string.reminder_due else R.string.general_reminder_due)
+    val body = localized.getString(R.string.general_reminder_due)
     val choice = MedicineRepository(context).use { it.soundChoice(medicine.id, "notification") }
     val sound = ReminderSounds.resolve(context, "notification", choice)
     val systemMuted = legacyChannel != null && !ReminderSounds.channelAllowsSound(legacyChannel)
@@ -429,7 +429,7 @@ object ReminderScheduler {
       .setContentTitle(medicine.name).setContentText(body).setContentIntent(open).setAutoCancel(false)
       .setCategory(NotificationCompat.CATEGORY_REMINDER)
       .setSilent(!useAlarmAlertChannel && (isAlarm || systemMuted || suppressAlert)).setPriority(NotificationCompat.PRIORITY_HIGH)
-      .addAction(0, localized.getString(if (medicine.type == "medicine") R.string.taken else R.string.completed), outcomeIntent(context, medicine.id, at, "completed"))
+      .addAction(0, localized.getString(R.string.completed), outcomeIntent(context, medicine.id, at, "completed"))
       .addAction(0, localized.getString(R.string.skip), outcomeIntent(context, medicine.id, at, "skipped"))
       .addAction(0, localized.getString(R.string.snooze_ten), outcomeIntent(context, medicine.id, at, "snooze"))
     if (useAlarmAlertChannel) {

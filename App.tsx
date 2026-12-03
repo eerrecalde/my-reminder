@@ -324,16 +324,12 @@ export default function App() {
     };
     const label =
       occurrence.outcome === 'completed'
-        ? medicine.type === 'reminder'
-          ? t.done
-          : t.taken
+        ? t.done
         : occurrence.outcome === 'skipped'
         ? t.skipped
         : occurrence.outcome === 'missed'
         ? t.missed
-        : medicine.type === 'reminder'
-        ? t.unconfirmedReminder
-        : t.unconfirmed;
+        : t.unconfirmedReminder;
     const context = `${medicine.name}, ${timeLabel(occurrence.scheduledAt)}`;
     const key = `${occurrence.medicineId}:${occurrence.scheduledAt}`;
     const showActions = !compact || expanded === key;
@@ -345,7 +341,7 @@ export default function App() {
         <View style={styles.occurrenceHeading}>
           <View style={styles.iconCircle}>
             <AppIcon
-              name={medicine.type === 'medicine' ? 'pill' : 'clock'}
+              name="clock"
               color="#805a19"
             />
           </View>
@@ -357,7 +353,7 @@ export default function App() {
                 : ''}
             </Text>
             <Text style={styles.text}>
-              {medicine.type === 'reminder' ? t.reminder : t.medicine} · {label}
+              {t.reminder} · {label}
               : {timeLabel(occurrence.scheduledAt)}
             </Text>
           </View>
@@ -373,10 +369,8 @@ export default function App() {
         {showActions && (
           <>
             <PillAction
-              title={medicine.type === 'reminder' ? t.done : t.taken}
-              accessibilityLabel={`${
-                medicine.type === 'reminder' ? t.done : t.taken
-              }, ${context}`}
+              title={t.done}
+              accessibilityLabel={`${t.done}, ${context}`}
               onPress={() => changeOutcome(occurrence, 'completed')}
             />
             <PillAction
@@ -504,7 +498,7 @@ export default function App() {
                   if (latest.medicines.some(item => matchesSetup(item, medicine))) {
                     const copy = translations[language].setup;
                     const confirmed = await new Promise<boolean>(resolve => {
-                      Alert.alert(medicine.type === 'medicine' ? copy.duplicateMedicine : copy.duplicateReminder, copy.duplicateMessage, [
+                      Alert.alert(copy.duplicateReminder, copy.duplicateMessage, [
                         { text: copy.duplicateCancel, style: 'cancel', onPress: () => resolve(false) },
                         { text: copy.duplicateAdd, onPress: () => resolve(true) },
                       ], { cancelable: true, onDismiss: () => resolve(false) });
@@ -687,42 +681,21 @@ export default function App() {
                         key: 'done',
                         label: t.done,
                         outcome: 'completed',
-                        type: 'reminder',
-                      },
-                      {
-                        key: 'taken',
-                        label: t.taken,
-                        outcome: 'completed',
-                        type: 'medicine',
                       },
                       {
                         key: 'skipped',
                         label: t.skipped,
                         outcome: 'skipped',
-                        type: null,
                       },
                       {
                         key: 'missed',
                         label: t.missed,
                         outcome: 'missed',
-                        type: null,
                       },
                     ] as const
                   ).map(group => {
                     const items = state.todayDoses
-                      .filter(item => {
-                        const medicine = state.medicines.find(
-                          m => m.id === item.medicineId,
-                        );
-                        const type =
-                          item.type ??
-                          medicine?.type ??
-                          (medicine ? 'medicine' : 'reminder');
-                        return (
-                          item.outcome === group.outcome &&
-                          (group.type == null || group.type === type)
-                        );
-                      })
+                      .filter(item => item.outcome === group.outcome)
                       .sort((a, b) => b.scheduledAt - a.scheduledAt);
                     if (!items.length) return null;
                     const isExpanded = expandedGroups.includes(group.key);
@@ -863,9 +836,7 @@ export default function App() {
                                     <Text style={styles.text}>{t.paused}</Text>
                                   )}
                                   <Text style={styles.text}>
-                                    {medicine.type === 'reminder'
-                                      ? t.reminder
-                                      : t.medicine}
+                                    {t.reminder}
                                   </Text>
                                   {!!medicine.instructions && (
                                       <Text style={styles.text}>
