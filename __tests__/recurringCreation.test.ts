@@ -8,7 +8,6 @@ import { nextMonthlyOccurrences } from '../src/monthlySchedule';
 
 test('a weekday Reminder proposal retains its recipient-local schedule in a Setup link', () => {
   const proposal = createRecurringProposal({
-    type: 'reminder',
     name: ' Café ',
     instructions: ' With food ',
     mode: 'alarm',
@@ -19,7 +18,6 @@ test('a weekday Reminder proposal retains its recipient-local schedule in a Setu
     weekdays: [1, 7],
   });
   expect(proposal && parseSetupLink(createSetupLink(proposal))).toMatchObject({
-    type: 'reminder',
     name: 'Café',
     instructions: 'With food',
     mode: 'alarm',
@@ -33,7 +31,6 @@ test('a weekday Reminder proposal retains its recipient-local schedule in a Setu
 
 test('daily and weekday proposals reject invalid boundaries and accept an inclusive end date', () => {
   const input = {
-    type: 'reminder' as const,
     name: 'Walk',
     instructions: 'ignored',
     mode: 'notification' as const,
@@ -71,7 +68,6 @@ test('daily and weekday proposals reject invalid boundaries and accept an inclus
 
 test('interval proposals preserve local anchor text and validate bounds', () => {
   const input = {
-    type: 'reminder' as const,
     name: ' Café ',
     instructions: ' With food ',
     mode: 'alarm' as const,
@@ -99,7 +95,6 @@ test('interval proposals preserve local anchor text and validate bounds', () => 
 
 test('a generated interval link retains its anchor in the recipient time zone', () => {
   const link = createIntervalProposalLink({
-    type: 'reminder',
     name: 'Water',
     instructions: '',
     mode: 'notification',
@@ -126,7 +121,6 @@ test('a generated interval link retains its anchor in the recipient time zone', 
 
 test('monthly proposals preserve short-month choices and inclusive boundaries', () => {
   const input = {
-    type: 'reminder' as const,
     name: 'Café',
     instructions: 'With food',
     mode: 'alarm' as const,

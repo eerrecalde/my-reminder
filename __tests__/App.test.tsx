@@ -30,7 +30,6 @@ test('records and undoes a reminder outcome from Today', async () => {
       medicines: [
         {
           id: 'r',
-          type: 'reminder',
           name: 'Water',
           instructions: '',
           times: ['10:00'],
@@ -83,7 +82,6 @@ test('history is cleared only after confirmation', async () => {
       medicines: [
         {
           id: 'm',
-          type: 'medicine',
           name: 'Aspirin',
           instructions: '',
           times: ['09:00'],
@@ -129,9 +127,9 @@ test('loads older history without losing tied occurrences or retained details', 
   const repo = require('../src/reminderRepository');
   const first = Array.from({ length: 50 }, (_, index) => ({
     medicineId: `m${index}`, scheduledAt: 2000, outcome: 'completed',
-    name: `Reminder ${index}`, type: 'reminder',
+    name: `Reminder ${index}`,
   }));
-  const older = { medicineId: 'old', scheduledAt: 2000, outcome: 'skipped', name: 'Old medicine', instructions: 'With food', type: 'medicine' };
+  const older = { medicineId: 'old', scheduledAt: 2000, outcome: 'skipped', name: 'Old medicine', instructions: 'With food' };
   const historyPage = jest.fn().mockResolvedValueOnce(first).mockResolvedValueOnce([older]);
   repo.reminderRepository = {
     state: jest.fn().mockResolvedValue({ enabled: true, exactAlarms: true, notifications: true, language: 'en', medicines: [], todayDoses: [], upcoming: [] }),
@@ -152,8 +150,8 @@ test('loads older history without losing tied occurrences or retained details', 
 test.each(['en', 'es'])('shows occurrence Details in history in %s', async language => {
   const repo = require('../src/reminderRepository');
   repo.reminderRepository = {
-    state: jest.fn().mockResolvedValue({ enabled: true, exactAlarms: true, notifications: true, language, medicines: [{ id: 'r', type: 'reminder', name: 'Current', instructions: 'New details', times: ['09:00'] }], todayDoses: [], upcoming: [] }),
-    historyPage: jest.fn().mockResolvedValue([{ medicineId: 'r', scheduledAt: 2000, outcome: 'completed', name: 'Original', instructions: 'Café\nSecond line', type: 'reminder' }, { medicineId: 'empty', scheduledAt: 1000, outcome: 'skipped', name: 'Empty', instructions: '', type: 'reminder' }]),
+    state: jest.fn().mockResolvedValue({ enabled: true, exactAlarms: true, notifications: true, language, medicines: [{ id: 'r', name: 'Current', instructions: 'New details', times: ['09:00'] }], todayDoses: [], upcoming: [] }),
+    historyPage: jest.fn().mockResolvedValue([{ medicineId: 'r', scheduledAt: 2000, outcome: 'completed', name: 'Original', instructions: 'Café\nSecond line' }, { medicineId: 'empty', scheduledAt: 1000, outcome: 'skipped', name: 'Empty', instructions: '' }]),
   };
   let view!: ReactTestRenderer.ReactTestRenderer;
   await ReactTestRenderer.act(async () => { view = ReactTestRenderer.create(<App />); });
@@ -167,7 +165,7 @@ test.each(['en', 'es'])('shows occurrence Details in history in %s', async langu
 
 test('offers a retry instead of reporting empty history when loading fails', async () => {
   const repo = require('../src/reminderRepository');
-  const historyPage = jest.fn().mockRejectedValueOnce(new Error('unavailable')).mockResolvedValueOnce([{ medicineId: 'm', scheduledAt: 2000, outcome: 'skipped', name: 'Water', type: 'reminder' }]);
+  const historyPage = jest.fn().mockRejectedValueOnce(new Error('unavailable')).mockResolvedValueOnce([{ medicineId: 'm', scheduledAt: 2000, outcome: 'skipped', name: 'Water' }]);
   repo.reminderRepository = {
     state: jest.fn().mockResolvedValue({ enabled: true, exactAlarms: true, notifications: true, language: 'en', medicines: [], todayDoses: [], upcoming: [] }),
     historyPage,
@@ -184,7 +182,7 @@ test('offers a retry instead of reporting empty history when loading fails', asy
 test('updates an edited history row locally and reloads after an external change', async () => {
   const repo = require('../src/reminderRepository');
   const base = { enabled: true, exactAlarms: true, notifications: true, language: 'en', medicines: [], todayDoses: [], upcoming: [] };
-  const row = { medicineId: 'm', scheduledAt: 2000, outcome: 'completed', name: 'Water', type: 'reminder' };
+  const row = { medicineId: 'm', scheduledAt: 2000, outcome: 'completed', name: 'Water' };
   const historyPage = jest.fn().mockResolvedValueOnce([row]).mockResolvedValueOnce([{ ...row, outcome: 'missed' }]);
   repo.reminderRepository = {
     state: jest.fn().mockResolvedValueOnce({ ...base, historyRevision: 1 }).mockResolvedValueOnce({ ...base, historyRevision: 2 }).mockResolvedValue({ ...base, historyRevision: 3 }),
@@ -210,7 +208,7 @@ test('updates an edited history row locally and reloads after an external change
 test('does not suppress an external change concurrent with a history edit', async () => {
   const repo = require('../src/reminderRepository');
   const base = { enabled: true, exactAlarms: true, notifications: true, language: 'en', medicines: [], todayDoses: [], upcoming: [] };
-  const row = { medicineId: 'm', scheduledAt: 2000, outcome: 'completed', name: 'Water', type: 'reminder' };
+  const row = { medicineId: 'm', scheduledAt: 2000, outcome: 'completed', name: 'Water' };
   const historyPage = jest.fn().mockResolvedValueOnce([row]).mockResolvedValueOnce([{ ...row, outcome: 'missed' }]);
   repo.reminderRepository = {
     state: jest.fn().mockResolvedValueOnce({ ...base, historyRevision: 1 }).mockResolvedValue({ ...base, historyRevision: 3 }),
@@ -230,7 +228,7 @@ test('does not suppress an external change concurrent with a history edit', asyn
 test('undo during a pending history reset cannot be overwritten by a stale page', async () => {
   const repo = require('../src/reminderRepository');
   const base = { enabled: true, exactAlarms: true, notifications: true, language: 'en', medicines: [], todayDoses: [], upcoming: [] };
-  const row = { medicineId: 'm', scheduledAt: 2000, outcome: 'completed', name: 'Water', type: 'reminder' };
+  const row = { medicineId: 'm', scheduledAt: 2000, outcome: 'completed', name: 'Water' };
   let finishStale!: (rows: unknown[]) => void;
   const stalePage = new Promise<unknown[]>(resolve => { finishStale = resolve; });
   const historyPage = jest.fn().mockResolvedValueOnce([row]).mockReturnValueOnce(stalePage).mockResolvedValueOnce([row]);
@@ -257,7 +255,7 @@ test('undo during a pending history reset cannot be overwritten by a stale page'
 test('an older state response cannot replace a newer history revision', async () => {
   const repo = require('../src/reminderRepository');
   const base = { enabled: true, exactAlarms: true, notifications: true, language: 'en', medicines: [], todayDoses: [], upcoming: [] };
-  const row = { medicineId: 'm', scheduledAt: 2000, outcome: 'completed', name: 'Water', type: 'reminder' };
+  const row = { medicineId: 'm', scheduledAt: 2000, outcome: 'completed', name: 'Water' };
   let finishOld!: (state: unknown) => void;
   const oldState = new Promise<unknown>(resolve => { finishOld = resolve; });
   const historyPage = jest.fn().mockResolvedValueOnce([row]).mockResolvedValueOnce([{ ...row, outcome: 'skipped' }]);
@@ -281,7 +279,7 @@ test('an older state response cannot replace a newer history revision', async ()
 test('keeps an edited row when an older page finishes loading', async () => {
   const repo = require('../src/reminderRepository');
   const base = { enabled: true, exactAlarms: true, notifications: true, language: 'en', medicines: [], todayDoses: [], upcoming: [] };
-  const rows = Array.from({ length: 50 }, (_, index) => ({ medicineId: `m${index}`, scheduledAt: 2000, outcome: 'completed', name: `Reminder ${index}`, type: 'reminder' }));
+  const rows = Array.from({ length: 50 }, (_, index) => ({ medicineId: `m${index}`, scheduledAt: 2000, outcome: 'completed', name: `Reminder ${index}` }));
   let finishPage!: (rows: unknown[]) => void;
   const pendingPage = new Promise<unknown[]>(resolve => { finishPage = resolve; });
   const historyPage = jest.fn().mockResolvedValueOnce(rows).mockReturnValueOnce(pendingPage);
@@ -296,7 +294,7 @@ test('keeps an edited row when an older page finishes loading', async () => {
   await ReactTestRenderer.act(async () => { view.root.findByType(FlatList).props.onEndReached(); });
   await ReactTestRenderer.act(async () => { view.root.findAllByType(PillAction).find(button => button.props.title === 'Change outcome')!.props.onPress(); });
   await ReactTestRenderer.act(async () => { await view.root.findAllByType(PillAction).find(button => button.props.title === 'Skip')!.props.onPress(); });
-  await ReactTestRenderer.act(async () => { finishPage([{ medicineId: 'old', scheduledAt: 1000, outcome: 'missed', name: 'Older', type: 'reminder' }]); });
+  await ReactTestRenderer.act(async () => { finishPage([{ medicineId: 'old', scheduledAt: 1000, outcome: 'missed', name: 'Older' }]); });
   const data = view.root.findByType(FlatList).props.data;
   expect(data).toHaveLength(51);
   expect(data.find((item: { medicineId: string }) => item.medicineId === 'm0').outcome).toBe('skipped');
@@ -365,28 +363,24 @@ test('shows a recovered dose as unconfirmed on Today', async () => {
     renderer.root
       .findAllByType(Text)
       .some(text =>
-        JSON.stringify(text.props.children).includes('Unconfirmed dose'),
+        JSON.stringify(text.props.children).includes('Unconfirmed reminder'),
       ),
   ).toBe(true);
   await ReactTestRenderer.act(() => renderer.unmount());
 });
 
 test.each([
-  ['en', 'Medicine', 'Reminder', 'Unconfirmed dose', 'Unconfirmed reminder'],
+  ['en', 'Reminder', 'Unconfirmed reminder'],
   [
     'es',
-    'Medicamento',
     'Recordatorio',
-    'Dosis sin confirmar',
     'Recordatorio sin confirmar',
   ],
 ])(
-  'shows type-appropriate wording on Today in %s',
+  'shows general reminder wording on Today in %s',
   async (
     language,
-    medicineLabel,
     reminderLabel,
-    doseLabel,
     reminderDueLabel,
   ) => {
     const repository = require('../src/reminderRepository');
@@ -399,14 +393,12 @@ test.each([
         medicines: [
           {
             id: 'm',
-            type: 'medicine',
             name: 'Aspirin',
             instructions: 'One tablet',
             times: ['09:00'],
           },
           {
             id: 'r',
-            type: 'reminder',
             name: 'Water',
             instructions: '',
             times: ['10:00'],
@@ -426,10 +418,8 @@ test.each([
       .findAllByType(Text)
       .map(text => JSON.stringify(text.props.children));
     for (const label of [
-      medicineLabel,
-      reminderLabel,
-      doseLabel,
-      reminderDueLabel,
+        reminderLabel,
+        reminderDueLabel,
       'One tablet',
     ]) {
       expect(labels.some(text => text.includes(label))).toBe(true);
@@ -454,7 +444,6 @@ test.each([
         medicines: [
           {
             id: 'r',
-            type: 'reminder',
             name: 'Water',
             instructions: '',
             times: ['23:59'],
@@ -492,7 +481,6 @@ test.each([
   const repo = require('../src/reminderRepository');
   const item = {
     id: 'm',
-    type: 'medicine',
     name: 'Aspirin',
     instructions: 'With food',
     times: ['09:00'],
@@ -553,7 +541,6 @@ test('shows and corrects a deleted reminder occurrence using its saved details',
           medicineId: 'm',
           scheduledAt: 2000,
           name: 'Aspirin',
-          type: 'medicine',
           instructions: 'With food',
           outcome: 'completed',
         },
@@ -568,7 +555,7 @@ test('shows and corrects a deleted reminder occurrence using its saved details',
     view = ReactTestRenderer.create(<App />);
   });
   await ReactTestRenderer.act(() => {
-    view.root.findByProps({ accessibilityLabel: 'Taken (1)' }).props.onPress();
+    view.root.findByProps({ accessibilityLabel: 'Done (1)' }).props.onPress();
   });
   expect(
     view.root
@@ -619,11 +606,11 @@ test.each([
 });
 
 test.each([
-  ['en', 'Done', 'Taken', 'Skipped', 'Missed'],
-  ['es', 'Hecho', 'Tomado', 'Omitido', 'No confirmado a tiempo'],
+  ['en', 'Done', 'Skipped', 'Missed'],
+  ['es', 'Hecho', 'Omitido', 'No confirmado a tiempo'],
 ])(
   'groups earlier outcomes separately and expands their details in %s',
-  async (language, done, taken, skipped, missed) => {
+  async (language, done, skipped, missed) => {
     const repository = require('../src/reminderRepository');
     repository.reminderRepository = {
       state: jest.fn().mockResolvedValue({
@@ -636,35 +623,30 @@ test.each([
           {
             medicineId: 'r',
             name: 'Water plants',
-            type: 'reminder',
             scheduledAt: 1000,
             outcome: 'completed',
           },
           {
             medicineId: 'm1',
             name: 'Vitamin A',
-            type: 'medicine',
             scheduledAt: 2000,
             outcome: 'completed',
           },
           {
             medicineId: 'm2',
             name: 'Vitamin B',
-            type: 'medicine',
             scheduledAt: 3000,
             outcome: 'completed',
           },
           {
             medicineId: 's',
             name: 'Walk',
-            type: 'reminder',
             scheduledAt: 4000,
             outcome: 'skipped',
           },
           {
             medicineId: 'x',
             name: 'Exercise',
-            type: 'reminder',
             scheduledAt: 5000,
             outcome: 'missed',
           },
@@ -676,8 +658,7 @@ test.each([
       view = ReactTestRenderer.create(<App />);
     });
     for (const label of [
-      `${done} (1)`,
-      `${taken} (2)`,
+      `${done} (3)`,
       `${skipped} (1)`,
       `${missed} (1)`,
     ]) {
@@ -693,19 +674,19 @@ test.each([
     expect(hasName('Vitamin A')).toBe(false);
     await ReactTestRenderer.act(() =>
       view.root
-        .findByProps({ accessibilityLabel: `${taken} (2)` })
+        .findByProps({ accessibilityLabel: `${done} (3)` })
         .props.onPress(),
     );
     expect(hasName('Vitamin A')).toBe(true);
     expect(hasName('Vitamin B')).toBe(true);
-    expect(hasName('Water plants')).toBe(false);
+    expect(hasName('Water plants')).toBe(true);
     expect(
-      view.root.findByProps({ accessibilityLabel: `${taken} (2)` }).props
+      view.root.findByProps({ accessibilityLabel: `${done} (3)` }).props
         .accessibilityState.expanded,
     ).toBe(true);
     await ReactTestRenderer.act(() =>
       view.root
-        .findByProps({ accessibilityLabel: `${taken} (2)` })
+        .findByProps({ accessibilityLabel: `${done} (3)` })
         .props.onPress(),
     );
     expect(hasName('Vitamin A')).toBe(false);
@@ -1034,7 +1015,7 @@ test('does not show a past occurrence as the next reminder', async () => {
       exactAlarms: true,
       language: 'en',
       medicines: [
-        { id: 'r', name: 'Water', type: 'reminder', times: ['10:00'] },
+        { id: 'r', name: 'Water', times: ['10:00'] },
       ],
       todayDoses: [],
       history: [],
@@ -1068,7 +1049,7 @@ test('does not show tomorrow’s reminder on Today', async () => {
       exactAlarms: true,
       language: 'en',
       medicines: [
-        { id: 'r', name: 'Compost', type: 'reminder', times: ['18:05'] },
+        { id: 'r', name: 'Compost', times: ['18:05'] },
       ],
       todayDoses: [],
       history: [],
@@ -1164,7 +1145,7 @@ test.each([
       notifications: true,
       language,
       medicines: [
-        { id: 'r', name: 'Water', type: 'reminder', times: ['09:00'] },
+        { id: 'r', name: 'Water', times: ['09:00'] },
       ],
       todayDoses: [],
       history: [],
@@ -1214,35 +1195,30 @@ test.each([
             id: 'p',
             name: 'Paused item',
             status: 'paused',
-            type: 'reminder',
             times: ['09:00'],
           },
           {
             id: 'a',
             name: 'Active',
             status: 'active',
-            type: 'reminder',
             times: ['09:00'],
           },
           {
             id: 'm',
-            name: 'Medicine due',
+            name: 'Reminder due',
             status: 'active',
-            type: 'medicine',
             times: ['09:00'],
           },
           {
             id: 'r',
             name: 'Reminder due',
             status: 'active',
-            type: 'reminder',
             times: ['09:00'],
           },
           {
             id: 'h',
             name: 'Missed only',
             status: 'active',
-            type: 'reminder',
             times: ['09:00'],
           },
         ],
@@ -1273,13 +1249,13 @@ test.each([
         [
           'Paused item',
           'Active',
-          'Medicine due',
+          'Reminder due',
           'Reminder due',
           'Missed only',
         ].includes(value),
       ),
     ).toEqual([
-      'Medicine due',
+      'Reminder due',
       'Reminder due',
       'Active',
       'Missed only',
@@ -1311,7 +1287,6 @@ test.each([
           {
             id: 'past',
             name: 'Ended medicine',
-            type: 'medicine',
             times: ['09:00'],
             startDate: '2020-01-01',
             endDate: '2020-01-01',
@@ -1319,7 +1294,6 @@ test.each([
           {
             id: 'due',
             name: 'Due reminder',
-            type: 'reminder',
             times: ['09:00'],
             startDate: '2020-01-01',
             endDate: '2020-01-01',
@@ -1381,7 +1355,7 @@ test.each([
 ])(
   'edits and deletes a past %s %s',
   async (language, type, editLabel, deleteLabel) => {
-    const { MedicineSetup } = require('../src/MedicineSetup');
+    const { ReminderSetup } = require('../src/ReminderSetup');
     const subscription = jest
       .spyOn(AppState, 'addEventListener')
       .mockReturnValue({ remove: jest.fn() });
@@ -1444,7 +1418,7 @@ test.each([
       view.root.findByProps({ accessibilityLabel: editLabel }).props.onPress(),
     );
     await ReactTestRenderer.act(async () =>
-      view.root.findByType(MedicineSetup).props.onSave({
+      view.root.findByType(ReminderSetup).props.onSave({
         ...item,
         startDate: '2099-01-01',
         endDate: '2099-01-01',

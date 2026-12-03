@@ -1,7 +1,6 @@
 <resources>
     <string name="app_name">Ding</string>
     <string name="reminder_channel">Reminders</string>
-    <string name="reminder_due">Your medicine is due</string>
     <string name="alarm_alert_channel">Alarm alerts</string>
     <string name="alarm_screen_title">Reminder due</string>
     <string name="alarm_screen_another_due">Another reminder is due</string>
@@ -15,7 +14,6 @@
     <string name="alarm_channel">Alarm sound</string>
     <string name="alarm_playing">Alarm sounding</string>
     <string name="stop_sound">Stop sound</string>
-    <string name="taken">Taken</string>
     <string name="completed">Done</string>
     <string name="skip">Skip</string>
     <string name="skipped">Skipped</string>

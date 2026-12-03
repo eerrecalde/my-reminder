@@ -83,8 +83,8 @@ class AlarmChannelIntegrationTest {
       ReminderSounds.setDefault(context, "notification", null)
       val time = LocalTime.now().plusHours(2).format(DateTimeFormatter.ofPattern("HH:mm"))
       MedicineRepository(context).use { repo ->
-        for ((type, name) in listOf("reminder" to "Channel test water", "medicine" to "Channel test medicine")) {
-          val item = repo.save(name, "", listOf(time), System.currentTimeMillis(), type, "alarm")
+        for (name in listOf("Channel test water", "Channel test plants")) {
+          val item = repo.save(name, "", listOf(time), System.currentTimeMillis(), "alarm")
           ids.add(item.id)
           ReminderScheduler.schedule(context, item)
         }
@@ -96,13 +96,13 @@ class AlarmChannelIntegrationTest {
       click(button(if (language == "es") "Revisar acceso a recordatorios" else "Review reminder access"))
       await("reminder access screen") { find { it.text?.toString() == if (language == "es") "Se necesitan notificaciones y alarmas exactas para recibir recordatorios a tiempo." else "Notifications and exact alarms are needed for reminders to arrive on time." } != null }
       val deadline = SystemClock.elapsedRealtime() + 20000
-      while (find { it.text?.toString() == "Channel test medicine" && it.isVisibleToUser } == null && SystemClock.elapsedRealtime() < deadline) {
+      while (find { it.text?.toString() == "Channel test plants" && it.isVisibleToUser } == null && SystemClock.elapsedRealtime() < deadline) {
         val scroll = find { it.isScrollable && it.isVisibleToUser }
         assertNotNull("Scrollable access screen", scroll)
         assertTrue("Cannot scroll; screen: " + nodes(automation.rootInActiveWindow).mapNotNull { (it.contentDescription ?: it.text)?.toString() }.joinToString(" | "), scroll!!.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD))
         automation.waitForIdle(300, 5000)
       }
-      assertNotNull("Affected Medicine is shown", find { it.text?.toString() == "Channel test medicine" && it.isVisibleToUser })
+      assertNotNull("Affected Reminder is shown", find { it.text?.toString() == "Channel test plants" && it.isVisibleToUser })
       assertNotNull("Affected Reminder is shown", find { it.text?.toString() == "Channel test water" && it.isVisibleToUser })
       val settingsLabel = if (language == "es") "Abrir configuración de notificaciones" else "Open notification settings"
       while (find { it.isClickable && it.isVisibleToUser && it.contentDescription?.toString() == settingsLabel } == null && SystemClock.elapsedRealtime() < deadline) {

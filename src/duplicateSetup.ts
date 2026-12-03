@@ -1,8 +1,8 @@
-import type { DailyMedicineInput } from './MedicineSetup';
+import type { ReminderInput } from './ReminderSetup';
 
 // Names ignore surrounding/repeated whitespace, Unicode composition and case.
 // Schedules compare their meaningful fields; unordered times and weekdays are sets.
-export function matchesSetup(a: DailyMedicineInput, b: DailyMedicineInput): boolean {
+export function matchesSetup(a: ReminderInput, b: ReminderInput): boolean {
   const name = (value: string) => value.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
   const set = (values: (string | number)[]) => [...new Set(values)].sort().join(',');
   const kind = a.scheduleKind ?? 'daily';

@@ -8,8 +8,8 @@ const setupLink_1 = require("../src/setupLink");
 const dailySchedule_1 = require("../src/dailySchedule");
 const creationRules_1 = require("../src/creationRules");
 const words = {
-    en: { language: 'Language', title: 'Make a little reminder', intro: 'Create a Setup link for someone you care about. They can review everything in Ding before saving.', step: 'Step', of: 'of', kind: 'What are you setting up?', reminder: 'Reminder', medicine: 'Medicine', name: 'Name', instructions: 'Details (optional)', details: 'Add the details', when: 'When should it happen?', date: 'Date', time: 'Time', local: 'Date and time are in the recipient’s local time zone.', alert: 'How should it alert them?', notification: 'Notification', alarm: 'Alarm', sound: 'The recipient chooses custom device sounds in the app.', review: 'Review your proposal', next: 'Continue', back: 'Back', copy: 'Copy link', copied: 'Link copied', manual: 'If copying is unavailable, select and copy the link below.', privacy: 'Anyone with this link can read its contents, including Details. It may pass through browser, hosting and network services.', save: 'Copying this link does not save a reminder. The recipient must review and save it in Ding.', errorName: 'Enter a name.', errorDate: 'Enter a valid date.', errorTime: 'Enter a valid time.', link: 'Your Setup link', once: 'One time' },
-    es: { language: 'Idioma', title: 'Crea un recordatorio', intro: 'Crea un enlace de configuración para alguien que te importa. Podrá revisar todo en Ding antes de guardar.', step: 'Paso', of: 'de', kind: '¿Qué quieres configurar?', reminder: 'Recordatorio', medicine: 'Medicamento', name: 'Nombre', instructions: 'Detalles (opcional)', details: 'Agrega los detalles', when: '¿Cuándo debe suceder?', date: 'Fecha', time: 'Hora', local: 'La fecha y la hora corresponden a la zona horaria local de quien recibe el enlace.', alert: '¿Cómo debe avisarle?', notification: 'Notificación', alarm: 'Alarma', sound: 'La persona elige los sonidos personalizados de su dispositivo en la aplicación.', review: 'Revisa tu propuesta', next: 'Continuar', back: 'Atrás', copy: 'Copiar enlace', copied: 'Enlace copiado', manual: 'Si no puedes copiarlo, selecciona y copia el enlace de abajo.', privacy: 'Cualquier persona con este enlace puede leer su contenido, incluidos los detalles. Puede pasar por servicios del navegador, alojamiento y red.', save: 'Copiar este enlace no guarda un recordatorio. La persona debe revisarlo y guardarlo en Ding.', errorName: 'Escribe un nombre.', errorDate: 'Ingresa una fecha válida.', errorTime: 'Ingresa una hora válida.', link: 'Tu enlace de configuración', once: 'Una vez' },
+    en: { language: 'Language', title: 'Make a little reminder', intro: 'Create a Setup link for someone you care about. They can review everything in Ding before saving.', step: 'Step', of: 'of', name: 'Name', instructions: 'Details (optional)', details: 'Add the details', when: 'When should it happen?', date: 'Date', time: 'Time', local: 'Date and time are in the recipient’s local time zone.', alert: 'How should it alert them?', notification: 'Notification', alarm: 'Alarm', sound: 'The recipient chooses custom device sounds in the app.', review: 'Review your proposal', next: 'Continue', back: 'Back', copy: 'Copy link', copied: 'Link copied', manual: 'If copying is unavailable, select and copy the link below.', privacy: 'Anyone with this link can read its contents, including Details. It may pass through browser, hosting and network services.', save: 'Copying this link does not save a reminder. The recipient must review and save it in Ding.', errorName: 'Enter a name.', errorDate: 'Enter a valid date.', errorTime: 'Enter a valid time.', link: 'Your Setup link', once: 'One time' },
+    es: { language: 'Idioma', title: 'Crea un recordatorio', intro: 'Crea un enlace de configuración para alguien que te importa. Podrá revisar todo en Ding antes de guardar.', step: 'Paso', of: 'de', name: 'Nombre', instructions: 'Detalles (opcional)', details: 'Agrega los detalles', when: '¿Cuándo debe suceder?', date: 'Fecha', time: 'Hora', local: 'La fecha y la hora corresponden a la zona horaria local de quien recibe el enlace.', alert: '¿Cómo debe avisarle?', notification: 'Notificación', alarm: 'Alarma', sound: 'La persona elige los sonidos personalizados de su dispositivo en la aplicación.', review: 'Revisa tu propuesta', next: 'Continuar', back: 'Atrás', copy: 'Copiar enlace', copied: 'Enlace copiado', manual: 'Si no puedes copiarlo, selecciona y copia el enlace de abajo.', privacy: 'Cualquier persona con este enlace puede leer su contenido, incluidos los detalles. Puede pasar por servicios del navegador, alojamiento y red.', save: 'Copiar este enlace no guarda un recordatorio. La persona debe revisarlo y guardarlo en Ding.', errorName: 'Escribe un nombre.', errorDate: 'Ingresa una fecha válida.', errorTime: 'Ingresa una hora válida.', link: 'Tu enlace de configuración', once: 'Una vez' },
 };
 const scheduleWords = {
     en: { monthly: 'Monthly', monthDay: 'Day of the month', lastDay: 'Last day of the month', shortMonth: 'In shorter months', last: 'Use the last day', skip: 'Skip the month', errorMonth: 'Enter a day from 1 to 31 or choose the last day.', interval: 'Every few hours', hours: 'Interval (whole hours)', anchorDate: 'Anchor date', anchorTime: 'Anchor time', errorInterval: 'Enter a valid interval and anchor.', frequency: 'Frequency', daily: 'Every day', weekday: 'Selected weekdays', weekdays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], startDate: 'Start date', endDate: 'End date (optional)', time: 'Time', addTime: 'Add time', removeTime: 'Remove time', errorDates: 'Enter a valid date range.', errorTimes: 'Enter distinct valid times.', errorDays: 'Select at least one weekday.' },
@@ -20,7 +20,7 @@ let step = 0;
 let error = '';
 let copied = false;
 let errorField = '';
-const state = { type: 'reminder', name: '', instructions: '', date: '', time: '', mode: 'notification' };
+const state = { name: '', instructions: '', date: '', time: '', mode: 'notification' };
 let schedule = 'once';
 let startDate = '', endDate = '';
 let intervalHours = '', anchorDate = '', anchorTime = '';
@@ -172,7 +172,6 @@ function createOneTimeProposal(input) {
     if (input.instructions.length > 2000)
         return null;
     const proposal = {
-        type: input.type,
         name: input.name.trim(),
         instructions: input.instructions.trim(),
         mode: input.mode,
@@ -241,7 +240,6 @@ function parseSetupLink(url) {
         /^\d{4}-\d{2}-\d{2}$/.test(value) &&
         (0, dailySchedule_1.localDateString)((0, dailySchedule_1.localDate)(value)) === value;
     const common = {
-        type: 'reminder',
         name: name.trim(),
         instructions: (_a = details === null || details === void 0 ? void 0 : details.trim()) !== null && _a !== void 0 ? _a : '',
         mode: mode !== null && mode !== void 0 ? mode : 'notification',
@@ -365,13 +363,11 @@ function createSetupLink(input, intervalAnchorLocal) {
 "src/creationRules": function(require, module, exports) {
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.scheduleFrequencies = exports.alertModes = exports.shortMonthPolicies = exports.reminderTypes = void 0;
+exports.scheduleFrequencies = exports.alertModes = exports.shortMonthPolicies = void 0;
 exports.isMonthlyDay = isMonthlyDay;
-exports.isReminderType = isReminderType;
 exports.isAlertMode = isAlertMode;
 exports.hasReminderName = hasReminderName;
 exports.isIntervalHours = isIntervalHours;
-exports.reminderTypes = ['reminder', 'medicine'];
 exports.shortMonthPolicies = ['last', 'skip'];
 function isMonthlyDay(value) {
     return /^(last|[1-9]|[12]\d|3[01])$/.test(value);
@@ -384,9 +380,6 @@ exports.scheduleFrequencies = [
     'interval',
     'monthly',
 ];
-function isReminderType(value) {
-    return exports.reminderTypes.some(option => option === value);
-}
 function isAlertMode(value) {
     return exports.alertModes.some(option => option === value);
 }

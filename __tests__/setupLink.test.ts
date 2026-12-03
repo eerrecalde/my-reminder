@@ -6,7 +6,6 @@ const base =
 
 test('accepts a one-time Reminder with defaults and decoded text', () => {
   expect(parseSetupLink(base)).toMatchObject({
-    type: 'reminder',
     name: 'Drink water',
     instructions: '',
     mode: 'notification',
@@ -17,7 +16,7 @@ test('accepts a one-time Reminder with defaults and decoded text', () => {
 });
 
 test('round trips multiline Unicode Details without a type field', () => {
-  const input = { type: 'reminder' as const, name: 'Café', instructions: 'Línea 1\n💧 & <agua>', mode: 'alarm' as const, startDate: '2099-06-30', endDate: '2099-06-30', times: ['09:15'] };
+  const input = { name: 'Café', instructions: 'Línea 1\n💧 & <agua>', mode: 'alarm' as const, startDate: '2099-06-30', endDate: '2099-06-30', times: ['09:15'] };
   const link = createSetupLink(input);
   expect(link).not.toContain('type=');
   expect(parseSetupLink(link)).toMatchObject(input);
@@ -55,7 +54,6 @@ test('a past-start link begins with the next future local occurrence', () => {
 
 test('shares and receives a weekday schedule without losing its days or times', () => {
   const link = createSetupLink({
-    type: 'medicine',
     name: 'Example',
     instructions: 'Food',
     mode: 'alarm',
@@ -78,7 +76,6 @@ test.each(['last', 'skip'] as const)(
   'preserves the monthly short-month policy %s',
   policy => {
     const input = {
-      type: 'reminder' as const,
       name: 'Example',
       instructions: '',
       mode: 'notification' as const,

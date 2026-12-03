@@ -1,6 +1,8 @@
 # Ding
 
-An offline Android reminder app with medicine support, built with React Native, TypeScript and Kotlin. It supports Android 8.0 (API 26) and later. The app is named **Ding** in English and Spanish.
+An offline general-purpose Android reminder app with optional Details, built with React Native, TypeScript and Kotlin. It supports Android 8.0 (API 26) and later. The app is named **Ding** in English and Spanish.
+
+The current Reminder model has no type field. Database upgrades retain the older schema steps so existing installations can reach version 22, which removes the obsolete type columns while retaining reminders, alarms and occurrences. The medicine-named database, tables and bridge identifiers still support shared reminder infrastructure.
 
 Ding uses the application ID `com.dingreminders`. There are no existing user installations requiring migration from the former `com.myreminders` ID; Android treats the two IDs as separate apps.
 
@@ -100,7 +102,7 @@ ANDROID_SERIAL=emulator-5554 ./scripts/test-android-emulator.sh com.myreminders.
 ANDROID_SERIAL=emulator-5554 ./scripts/test-android-emulator.sh 'com.myreminders.CreateEditIntegrationTest#createAndEditReminderThroughAppRegistersItsSchedule'
 ```
 
-Choose tests from `android/app/src/androidTest/java/com/myreminders`: use `MedicineRepositoryTest` for storage and upgrades, `CreateEditIntegrationTest` for the app-to-schedule path, the channel integration and delivery tests for notification access, `ReminderSoundsTest` for sound choices, and relevant `ReminderFoundationTest` methods for scheduling, recovery, Alarm delivery and display behaviour. Include both affected types and languages where applicable. A focused run gives confidence only in the selected tests. Run the full command with no selector at release checkpoints, before private distribution, and after significant cross-cutting changes to scheduling, recovery, storage, notification delivery or shared Android behaviour.
+Choose tests from `android/app/src/androidTest/java/com/myreminders`: use `MedicineRepositoryTest` for storage and upgrades, `CreateEditIntegrationTest` for the app-to-schedule path, the channel integration and delivery tests for notification access, `ReminderSoundsTest` for sound choices, and relevant `ReminderFoundationTest` methods for scheduling, recovery, Alarm delivery and display behaviour. Check British English and Latin American Spanish where applicable. A focused run gives confidence only in the selected tests. Run the full command with no selector at release checkpoints, before private distribution, and after significant cross-cutting changes to scheduling, recovery, storage, notification delivery or shared Android behaviour.
 
 Both modes check the serial and virtual-device name, build the app and test APKs, install them on that emulator only, enable reminder permissions there, and run instrumentation. They report failed, empty or incomplete runs as errors. The recovery test requires the test installation to have no saved reminders. A disposable emulator can be reset using Device Manager if necessary; resetting deletes its data.
 

@@ -27,14 +27,14 @@ import { createSetupLink } from './setupLink';
 import { hasFutureOccurrence } from './pastSchedules';
 import { hasReminderName, shortMonthPolicies } from './creationRules';
 
-import type { DailyMedicineInput } from './reminderModel';
-export type { DailyMedicineInput } from './reminderModel';
+import type { ReminderInput } from './reminderModel';
+export type { ReminderInput } from './reminderModel';
 type Props = {
   language: 'en' | 'es';
-  initial?: DailyMedicineInput;
+  initial?: ReminderInput;
   initialReview?: boolean;
   now?: Date;
-  onSave: (medicine: DailyMedicineInput) => void | Promise<void>;
+  onSave: (medicine: ReminderInput) => void | Promise<void>;
   onExit: () => void;
   fullScreenAccess?: FullScreenAccess;
   openFullScreenSettings?: () => void;
@@ -48,7 +48,7 @@ type Props = {
 
 import { translations } from './translations';
 
-export function MedicineSetup({
+export function ReminderSetup({
   language,
   initial,
   initialReview,
@@ -72,7 +72,6 @@ export function MedicineSetup({
     ).padStart(2, '0')}`;
   };
   const [step, setStep] = useState(initialReview ? 3 : 1);
-  const type = 'reminder';
   const [mode, setMode] = useState<'notification' | 'alarm'>(
     initial?.mode ?? 'notification',
   );
@@ -92,7 +91,7 @@ export function MedicineSetup({
     initial?.endDate ?? null,
   );
   const [scheduleKind, setScheduleKind] = useState<
-    NonNullable<DailyMedicineInput['scheduleKind']> | 'once'
+    NonNullable<ReminderInput['scheduleKind']> | 'once'
   >(
     initial && isOneOffSchedule(initial)
       ? 'once'
@@ -155,8 +154,7 @@ export function MedicineSetup({
     scheduleKind === 'once' &&
     nextDailyOccurrences([onceTime], now ?? new Date(), 1, onceDate, onceDate)
       .length === 0;
-  const preparedInput = (): DailyMedicineInput => ({
-    type,
+  const preparedInput = (): ReminderInput => ({
     scheduleKind: scheduleKind === 'once' ? 'daily' : scheduleKind,
     weekdays,
     intervalHours: scheduleKind === 'interval' ? Number(intervalHours) : null,
@@ -301,7 +299,7 @@ export function MedicineSetup({
         keyboardShouldPersistTaps="handled"
       >
         <Text accessibilityRole="header" style={styles.heading}>
-          {[t.choose, t.reminder, t.schedule, t.review][step]}
+          {[t.reminder, t.schedule, t.review][step - 1]}
         </Text>
         {step === 1 && (
           <>
@@ -617,7 +615,6 @@ export function MedicineSetup({
         {step === 3 && (
           <SetupReview
             language={language}
-            type={type}
             name={name}
             instructions={instructions}
             mode={mode}

@@ -7,7 +7,7 @@ import java.time.ZoneId
 
 class DailyScheduleTest {
   @Test fun `start and inclusive end dates bound future occurrences`() {
-    val medicine = Medicine("m", "Water", "", listOf("09:00", "21:00"), 0, startDate = "2026-06-03", endDate = "2026-06-03")
+    val medicine = Reminder("m", "Water", "", listOf("09:00", "21:00"), 0, startDate = "2026-06-03", endDate = "2026-06-03")
     val zone = ZoneId.of("Europe/London")
     val first = DailySchedule.next(medicine, Instant.parse("2026-06-01T12:00:00Z"), zone)
     assertEquals(Instant.parse("2026-06-03T08:00:00Z"), first)
@@ -16,7 +16,7 @@ class DailyScheduleTest {
     assertEquals(null, DailySchedule.next(medicine, last!!, zone))
   }
   @Test fun `one time bounded to one date never repeats and preserves local time`() {
-    val item = Medicine("m", "Visit", "", listOf("09:00"), 0, startDate = "2026-06-03", endDate = "2026-06-03")
+    val item = Reminder("m", "Visit", "", listOf("09:00"), 0, startDate = "2026-06-03", endDate = "2026-06-03")
     val london = ZoneId.of("Europe/London")
     val first = DailySchedule.next(item, Instant.parse("2026-06-01T12:00:00Z"), london)
     assertEquals(Instant.parse("2026-06-03T08:00:00Z"), first)

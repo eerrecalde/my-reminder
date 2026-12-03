@@ -2,7 +2,7 @@ import { PillAction } from '../src/PillAction';
 import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import { BackHandler, Text, TextInput } from 'react-native';
-import { MedicineSetup } from '../src/MedicineSetup';
+import { ReminderSetup } from '../src/ReminderSetup';
 
 function findAction(view: ReactTestRenderer.ReactTestRenderer, title: string) {
   return (
@@ -50,7 +50,7 @@ test('requires a name and previews three daily reminders before saving', async (
   let view!: ReactTestRenderer.ReactTestRenderer;
   await ReactTestRenderer.act(() => {
     view = ReactTestRenderer.create(
-      <MedicineSetup
+      <ReminderSetup
         onExit={() => {}}
         language="en"
         now={new Date(2026, 5, 1, 12)}
@@ -83,7 +83,6 @@ test('requires a name and previews three daily reminders before saving', async (
   await press('Save reminder');
   expect(save).toHaveBeenCalledWith(
     expect.objectContaining({
-      type: 'reminder',
       mode: 'notification',
       name: 'Aspirin',
       instructions: '',
@@ -101,7 +100,7 @@ test('lets the user add a second daily time using the time selector', async () =
   let view!: ReactTestRenderer.ReactTestRenderer;
   await ReactTestRenderer.act(() => {
     view = ReactTestRenderer.create(
-      <MedicineSetup
+      <ReminderSetup
         onExit={() => {}}
         language="en"
         onSave={save}
@@ -125,7 +124,6 @@ test('lets the user add a second daily time using the time selector', async () =
   await press('Save reminder');
   expect(save).toHaveBeenCalledWith(
     expect.objectContaining({
-      type: 'reminder',
       mode: 'notification',
       name: 'Aspirin',
       instructions: '',
@@ -138,7 +136,7 @@ test('shows the schedule controls in Spanish', async () => {
   let view!: ReactTestRenderer.ReactTestRenderer;
   await ReactTestRenderer.act(() => {
     view = ReactTestRenderer.create(
-      <MedicineSetup onExit={() => {}} language="es" onSave={jest.fn()} />,
+      <ReminderSetup onExit={() => {}} language="es" onSave={jest.fn()} />,
     );
   });
   await ReactTestRenderer.act(() =>
@@ -186,7 +184,7 @@ test('ignores repeated saves until the first save completes', async () => {
   let view!: ReactTestRenderer.ReactTestRenderer;
   await ReactTestRenderer.act(() => {
     view = ReactTestRenderer.create(
-      <MedicineSetup
+      <ReminderSetup
         onExit={() => {}}
         language="en"
         onSave={save}
@@ -224,7 +222,7 @@ test('creates a reminder without medicine instructions', async () => {
   let view!: ReactTestRenderer.ReactTestRenderer;
   await ReactTestRenderer.act(() => {
     view = ReactTestRenderer.create(
-      <MedicineSetup
+      <ReminderSetup
         onExit={() => {}}
         language="en"
         onSave={save}
@@ -251,7 +249,6 @@ test('creates a reminder without medicine instructions', async () => {
   await press('Save reminder');
   expect(save).toHaveBeenCalledWith(
     expect.objectContaining({
-      type: 'reminder',
       mode: 'notification',
       name: 'Water',
       instructions: '',
@@ -267,7 +264,7 @@ test(
     let view!: ReactTestRenderer.ReactTestRenderer;
     await ReactTestRenderer.act(() => {
       view = ReactTestRenderer.create(
-        <MedicineSetup
+        <ReminderSetup
           onExit={() => {}}
           language="en"
           onSave={save}
@@ -318,17 +315,16 @@ test(
   },
 );
 
-test('editing retains existing details when converting an old medicine', async () => {
+test('editing retains existing reminder details', async () => {
   const save = jest.fn();
   let view!: ReactTestRenderer.ReactTestRenderer;
   await ReactTestRenderer.act(() => {
     view = ReactTestRenderer.create(
-      <MedicineSetup
+      <ReminderSetup
         onExit={() => {}}
         language="en"
         onSave={save}
         initial={{
-          type: 'medicine',
           name: 'Aspirin',
           instructions: 'With food',
           times: ['09:00'],
@@ -349,7 +345,6 @@ test('editing retains existing details when converting an old medicine', async (
   await press('Save reminder');
   expect(save).toHaveBeenCalledWith(
     expect.objectContaining({
-      type: 'reminder',
       name: 'Aspirin',
       instructions: 'With food',
       times: ['09:00'],
@@ -361,7 +356,6 @@ test('editing retains existing details when converting an old medicine', async (
 test.each([
   [
     'en',
-    'Reminder',
     'Next',
     'Set end date',
     'Review',
@@ -370,7 +364,6 @@ test.each([
   ],
   [
     'es',
-    'Medicamento',
     'Continuar',
     'Elegir fecha de fin',
     'Revisar',
@@ -379,12 +372,12 @@ test.each([
   ],
 ] as const)(
   'selects and previews an inclusive end date in %s',
-  async (language, type, next, setEnd, review, finalLabel, saveLabel) => {
+  async (language, next, setEnd, review, finalLabel, saveLabel) => {
     const save = jest.fn();
     let view!: ReactTestRenderer.ReactTestRenderer;
     await ReactTestRenderer.act(() => {
       view = ReactTestRenderer.create(
-        <MedicineSetup
+        <ReminderSetup
           onExit={() => {}}
           language={language}
           now={new Date(2026, 5, 1, 12)}
@@ -426,16 +419,16 @@ test.each([
 );
 
 test.each([
-  ['en', 'Medicine', 'Next', 'Review', 'Back'],
-  ['es', 'Medicamento', 'Continuar', 'Revisar', 'Volver'],
+  ['en', 'Next', 'Review', 'Back'],
+  ['es', 'Continuar', 'Revisar', 'Volver'],
 ])(
   'back moves through setup and preserves the name in %s',
-  async (language, type, next, review, back) => {
+  async (language, next, review, back) => {
     const exit = jest.fn();
     let view!: ReactTestRenderer.ReactTestRenderer;
     await ReactTestRenderer.act(() => {
       view = ReactTestRenderer.create(
-        <MedicineSetup
+        <ReminderSetup
           language={language as 'en' | 'es'}
           onExit={exit}
           onSave={jest.fn()}
@@ -489,7 +482,7 @@ test('system Back moves through setup and exits from the first step', async () =
   let view!: ReactTestRenderer.ReactTestRenderer;
   await ReactTestRenderer.act(() => {
     view = ReactTestRenderer.create(
-      <MedicineSetup language="en" onExit={exit} onSave={jest.fn()} />,
+      <ReminderSetup language="en" onExit={exit} onSave={jest.fn()} />,
     );
   });
   await ReactTestRenderer.act(() => {
@@ -504,17 +497,6 @@ test('system Back moves through setup and exits from the first step', async () =
 test.each([
   [
     'en',
-    'Reminder',
-    'Next',
-    'Once',
-    'Date',
-    'Change time',
-    'Review',
-    'Save reminder',
-  ],
-  [
-    'en',
-    'Medicine',
     'Next',
     'Once',
     'Date',
@@ -524,17 +506,6 @@ test.each([
   ],
   [
     'es',
-    'Recordatorio',
-    'Continuar',
-    'Una vez',
-    'Fecha',
-    'Cambiar hora',
-    'Revisar',
-    'Guardar recordatorio',
-  ],
-  [
-    'es',
-    'Medicamento',
     'Continuar',
     'Una vez',
     'Fecha',
@@ -543,10 +514,9 @@ test.each([
     'Guardar recordatorio',
   ],
 ])(
-  'creates one future occurrence for %s %s',
+  'creates one future occurrence in %s',
   async (
     language,
-    type,
     next,
     once,
     dateLabel,
@@ -560,7 +530,7 @@ test.each([
     let view!: ReactTestRenderer.ReactTestRenderer;
     await ReactTestRenderer.act(() => {
       view = ReactTestRenderer.create(
-        <MedicineSetup
+        <ReminderSetup
           onExit={() => {}}
           language={language as 'en' | 'es'}
           now={new Date(2026, 5, 1, 12)}
@@ -604,8 +574,7 @@ test.each([
         startDate: '2026-06-04',
         endDate: '2026-06-04',
         times: ['18:10'],
-        type: 'reminder',
-      }),
+        }),
     );
     await ReactTestRenderer.act(() => view.unmount());
   },
@@ -616,7 +585,7 @@ test('a one-off reminder in the past cannot be reviewed or saved', async () => {
   let view!: ReactTestRenderer.ReactTestRenderer;
   await ReactTestRenderer.act(() => {
     view = ReactTestRenderer.create(
-      <MedicineSetup
+      <ReminderSetup
         onExit={() => {}}
         language="en"
         now={new Date(2026, 5, 1, 12)}
@@ -649,13 +618,12 @@ test('editing a saved one-off shows Once and preserves its date and time', async
   let view!: ReactTestRenderer.ReactTestRenderer;
   await ReactTestRenderer.act(() => {
     view = ReactTestRenderer.create(
-      <MedicineSetup
+      <ReminderSetup
         onExit={() => {}}
         language="en"
         now={new Date(2026, 5, 1, 12)}
         onSave={save}
         initial={{
-          type: 'reminder',
           name: 'Visit',
           instructions: '',
           mode: 'alarm',
@@ -689,7 +657,6 @@ test('editing a saved one-off shows Once and preserves its date and time', async
 test.each([
   [
     'en',
-    'Reminder',
     'Next',
     'Change time',
     'Remove time',
@@ -698,7 +665,6 @@ test.each([
   ],
   [
     'es',
-    'Recordatorio',
     'Continuar',
     'Cambiar hora',
     'Quitar hora',
@@ -707,20 +673,19 @@ test.each([
   ],
 ])(
   'changes and removes the intended daily time in %s',
-  async (language, type, next, change, remove, review, saveLabel) => {
+  async (language, next, change, remove, review, saveLabel) => {
     const save = jest.fn();
     const selectTime = jest.fn().mockResolvedValue('10:30');
     let view!: ReactTestRenderer.ReactTestRenderer;
     await ReactTestRenderer.act(() => {
       view = ReactTestRenderer.create(
-        <MedicineSetup
+        <ReminderSetup
           onExit={() => {}}
           language={language as 'en' | 'es'}
           now={new Date(2026, 5, 1, 8)}
           onSave={save}
           selectTime={selectTime}
           initial={{
-            type: 'reminder',
             name: 'Water',
             instructions: '',
             mode: 'notification',
@@ -770,7 +735,6 @@ test.each([
 test.each([
   [
     'en',
-    'Reminder',
     'Next',
     'Once',
     'Review',
@@ -778,7 +742,6 @@ test.each([
   ],
   [
     'en',
-    'Medicine',
     'Next',
     'Every day',
     'Review',
@@ -786,7 +749,6 @@ test.each([
   ],
   [
     'en',
-    'Reminder',
     'Next',
     'Every X hours',
     'Review',
@@ -794,7 +756,6 @@ test.each([
   ],
   [
     'es',
-    'Recordatorio',
     'Continuar',
     'Una vez',
     'Revisar',
@@ -802,7 +763,6 @@ test.each([
   ],
   [
     'es',
-    'Medicamento',
     'Continuar',
     'Todos los días',
     'Revisar',
@@ -810,20 +770,19 @@ test.each([
   ],
   [
     'es',
-    'Recordatorio',
     'Continuar',
     'Cada X horas',
     'Revisar',
     'Elige una hora para este recordatorio.',
   ],
 ] as const)(
-  '%s %s requires an explicitly selected time for %s',
-  async (language, type, next, frequency, review, message) => {
+  '%s requires an explicitly selected time for %s',
+  async (language, next, frequency, review, message) => {
     const save = jest.fn();
     let view!: ReactTestRenderer.ReactTestRenderer;
     await ReactTestRenderer.act(() => {
       view = ReactTestRenderer.create(
-        <MedicineSetup
+        <ReminderSetup
           language={language}
           onExit={() => {}}
           onSave={save}
@@ -877,7 +836,6 @@ const alarmSetupCopy = {
       'Without full-screen access, Alarms still arrive as notifications.',
     review: 'Review',
     reminder: { label: 'Reminder', save: 'Save reminder' },
-    medicine: { label: 'Medicine', save: 'Save reminder' },
   },
   es: {
     next: 'Continuar',
@@ -889,23 +847,20 @@ const alarmSetupCopy = {
       'Sin acceso a pantalla completa, las alarmas siguen llegando como notificaciones.',
     review: 'Revisar',
     reminder: { label: 'Recordatorio', save: 'Guardar recordatorio' },
-    medicine: { label: 'Medicamento', save: 'Guardar recordatorio' },
   },
 };
 
 test.each([
-  ['en', 'reminder'],
-  ['en', 'medicine'],
-  ['es', 'reminder'],
-  ['es', 'medicine'],
+  ['en'],
+  ['es'],
 ] as const)(
-  'can save an Alarm without full-screen access in %s for %s',
-  async (language, type) => {
+  'can save an Alarm without full-screen access in %s',
+  async language => {
     const copy = alarmSetupCopy[language];
     const save = jest.fn();
     const openSettings = jest.fn();
     const setup = (access: 'allowed' | 'denied') => (
-      <MedicineSetup
+      <ReminderSetup
         language={language}
         onExit={() => {}}
         onSave={save}
@@ -951,29 +906,18 @@ test.each([
     await ReactTestRenderer.act(() => view.update(setup('denied')));
     expect(findAction(view, copy.allow)).toBeDefined();
     await press(copy.review);
-    await press(copy[type].save);
+    await press(copy.reminder.save);
     expect(save).toHaveBeenCalledWith(
-      expect.objectContaining({ mode: 'alarm', type: 'reminder' }),
+      expect.objectContaining({ mode: 'alarm' }),
     );
     await ReactTestRenderer.act(() => view.unmount());
   },
 );
 
 test.each([
-  ['en', 'Reminder', 'Next', 'Every day', 'Select a time', 'Review', 'Close'],
-  ['en', 'Medicine', 'Next', 'Every day', 'Select a time', 'Review', 'Close'],
+  ['en', 'Next', 'Every day', 'Select a time', 'Review', 'Close'],
   [
     'es',
-    'Recordatorio',
-    'Continuar',
-    'Todos los días',
-    'Elegir una hora',
-    'Revisar',
-    'Cerrar',
-  ],
-  [
-    'es',
-    'Medicamento',
     'Continuar',
     'Todos los días',
     'Elegir una hora',
@@ -981,14 +925,14 @@ test.each([
     'Cerrar',
   ],
 ] as const)(
-  'closes a prepared %s %s from review without saving',
-  async (language, type, next, frequency, select, review, close) => {
+  'closes a prepared %s reminder from review without saving',
+  async (language, next, frequency, select, review, close) => {
     const exit = jest.fn();
     const save = jest.fn();
     let view!: ReactTestRenderer.ReactTestRenderer;
     await ReactTestRenderer.act(() => {
       view = ReactTestRenderer.create(
-        <MedicineSetup
+        <ReminderSetup
           language={language}
           onExit={exit}
           onSave={save}

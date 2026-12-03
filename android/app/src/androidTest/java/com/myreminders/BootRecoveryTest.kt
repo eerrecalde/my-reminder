@@ -27,15 +27,15 @@ class BootRecoveryTest {
     val boot = android.provider.Settings.Global.getInt(context.contentResolver, android.provider.Settings.Global.BOOT_COUNT, -1)
     assertTrue(boot >= 0)
     prefs.edit().putInt("boot", boot).commit()
-    for (type in listOf("reminder", "medicine")) {
+    for (label in listOf("first", "second")) {
       val item = MedicineRepository(context).use { repo ->
-        repo.save("Boot $type", "", listOf("09:00"), now - 86_400_000, type,
+        repo.save("Boot $label", "", listOf("09:00"), now - 86_400_000,
           scheduleKind = "interval", intervalHours = 24, intervalAnchor = now + 3_600_000)
       }
       ReminderScheduler.schedule(context, item)
       val alarm = MedicineRepository(context).use { requireNotNull(it.alarm(item.id)) }
       assertTrue(alarm.registered)
-      prefs.edit().putString(type, item.id).putString("$type-token", alarm.token).putLong("$type-at", alarm.at).commit()
+      prefs.edit().putString(label, item.id).putString("$label-token", alarm.token).putLong("$label-at", alarm.at).commit()
     }
   }
 
@@ -45,12 +45,12 @@ class BootRecoveryTest {
     val boot = android.provider.Settings.Global.getInt(context.contentResolver, android.provider.Settings.Global.BOOT_COUNT, -1)
     assertTrue("The emulator must actually have rebooted", boot > prefs.getInt("boot", -1))
     MedicineRepository(context).use { repo ->
-      for (type in listOf("reminder", "medicine")) {
-        val id = requireNotNull(prefs.getString(type, null))
+      for (label in listOf("first", "second")) {
+        val id = requireNotNull(prefs.getString(label, null))
         val alarm = requireNotNull(repo.alarm(id))
-        assertTrue("The $type alarm must be registered in the future", alarm.registered && alarm.at > System.currentTimeMillis())
-        assertEquals("The scheduled time should survive reboot", prefs.getLong("$type-at", 0), alarm.at)
-        assertNotEquals("The boot receiver should replace the old alarm", prefs.getString("$type-token", null), alarm.token)
+        assertTrue("The $label alarm must be registered in the future", alarm.registered && alarm.at > System.currentTimeMillis())
+        assertEquals("The scheduled time should survive reboot", prefs.getLong("$label-at", 0), alarm.at)
+        assertNotEquals("The boot receiver should replace the old alarm", prefs.getString("$label-token", null), alarm.token)
       }
     }
   }
@@ -59,10 +59,10 @@ class BootRecoveryTest {
     val context = context()
     val prefs = context.getSharedPreferences("boot_recovery_test", Context.MODE_PRIVATE)
     MedicineRepository(context).use { repo ->
-      for (type in listOf("reminder", "medicine")) {
-        val id = requireNotNull(prefs.getString(type, null))
+      for (label in listOf("first", "second")) {
+        val id = requireNotNull(prefs.getString(label, null))
         val alarm = requireNotNull(repo.alarm(id))
-        prefs.edit().putString("$type-token", alarm.token).putLong("$type-at", alarm.at).commit()
+        prefs.edit().putString("$label-token", alarm.token).putLong("$label-at", alarm.at).commit()
       }
     }
   }
@@ -72,12 +72,12 @@ class BootRecoveryTest {
     assertTrue(ReminderScheduler.enabled(context))
     val prefs = context.getSharedPreferences("boot_recovery_test", Context.MODE_PRIVATE)
     MedicineRepository(context).use { repo ->
-      for (type in listOf("reminder", "medicine")) {
-        val id = requireNotNull(prefs.getString(type, null))
+      for (label in listOf("first", "second")) {
+        val id = requireNotNull(prefs.getString(label, null))
         val alarm = requireNotNull(repo.alarm(id))
         assertTrue(alarm.registered && alarm.at > System.currentTimeMillis())
-        assertEquals(prefs.getLong("$type-at", 0), alarm.at)
-        assertNotEquals(prefs.getString("$type-token", null), alarm.token)
+        assertEquals(prefs.getLong("$label-at", 0), alarm.at)
+        assertNotEquals(prefs.getString("$label-token", null), alarm.token)
       }
     }
   }

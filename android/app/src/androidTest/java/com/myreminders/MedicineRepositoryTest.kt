@@ -15,7 +15,7 @@ class MedicineRepositoryTest {
     context.deleteDatabase(name)
     try {
       val ids = MedicineRepository(context, name).use { repo ->
-        val items = (0 until 3).map { repo.save("Item $it", "", listOf("09:00"), 1000, "reminder") }
+        val items = (0 until 3).map { repo.save("Item $it", "", listOf("09:00"), 1000) }
         items.forEach { repo.recordDue(it.id, 2000); repo.setOutcome(it.id, 2000, "completed") }
         repo.setAlarm(items[0].id, 3000, "future")
         repo.writableDatabase.execSQL("DROP INDEX doses_history_page")
@@ -37,13 +37,41 @@ class MedicineRepositoryTest {
       }
     } finally { context.deleteDatabase(name) }
   }
+  @Test fun version21MigrationKeepsReminderAlarmAndOccurrenceWithoutTypeColumns() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val name = "type-removal-upgrade.db"
+    context.deleteDatabase(name)
+    try {
+      val id = MedicineRepository(context, name).use { repo ->
+        val item = repo.save("Water", "Bring a bottle", listOf("09:00"), 1000)
+        repo.recordDue(item.id, 2000)
+        repo.setOutcome(item.id, 2000, "completed")
+        repo.setAlarm(item.id, 3000, "future")
+        repo.writableDatabase.execSQL("ALTER TABLE medicines ADD COLUMN type TEXT NOT NULL DEFAULT 'reminder'")
+        repo.writableDatabase.execSQL("ALTER TABLE doses ADD COLUMN type TEXT")
+        repo.writableDatabase.version = 21
+        item.id
+      }
+      MedicineRepository(context, name).use { repo ->
+        assertEquals(listOf("09:00"), repo.all().single().times)
+        assertEquals("Bring a bottle", repo.occurrence(id, 2000)?.instructions)
+        assertEquals("completed", repo.outcome(id, 2000))
+        assertEquals("future", repo.alarm(id)?.token)
+        for (table in listOf("medicines", "doses")) {
+          repo.readableDatabase.rawQuery("PRAGMA table_info($table)", null).use { columns ->
+            while (columns.moveToNext()) assertNotEquals("type", columns.getString(1))
+          }
+        }
+      }
+    } finally { context.deleteDatabase(name) }
+  }
   @Test fun historyRevisionChangesForOutcomeAndClearButNotUnconfirmedInsert() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val name = "history-revision.db"
     context.deleteDatabase(name)
     try {
       MedicineRepository(context, name).use { repo ->
-        val item = repo.save("Water", "", listOf("09:00"), 1000, "reminder")
+        val item = repo.save("Water", "", listOf("09:00"), 1000)
         val initial = repo.historyRevision()
         repo.recordDue(item.id, 2000)
         assertEquals(initial, repo.historyRevision())
@@ -64,7 +92,7 @@ class MedicineRepositoryTest {
     context.deleteDatabase(name)
     try {
       MedicineRepository(context, name).use { repo ->
-        val item = repo.save("Water", "", listOf("09:00"), 1000, "reminder")
+        val item = repo.save("Water", "", listOf("09:00"), 1000)
         listOf(2000L, 3000L, 4000L).forEach { repo.recordDue(item.id, it) }
         repo.setOutcome(item.id, 2000, "completed")
         repo.setOutcome(item.id, 4000, "skipped")
@@ -80,7 +108,7 @@ class MedicineRepositoryTest {
     context.deleteDatabase(db)
     try {
       MedicineRepository(context, db).use { repo ->
-        val item = repo.save("Claim", "", listOf("09:00"), 1000, "reminder")
+        val item = repo.save("Claim", "", listOf("09:00"), 1000)
         repo.setAlarm(item.id, 2000, "reserved")
         repo.recordDueBatch(item.id, listOf(2000))
         assertEquals(2000L, repo.trackingStart(item.id))
@@ -103,7 +131,7 @@ class MedicineRepositoryTest {
     context.deleteDatabase(db)
     try {
       val id = MedicineRepository(context, db).use { repo ->
-        val item = repo.save("Upgrade", "", listOf("09:00"), 1000, "reminder")
+        val item = repo.save("Upgrade", "", listOf("09:00"), 1000)
         repo.recordDue(item.id, 2000)
         repo.setOutcome(item.id, 2000, "completed")
         repo.clearHistory()
@@ -127,7 +155,7 @@ class MedicineRepositoryTest {
     context.deleteDatabase(db)
     try {
       MedicineRepository(context, db).use { repo ->
-        val item = repo.save("Rollback", "", listOf("09:00"), 1000, "reminder")
+        val item = repo.save("Rollback", "", listOf("09:00"), 1000)
         repo.writableDatabase.execSQL("CREATE TRIGGER reject_batch BEFORE INSERT ON doses WHEN NEW.scheduled_at = 3000 BEGIN SELECT RAISE(IGNORE); END")
         try {
           repo.recordDueBatch(item.id, listOf(2000, 3000))
@@ -148,7 +176,7 @@ class MedicineRepositoryTest {
     context.deleteDatabase(db)
     try {
       MedicineRepository(context, db).use { repo ->
-        val item = repo.save("Old alarm", "", listOf("09:00"), 1000, "reminder")
+        val item = repo.save("Old alarm", "", listOf("09:00"), 1000)
         repo.setAlarm(item.id, 2000, "old")
         repo.writableDatabase.execSQL("CREATE TRIGGER reject_due BEFORE INSERT ON doses BEGIN SELECT RAISE(ABORT, 'simulated interruption'); END")
         try {
@@ -195,7 +223,6 @@ class MedicineRepositoryTest {
       assertEquals(2000L, occurrence.at)
       assertEquals("Aspirin", occurrence.name)
       assertEquals("With food", occurrence.instructions)
-      assertEquals("medicine", occurrence.type)
       assertEquals("completed", occurrence.outcome)
       repo.beginTransition(item.id)
       assertEquals("future", repo.transition(item.id)?.token)
@@ -208,7 +235,7 @@ class MedicineRepositoryTest {
     val db = "one-off-upgrade.db"
     context.deleteDatabase(db)
     val id = MedicineRepository(context, db).use { repo ->
-      val saved = repo.save("Water", "", listOf("09:00"), 1000, "reminder", startDate = "2026-06-01", endDate = "2026-06-01")
+      val saved = repo.save("Water", "", listOf("09:00"), 1000, startDate = "2026-06-01", endDate = "2026-06-01")
       repo.recordDue(saved.id, java.time.LocalDate.parse("2026-06-01").atTime(9, 0).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli())
       repo.setAlarm(saved.id, 3000, "future")
       repo.setStatus(saved.id, "paused", now = System.currentTimeMillis())
@@ -221,7 +248,7 @@ class MedicineRepositoryTest {
       assertEquals("future", repo.alarm(id)?.token)
       val occurrence = repo.occurrences().single()
       assertTrue(occurrence.oneOff)
-      repo.edit(id, "Water", "", listOf("09:00"), "reminder", "notification")
+      repo.edit(id, "Water", "", listOf("09:00"), "notification")
       assertFalse(repo.markMissed(id, occurrence.at))
       assertTrue(repo.occurrences().single().oneOff)
     }
@@ -236,7 +263,7 @@ class MedicineRepositoryTest {
       java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Europe/London"))
       val at = java.time.LocalDate.parse("2026-03-29").atTime(1, 30).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
       MedicineRepository(context, db).use { repo ->
-        val saved = repo.save("Gap", "", listOf("01:30"), at - 1000, "reminder", startDate = "2026-03-29", endDate = "2026-03-29")
+        val saved = repo.save("Gap", "", listOf("01:30"), at - 1000, startDate = "2026-03-29", endDate = "2026-03-29")
         repo.recordDue(saved.id, at)
         repo.writableDatabase.execSQL("ALTER TABLE doses DROP COLUMN one_off")
         repo.writableDatabase.version = 16
@@ -252,7 +279,7 @@ class MedicineRepositoryTest {
     val db = "sound-choices-test.db"
     context.deleteDatabase(db)
     val id = MedicineRepository(context, db).use { repo ->
-      val item = repo.save("Water", "", listOf("09:00"), 1000, "reminder")
+      val item = repo.save("Water", "", listOf("09:00"), 1000)
       assertNull(repo.soundChoice(item.id, "notification"))
       repo.setSoundChoice(item.id, "notification", "content://sounds/one")
       repo.setSoundChoice(item.id, "alarm", "")
@@ -273,10 +300,10 @@ class MedicineRepositoryTest {
     val db = "sound-save-test.db"
     context.deleteDatabase(db)
     val id = MedicineRepository(context, db).use { repo ->
-      val saved = repo.save("Water", "", listOf("09:00"), 1000, "reminder", soundChoices = MedicineRepository.SoundChoices("", "content://sound/alarm"))
+      val saved = repo.save("Water", "", listOf("09:00"), 1000, soundChoices = MedicineRepository.SoundChoices("", "content://sound/alarm"))
       assertEquals("", repo.soundChoice(saved.id, "notification"))
       assertEquals("content://sound/alarm", repo.soundChoice(saved.id, "alarm"))
-      repo.edit(saved.id, "Water", "", listOf("09:00"), "reminder", "alarm", soundChoices = MedicineRepository.SoundChoices(null, "content://sound/alarm"))
+      repo.edit(saved.id, "Water", "", listOf("09:00"), "alarm", soundChoices = MedicineRepository.SoundChoices(null, "content://sound/alarm"))
       saved.id
     }
     MedicineRepository(context, db).use { repo ->
@@ -291,7 +318,7 @@ class MedicineRepositoryTest {
     val db = "sound-upgrade-test.db"
     context.deleteDatabase(db)
     val item = MedicineRepository(context, db).use { repo ->
-      val saved = repo.save("Water", "", listOf("09:00"), 1000, "reminder")
+      val saved = repo.save("Water", "", listOf("09:00"), 1000)
       repo.recordDue(saved.id, 2000)
       repo.setOutcome(saved.id, 2000, "completed")
       repo.setAlarm(saved.id, 3000, "future")
@@ -324,7 +351,7 @@ class MedicineRepositoryTest {
     MedicineRepository(context, db).use { repo ->
       assertEquals("old", repo.transition(item.id)?.token)
       assertEquals("old", repo.alarm(item.id)?.token)
-      repo.edit(item.id, "Water", "", listOf("10:00"), "reminder", "notification", 3000)
+      repo.edit(item.id, "Water", "", listOf("10:00"), "notification", 3000)
     }
     MedicineRepository(context, db).use { repo ->
       assertEquals("old", repo.transition(item.id)?.token)
@@ -346,7 +373,7 @@ class MedicineRepositoryTest {
       val item = repo.save("Aspirin", "With food", listOf("09:00"), 1000)
       repo.recordDue(item.id, 2000)
       repo.setOutcome(item.id, 2000, "completed")
-      repo.edit(item.id, "Water", "With food", listOf("10:00"), "reminder", "alarm", 3000)
+      repo.edit(item.id, "Water", "With food", listOf("10:00"), "alarm", 3000)
       repo.setStatus(item.id, "deleted", 4000)
       item.id
     }
@@ -355,7 +382,6 @@ class MedicineRepositoryTest {
       val occurrence = repo.occurrences().single()
       assertEquals("Aspirin", occurrence.name)
       assertEquals("With food", occurrence.instructions)
-      assertEquals("medicine", occurrence.type)
       assertEquals("completed", occurrence.outcome)
       repo.setOutcome(id, 2000, "skipped")
       assertEquals("skipped", repo.outcome(id, 2000))
@@ -367,7 +393,7 @@ class MedicineRepositoryTest {
     val name = "missed-test.db"
     context.deleteDatabase(name)
     MedicineRepository(context, name).use { repo ->
-      val medicine = repo.save("Water", "", listOf("09:00"), 1000, "reminder")
+      val medicine = repo.save("Water", "", listOf("09:00"), 1000)
       repo.recordDue(medicine.id, 2000)
       repo.recordDue(medicine.id, 3000)
       repo.setOutcome(medicine.id, 2000, "completed")
@@ -425,7 +451,7 @@ class MedicineRepositoryTest {
     val name = "revision-test.db"
     context.deleteDatabase(name)
     MedicineRepository(context, name).use { repo ->
-      val item = repo.save("Water", "", listOf("09:00"), 1000, "reminder")
+      val item = repo.save("Water", "", listOf("09:00"), 1000)
       repo.recordDue(item.id, 2000)
       val first = repo.setOutcome(item.id, 2000, "completed")
       assertFalse(repo.setOutcome(item.id, 2000, "completed").changed)
@@ -449,7 +475,7 @@ class MedicineRepositoryTest {
     val name = "history-test.db"
     context.deleteDatabase(name)
     MedicineRepository(context, name).use { repo ->
-      val medicine = repo.save("Water", "", listOf("09:00"), 1000, "reminder")
+      val medicine = repo.save("Water", "", listOf("09:00"), 1000)
       repo.recordDue(medicine.id, 2000)
       repo.setOutcome(medicine.id, 2000, "completed")
       repo.clearHistory()
@@ -464,7 +490,7 @@ class MedicineRepositoryTest {
     val name = "outcome-test.db"
     context.deleteDatabase(name)
     val id = MedicineRepository(context, name).use { repo ->
-      val medicine = repo.save("Water", "", listOf("09:00"), 1000, "reminder")
+      val medicine = repo.save("Water", "", listOf("09:00"), 1000)
       repo.recordDue(medicine.id, 2000)
       repo.setOutcome(medicine.id, 2000, "completed")
       repo.setOutcome(medicine.id, 2000, "completed")
@@ -493,13 +519,13 @@ class MedicineRepositoryTest {
     legacy.version = 4
     legacy.close()
     MedicineRepository(context, name).use { repo ->
-      assertEquals(Medicine("old", "Aspirin", "one tablet", listOf("09:00"), 1000, "medicine"), repo.all().single())
+      assertEquals(Reminder("old", "Aspirin", "one tablet", listOf("09:00"), 1000), repo.all().single())
       assertEquals(MedicineRepository.Alarm("old", 2000, "token", true), repo.alarm("old"))
       assertEquals(listOf("old" to 1500L), repo.todayDoses(0, 2000))
-      repo.save("Water", "", listOf("10:00"), 3000, "reminder", "alarm")
+      repo.save("Water", "", listOf("10:00"), 3000, "alarm")
     }
     MedicineRepository(context, name).use {
-      assertEquals(listOf("medicine", "reminder"), it.all().map { item -> item.type })
+      assertEquals(listOf("Aspirin", "Water"), it.all().map { item -> item.name })
       assertEquals(listOf("notification", "alarm"), it.all().map { item -> item.mode })
     }
     context.deleteDatabase(name)

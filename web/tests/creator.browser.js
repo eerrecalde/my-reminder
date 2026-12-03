@@ -42,14 +42,14 @@ async page => {
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByLabel('Alarm', { exact: true }).check();
   await page.getByRole('button', { name: 'Continue' }).click();
-  const medicine = await page.locator('#link').inputValue();
-  const params = new URL(medicine).searchParams;
+  const reminderLink = await page.locator('#link').inputValue();
+  const params = new URL(reminderLink).searchParams;
   assert(params.get('details') === 'Línea 1\n💧 <water>' && !params.has('type') && params.get('mode') === 'alarm', 'Unicode Details round trip');
   assert((await page.locator('dl').innerText()).includes('Línea 1\n💧 <water>') && await page.locator('dl water').count() === 0, 'Details are escaped and reviewed');
   assert((await page.locator('body').innerText()).includes('Anyone with this link'), 'privacy warning');
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Back' }).click();
   await page.getByLabel('Name', { exact: true }).fill('Changed');
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Continue' }).click();
-  assert((await page.locator('#link').inputValue()).includes('name=Changed') && medicine.includes('Caf%C3%A9'), 'editing creates an independent link');
+  assert((await page.locator('#link').inputValue()).includes('name=Changed') && reminderLink.includes('Caf%C3%A9'), 'editing creates an independent link');
   return 'English and Spanish flows, keyboard, editing, validation and clipboard paths passed';
 }

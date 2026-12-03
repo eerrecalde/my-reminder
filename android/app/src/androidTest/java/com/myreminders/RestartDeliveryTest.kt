@@ -28,16 +28,16 @@ class RestartDeliveryTest {
     val prefs = context.getSharedPreferences("restart_delivery_test", Context.MODE_PRIVATE)
     prefs.edit().putInt("pid", Process.myPid()).putLong("at", at).commit()
     val manager = context.getSystemService(AlarmManager::class.java)
-    for (type in listOf("reminder", "medicine")) {
+    for (label in listOf("first", "second")) {
       val time = LocalTime.now().plusHours(2).format(DateTimeFormatter.ofPattern("HH:mm"))
-      val item = MedicineRepository(context).use { it.save("Restart $type", "", listOf(time), now - 150L * 86_400_000, type) }
-      prefs.edit().putString(type, item.id).commit()
+      val item = MedicineRepository(context).use { it.save("Restart $label", "", listOf(time), now - 150L * 86_400_000) }
+      prefs.edit().putString(label, item.id).commit()
       val intent = Intent(context, ReminderReceiver::class.java)
         .setData(Uri.parse("myreminders://restart-test/${item.id}"))
-        .putExtra("medicineId", item.id).putExtra("scheduledAt", at).putExtra("token", type)
+        .putExtra("medicineId", item.id).putExtra("scheduledAt", at).putExtra("token", label)
       val pending = PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
       val show = PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
-      MedicineRepository(context).use { it.setAlarm(item.id, at, type) }
+      MedicineRepository(context).use { it.setAlarm(item.id, at, label) }
       manager.setAlarmClock(AlarmManager.AlarmClockInfo(at, show), pending)
     }
   }
@@ -50,10 +50,10 @@ class RestartDeliveryTest {
     val at = prefs.getLong("at", 0)
     assertTrue(at > 0)
     MedicineRepository(context).use { repo ->
-      for (type in listOf("reminder", "medicine")) {
-        val id = requireNotNull(prefs.getString(type, null))
+      for (label in listOf("first", "second")) {
+        val id = requireNotNull(prefs.getString(label, null))
         assertNotNull(repo.occurrence(id, at))
-        assertTrue("The next $type alarm should be registered", repo.alarm(id)?.let { it.registered && it.at > at } == true)
+        assertTrue("The next $label alarm should be registered", repo.alarm(id)?.let { it.registered && it.at > at } == true)
         assertTrue(repo.occurrences().count { it.medicineId == id } >= 150)
       }
     }

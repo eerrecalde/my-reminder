@@ -1,4 +1,4 @@
-import type { DailyMedicineInput } from './reminderModel';
+import type { ReminderInput } from './reminderModel';
 import {
   hasReminderName,
   isAlertMode,
@@ -14,7 +14,7 @@ import {
 } from './dailySchedule';
 
 /** Parse only the supported version, rejecting any information we cannot honour. */
-export function parseSetupLink(url: string): DailyMedicineInput | null {
+export function parseSetupLink(url: string): ReminderInput | null {
   const match =
     /^https:\/\/(ding-reminders\.surge\.sh|setup-links\.example\.com)\/setup\?([^#]*)$/.exec(
       url,
@@ -68,7 +68,6 @@ export function parseSetupLink(url: string): DailyMedicineInput | null {
     /^\d{4}-\d{2}-\d{2}$/.test(value) &&
     localDateString(localDate(value)) === value;
   const common = {
-    type: 'reminder',
     name: name.trim(),
     instructions: details?.trim() ?? '',
     mode: mode ?? 'notification',
@@ -186,7 +185,7 @@ export function parseSetupLink(url: string): DailyMedicineInput | null {
 
 /** Create a test-host link until the production host is verified. */
 export function createSetupLink(
-  input: DailyMedicineInput,
+  input: ReminderInput,
   intervalAnchorLocal?: string,
 ): string {
   const fields: [string, string][] = [
