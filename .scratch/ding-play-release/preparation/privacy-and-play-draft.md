@@ -146,7 +146,7 @@ Ding no es un dispositivo médico y no diagnostica, trata, cura ni previene ning
 
 ## Listing assets
 
-The 1024 × 500 RGB feature graphics in `assets/en/` and `assets/es/` were regenerated on 3 December 2026 from `assets/graphic.html`, using general-reminder wording and the existing Play icon. Both were visually inspected locally; neither has been uploaded. The 1080 × 1920 JPEG screenshots in those directories are historical: they were captured from the debug build at commit `25a3495` and depict the obsolete Medicine type. Do not upload them for the general Reminder release. Capture and inspect replacements against the final build before upload. The existing Play icon is 512 × 512 RGBA.
+The 1024 × 500 RGB feature graphics in `assets/en/` and `assets/es/` were regenerated on 3 December 2026 from `assets/graphic.html`, using general-reminder wording and the existing Play icon. Both were visually inspected locally; neither has been uploaded. The `create-general.png` and `review-general.png` files in each language are 1080 × 1920 screenshots of the self-contained debug build on a Pixel 9a running Android 17, captured on 3 December with unsaved synthetic Reminders. They were cropped from the phone's 1080 × 2424 screen to remove status and navigation bars and meet the 9:16 listing aspect ratio; no app content was fabricated. Recheck them against the final release before upload. The older JPEG screenshots in those directories depict the obsolete Medicine type and must not be used for the general Reminder release. The existing Play icon is 512 × 512 RGBA.
 
 ## Remaining release gates
 
