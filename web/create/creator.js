@@ -8,8 +8,8 @@ const setupLink_1 = require("../src/setupLink");
 const dailySchedule_1 = require("../src/dailySchedule");
 const creationRules_1 = require("../src/creationRules");
 const words = {
-    en: { language: 'Language', title: 'Make a little reminder', intro: 'Create a Setup link for someone you care about. They can review everything in Ding before saving.', step: 'Step', of: 'of', kind: 'What are you setting up?', reminder: 'Reminder', medicine: 'Medicine', name: 'Name', instructions: 'Instructions (optional)', details: 'Add the details', when: 'When should it happen?', date: 'Date', time: 'Time', local: 'Date and time are in the recipient’s local time zone.', alert: 'How should it alert them?', notification: 'Notification', alarm: 'Alarm', sound: 'The recipient chooses custom device sounds in the app.', review: 'Review your proposal', next: 'Continue', back: 'Back', copy: 'Copy link', copied: 'Link copied', manual: 'If copying is unavailable, select and copy the link below.', privacy: 'Anyone with this link can read its contents. Only share details you are comfortable sharing.', save: 'Copying this link does not save a reminder. The recipient must review and save it in Ding.', errorName: 'Enter a name.', errorDate: 'Enter a valid date.', errorTime: 'Enter a valid time.', link: 'Your Setup link', once: 'One time' },
-    es: { language: 'Idioma', title: 'Crea un recordatorio', intro: 'Crea un enlace de configuración para alguien que te importa. Podrá revisar todo en Ding antes de guardar.', step: 'Paso', of: 'de', kind: '¿Qué quieres configurar?', reminder: 'Recordatorio', medicine: 'Medicamento', name: 'Nombre', instructions: 'Instrucciones (opcional)', details: 'Agrega los detalles', when: '¿Cuándo debe suceder?', date: 'Fecha', time: 'Hora', local: 'La fecha y la hora corresponden a la zona horaria local de quien recibe el enlace.', alert: '¿Cómo debe avisarle?', notification: 'Notificación', alarm: 'Alarma', sound: 'La persona elige los sonidos personalizados de su dispositivo en la aplicación.', review: 'Revisa tu propuesta', next: 'Continuar', back: 'Atrás', copy: 'Copiar enlace', copied: 'Enlace copiado', manual: 'Si no puedes copiarlo, selecciona y copia el enlace de abajo.', privacy: 'Cualquier persona con este enlace puede leer su contenido. Comparte solo los detalles que quieras compartir.', save: 'Copiar este enlace no guarda un recordatorio. La persona debe revisarlo y guardarlo en Ding.', errorName: 'Escribe un nombre.', errorDate: 'Ingresa una fecha válida.', errorTime: 'Ingresa una hora válida.', link: 'Tu enlace de configuración', once: 'Una vez' },
+    en: { language: 'Language', title: 'Make a little reminder', intro: 'Create a Setup link for someone you care about. They can review everything in Ding before saving.', step: 'Step', of: 'of', kind: 'What are you setting up?', reminder: 'Reminder', medicine: 'Medicine', name: 'Name', instructions: 'Details (optional)', details: 'Add the details', when: 'When should it happen?', date: 'Date', time: 'Time', local: 'Date and time are in the recipient’s local time zone.', alert: 'How should it alert them?', notification: 'Notification', alarm: 'Alarm', sound: 'The recipient chooses custom device sounds in the app.', review: 'Review your proposal', next: 'Continue', back: 'Back', copy: 'Copy link', copied: 'Link copied', manual: 'If copying is unavailable, select and copy the link below.', privacy: 'Anyone with this link can read its contents, including Details. It may pass through browser, hosting and network services.', save: 'Copying this link does not save a reminder. The recipient must review and save it in Ding.', errorName: 'Enter a name.', errorDate: 'Enter a valid date.', errorTime: 'Enter a valid time.', link: 'Your Setup link', once: 'One time' },
+    es: { language: 'Idioma', title: 'Crea un recordatorio', intro: 'Crea un enlace de configuración para alguien que te importa. Podrá revisar todo en Ding antes de guardar.', step: 'Paso', of: 'de', kind: '¿Qué quieres configurar?', reminder: 'Recordatorio', medicine: 'Medicamento', name: 'Nombre', instructions: 'Detalles (opcional)', details: 'Agrega los detalles', when: '¿Cuándo debe suceder?', date: 'Fecha', time: 'Hora', local: 'La fecha y la hora corresponden a la zona horaria local de quien recibe el enlace.', alert: '¿Cómo debe avisarle?', notification: 'Notificación', alarm: 'Alarma', sound: 'La persona elige los sonidos personalizados de su dispositivo en la aplicación.', review: 'Revisa tu propuesta', next: 'Continuar', back: 'Atrás', copy: 'Copiar enlace', copied: 'Enlace copiado', manual: 'Si no puedes copiarlo, selecciona y copia el enlace de abajo.', privacy: 'Cualquier persona con este enlace puede leer su contenido, incluidos los detalles. Puede pasar por servicios del navegador, alojamiento y red.', save: 'Copiar este enlace no guarda un recordatorio. La persona debe revisarlo y guardarlo en Ding.', errorName: 'Escribe un nombre.', errorDate: 'Ingresa una fecha válida.', errorTime: 'Ingresa una hora válida.', link: 'Tu enlace de configuración', once: 'Una vez' },
 };
 const scheduleWords = {
     en: { monthly: 'Monthly', monthDay: 'Day of the month', lastDay: 'Last day of the month', shortMonth: 'In shorter months', last: 'Use the last day', skip: 'Skip the month', errorMonth: 'Enter a day from 1 to 31 or choose the last day.', interval: 'Every few hours', hours: 'Interval (whole hours)', anchorDate: 'Anchor date', anchorTime: 'Anchor time', errorInterval: 'Enter a valid interval and anchor.', frequency: 'Frequency', daily: 'Every day', weekday: 'Selected weekdays', weekdays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], startDate: 'Start date', endDate: 'End date (optional)', time: 'Time', addTime: 'Add time', removeTime: 'Remove time', errorDates: 'Enter a valid date range.', errorTimes: 'Enter distinct valid times.', errorDays: 'Select at least one weekday.' },
@@ -42,37 +42,32 @@ function render() {
     const radio = (name, value, label, checked) => `<label><input type="radio" name="${name}" value="${value}" ${checked ? 'checked' : ''}>${label}</label>`;
     let content = '';
     if (step === 0)
-        content = `<fieldset><legend>${t.kind}</legend>${creationRules_1.reminderTypes.map(value => radio('type', value, t[value], state.type === value)).join('')}</fieldset><label for="name">${t.name}</label><input id="name" name="name" value="${escape(state.name)}" required ${error ? 'aria-invalid="true" aria-describedby="error"' : ''}>${state.type === 'medicine' ? `<label for="instructions">${t.instructions}</label><textarea id="instructions" name="instructions">${escape(state.instructions)}</textarea>` : ''}`;
+        content = `<label for="name">${t.name}</label><input id="name" name="name" value="${escape(state.name)}" required ${errorField === 'name' ? 'aria-invalid="true" aria-describedby="error"' : ''}><label for="instructions">${t.instructions}</label><textarea id="instructions" name="instructions" maxlength="2000">${escape(state.instructions)}</textarea>`;
     if (step === 1)
         content = `<h2>${t.when}</h2><fieldset><legend>${s.frequency}</legend>${creationRules_1.scheduleFrequencies.map(value => radio('schedule', value, value === 'once' ? t.once : s[value], schedule === value)).join('')}</fieldset><p class="note">${t.local}</p>${schedule === 'once' ? `<label for="date">${t.date}</label><input id="date" name="date" type="date" value="${escape(state.date)}" required ${errorField === 'date' ? 'aria-invalid="true" aria-describedby="error"' : ''}><label for="time">${t.time}</label><input id="time" name="time" type="time" value="${escape(state.time)}" required ${errorField === 'time' ? 'aria-invalid="true" aria-describedby="error"' : ''}>` : `${schedule === 'weekday' ? `<fieldset ${errorField === 'weekday-1' ? 'aria-describedby="error"' : ''}><legend>${s.weekday}</legend>${s.weekdays.map((day, index) => `<label><input id="weekday-${index + 1}" type="checkbox" name="weekday" value="${index + 1}" ${weekdays.includes(index + 1) ? 'checked' : ''}>${day}</label>`).join('')}</fieldset>` : ''}${schedule === 'monthly' ? `<label for="monthlyDay">${s.monthDay}</label><input id="monthlyDay" name="monthlyDay" type="number" min="1" max="31" step="1" value="${monthlyDay === 'last' ? '' : escape(monthlyDay)}" ${errorField === 'monthlyDay' ? 'aria-invalid="true" aria-describedby="error"' : ''}><label><input type="checkbox" name="lastDay" ${monthlyDay === 'last' ? 'checked' : ''}>${s.lastDay}</label>${monthlyDay !== 'last' && Number(monthlyDay) >= 29 ? `<fieldset><legend>${s.shortMonth}</legend>${creationRules_1.shortMonthPolicies.map(value => radio('shortMonthPolicy', value, s[value], shortMonthPolicy === value)).join('')}</fieldset>` : ''}` : ''}<label for="startDate">${s.startDate}</label><input id="startDate" name="startDate" type="date" value="${escape(startDate)}" ${errorField === 'startDate' ? 'aria-invalid="true" aria-describedby="error"' : ''}><label for="endDate">${s.endDate}</label><input id="endDate" name="endDate" type="date" value="${escape(endDate)}">${schedule === 'interval' ? `<label for="intervalHours">${s.hours}</label><input id="intervalHours" name="intervalHours" type="number" min="1" max="2147483647" step="1" value="${escape(intervalHours)}" ${errorField === 'intervalHours' ? 'aria-invalid="true" aria-describedby="error"' : ''}><label for="anchorDate">${s.anchorDate}</label><input id="anchorDate" name="anchorDate" type="date" value="${escape(anchorDate)}" ${errorField === 'anchorDate' ? 'aria-invalid="true" aria-describedby="error"' : ''}><label for="anchorTime">${s.anchorTime}</label><input id="anchorTime" name="anchorTime" type="time" value="${escape(anchorTime)}" ${errorField === 'anchorTime' ? 'aria-invalid="true" aria-describedby="error"' : ''}>` : `${times.map((time, index) => `<label for="time-${index}">${s.time} ${index + 1}</label><input id="time-${index}" name="recurringTime" data-index="${index}" type="time" value="${escape(time)}" ${errorField === `time-${index}` ? 'aria-invalid="true" aria-describedby="error"' : ''}>${times.length > 1 ? `<button type="button" class="secondary remove-time" data-index="${index}" aria-label="${s.removeTime} ${index + 1}">${s.removeTime}</button>` : ''}`).join('')}<button type="button" class="secondary" id="add-time">${s.addTime}</button>`}`}`;
     if (step === 2)
         content = `<fieldset><legend>${t.alert}</legend>${creationRules_1.alertModes.map(value => radio('mode', value, t[value], state.mode === value)).join('')}</fieldset><p class="note">${t.sound}</p>`;
     if (step >= 3)
-        content = `<h2>${t.review}</h2><dl><dt>${t.kind}</dt><dd>${t[state.type]}</dd><dt>${t.name}</dt><dd>${escape(state.name.trim())}</dd>${state.type === 'medicine' && state.instructions.trim() ? `<dt>${t.instructions}</dt><dd>${escape(state.instructions.trim())}</dd>` : ''}<dt>${t.when}</dt><dd>${schedule === 'once' ? `${escape(state.date)} · ${escape(state.time)}` : `${s[schedule]}${schedule === 'monthly' ? ` · ${monthlyDay === 'last' ? s.lastDay : `${s.monthDay}: ${escape(monthlyDay)}${Number(monthlyDay) >= 29 ? ` · ${s[shortMonthPolicy]}` : ''}`}` : ''}${schedule === 'weekday' ? ` · ${weekdays.map(day => s.weekdays[day - 1]).join(', ')}` : ''}<br>${escape(startDate)}${endDate ? ` – ${escape(endDate)}` : ''}<br>${schedule === 'interval' ? `${escape(intervalHours)} h · ${escape(anchorDate)} ${escape(anchorTime)}` : times.map(escape).join(', ')}`} </dd><dt>${t.alert}</dt><dd>${t[state.mode]}</dd></dl><p class="note">${t.local} ${t.sound}</p><p>${t.privacy}</p><p>${t.save}</p><label for="link">${t.link}</label><textarea class="link" id="link" readonly>${escape(link())}</textarea><p>${t.manual}</p><p class="status" role="status">${copied ? t.copied : ''}</p>`;
+        content = `<h2>${t.review}</h2><dl><dt>${t.name}</dt><dd>${escape(state.name.trim())}</dd>${state.instructions.trim() ? `<dt>${t.instructions}</dt><dd style="white-space: pre-wrap">${escape(state.instructions.trim())}</dd>` : ''}<dt>${t.when}</dt><dd>${schedule === 'once' ? `${escape(state.date)} · ${escape(state.time)}` : `${s[schedule]}${schedule === 'monthly' ? ` · ${monthlyDay === 'last' ? s.lastDay : `${s.monthDay}: ${escape(monthlyDay)}${Number(monthlyDay) >= 29 ? ` · ${s[shortMonthPolicy]}` : ''}`}` : ''}${schedule === 'weekday' ? ` · ${weekdays.map(day => s.weekdays[day - 1]).join(', ')}` : ''}<br>${escape(startDate)}${endDate ? ` – ${escape(endDate)}` : ''}<br>${schedule === 'interval' ? `${escape(intervalHours)} h · ${escape(anchorDate)} ${escape(anchorTime)}` : times.map(escape).join(', ')}`} </dd><dt>${t.alert}</dt><dd>${t[state.mode]}</dd></dl><p class="note">${t.local} ${t.sound}</p><p>${t.privacy}</p><p>${t.save}</p><label for="link">${t.link}</label><textarea class="link" id="link" readonly>${escape(link())}</textarea><p>${t.manual}</p><p class="status" role="status">${copied ? t.copied : ''}</p>`;
     app.innerHTML = `<div class="card"><div class="eyebrow">${t.step} ${Math.min(step + 1, 4)} ${t.of} 4</div><h1 tabindex="-1">${t.title}</h1><p class="intro">${t.intro}</p><div class="progress" aria-hidden="true">${[0, 1, 2, 3].map(i => `<span class="${i <= step ? 'active' : ''}"></span>`).join('')}</div><form novalidate>${content}<p id="error" class="error" role="alert">${error}</p><div class="actions">${step > 0 ? `<button type="button" class="secondary" id="back">${t.back}</button>` : ''}<button type="${step === 3 ? 'button' : 'submit'}"${step === 3 ? ' id="copy"' : ''}>${step < 3 ? t.next : t.copy}</button></div></form></div>`;
     app.querySelectorAll('input, textarea:not([readonly])').forEach(el => el.addEventListener('input', () => {
-        var _a, _b, _c, _d;
-        if (el.name === 'type') {
-            state.type = el.value;
-            render();
-            (_a = app.querySelector('input[name=type]:checked')) === null || _a === void 0 ? void 0 : _a.focus();
-        }
-        else if (el.name === 'schedule') {
+        var _a, _b, _c;
+        if (el.name === 'schedule') {
             schedule = el.value;
             error = '';
             errorField = '';
             render();
-            (_b = app.querySelector('input[name=schedule]:checked')) === null || _b === void 0 ? void 0 : _b.focus();
+            (_a = app.querySelector('input[name=schedule]:checked')) === null || _a === void 0 ? void 0 : _a.focus();
         }
         else if (el.name === 'monthlyDay') {
             monthlyDay = el.value;
             render();
-            (_c = app.querySelector('#monthlyDay')) === null || _c === void 0 ? void 0 : _c.focus();
+            (_b = app.querySelector('#monthlyDay')) === null || _b === void 0 ? void 0 : _b.focus();
         }
         else if (el.name === 'lastDay') {
             monthlyDay = el.checked ? 'last' : '1';
             render();
-            (_d = app.querySelector('input[name=lastDay]')) === null || _d === void 0 ? void 0 : _d.focus();
+            (_c = app.querySelector('input[name=lastDay]')) === null || _c === void 0 ? void 0 : _c.focus();
         }
         else if (el.name === 'shortMonthPolicy')
             shortMonthPolicy = el.value;
@@ -116,8 +111,14 @@ function render() {
     app.querySelector('form').addEventListener('submit', event => {
         var _a, _b;
         event.preventDefault();
-        if (step === 0 && !(0, creationRules_1.hasReminderName)(state.name))
+        if (step === 0 && !(0, creationRules_1.hasReminderName)(state.name)) {
             error = t.errorName;
+            errorField = 'name';
+        }
+        else if (step === 0 && state.instructions.length > 2000) {
+            error = language === 'en' ? 'Details must be 2,000 characters or fewer.' : 'Los detalles deben tener 2.000 caracteres o menos.';
+            errorField = 'instructions';
+        }
         else if (step === 1 && schedule === 'once' && !(0, oneTimeCreation_1.createOneTimeProposal)({ ...state, time: '12:00' })) {
             error = t.errorDate;
             errorField = 'date';
@@ -153,7 +154,7 @@ function render() {
         }
         render();
         if (error)
-            (_a = app.querySelector(step === 0 ? '#name' : `#${errorField}`)) === null || _a === void 0 ? void 0 : _a.focus();
+            (_a = app.querySelector(`#${errorField}`)) === null || _a === void 0 ? void 0 : _a.focus();
         else
             (_b = app.querySelector('h1')) === null || _b === void 0 ? void 0 : _b.focus();
     });
@@ -168,10 +169,12 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.createOneTimeProposal = createOneTimeProposal;
 const setupLink_1 = require("./setupLink");
 function createOneTimeProposal(input) {
+    if (input.instructions.length > 2000)
+        return null;
     const proposal = {
         type: input.type,
         name: input.name.trim(),
-        instructions: input.type === 'medicine' ? input.instructions.trim() : '',
+        instructions: input.instructions.trim(),
         mode: input.mode,
         scheduleKind: 'daily',
         startDate: input.date,
@@ -208,9 +211,8 @@ function parseSetupLink(url) {
                 'name',
                 'date',
                 'time',
-                'type',
                 'mode',
-                'instructions',
+                'details',
                 'schedule',
                 'start',
                 'end',
@@ -229,20 +231,19 @@ function parseSetupLink(url) {
     catch {
         return null;
     }
-    const { v, name, date, time, type, mode, instructions } = fields;
+    const { v, name, date, time, mode, details } = fields;
     if (v !== '1' ||
         !(0, creationRules_1.hasReminderName)(name !== null && name !== void 0 ? name : '') ||
-        (type !== undefined && !(0, creationRules_1.isReminderType)(type)) ||
         (mode !== undefined && !(0, creationRules_1.isAlertMode)(mode)) ||
-        (instructions !== undefined && type !== 'medicine'))
+        (details !== undefined && details.length > 2000))
         return null;
     const validDate = (value) => !!value &&
         /^\d{4}-\d{2}-\d{2}$/.test(value) &&
         (0, dailySchedule_1.localDateString)((0, dailySchedule_1.localDate)(value)) === value;
     const common = {
-        type: type !== null && type !== void 0 ? type : 'reminder',
+        type: 'reminder',
         name: name.trim(),
-        instructions: (_a = instructions === null || instructions === void 0 ? void 0 : instructions.trim()) !== null && _a !== void 0 ? _a : '',
+        instructions: (_a = details === null || details === void 0 ? void 0 : details.trim()) !== null && _a !== void 0 ? _a : '',
         mode: mode !== null && mode !== void 0 ? mode : 'notification',
     };
     if (fields.schedule !== undefined) {
@@ -250,9 +251,8 @@ function parseSetupLink(url) {
         const allowed = [
             'v',
             'name',
-            'type',
             'mode',
-            'instructions',
+            'details',
             'schedule',
             'start',
             'end',
@@ -313,7 +313,7 @@ function parseSetupLink(url) {
             shortMonthPolicy: shortMonth === 'skip' ? 'skip' : 'last',
         };
     }
-    if (Object.keys(fields).some(key => !['v', 'name', 'date', 'time', 'type', 'mode', 'instructions'].includes(key)) ||
+    if (Object.keys(fields).some(key => !['v', 'name', 'date', 'time', 'mode', 'details'].includes(key)) ||
         !validDate(date) ||
         !(0, dailySchedule_1.isDailyTime)(time !== null && time !== void 0 ? time : ''))
         return null;
@@ -331,7 +331,6 @@ function createSetupLink(input, intervalAnchorLocal) {
     const fields = [
         ['v', '1'],
         ['name', input.name],
-        ['type', input.type],
         ['mode', input.mode],
     ];
     if ((0, dailySchedule_1.isOneOffSchedule)(input)) {
@@ -355,8 +354,8 @@ function createSetupLink(input, intervalAnchorLocal) {
                 fields.push(['day', String((_b = input.monthlyDay) !== null && _b !== void 0 ? _b : 'last')], ['shortMonth', (_c = input.shortMonthPolicy) !== null && _c !== void 0 ? _c : 'last']);
         }
     }
-    if (input.type === 'medicine' && input.instructions)
-        fields.push(['instructions', input.instructions]);
+    if (input.instructions.trim())
+        fields.push(['details', input.instructions.trim()]);
     return `https://ding-reminders.surge.sh/setup?${fields
         .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
         .join('&')}`;
@@ -477,10 +476,12 @@ exports.createIntervalProposalLink = createIntervalProposalLink;
 const creationRules_1 = require("./creationRules");
 const setupLink_1 = require("./setupLink");
 function createRecurringProposal(input) {
+    if (input.instructions.length > 2000)
+        return null;
     return (0, setupLink_1.parseSetupLink)((0, setupLink_1.createSetupLink)({
         ...input,
         name: input.name.trim(),
-        instructions: input.type === 'medicine' ? input.instructions.trim() : '',
+        instructions: input.instructions.trim(),
     }));
 }
 /** Keep the anchor as wall time until the recipient opens the link. */

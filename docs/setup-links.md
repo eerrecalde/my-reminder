@@ -12,9 +12,8 @@ Append these query parameters, separated by `&`. Encode each value using UTF-8 p
 | `name` | Yes | Non-blank item name |
 | `date` | One-time only | Local calendar date `YYYY-MM-DD` |
 | `time` | One-time only | Local 24-hour time `HH:MM` |
-| `type` | No | `reminder` (default) or `medicine` |
 | `mode` | No | `notification` (default) or `alarm` |
-| `instructions` | No | Medicine instructions; requires explicit `type=medicine` |
+| `details` | No | Optional multiline plain text, at most 2,000 UTF-16 code units; blank is equivalent to absent |
 
 For recurring schedules omit `date` and `time` and use the following fields instead. Fields for a different schedule are rejected.
 
@@ -36,7 +35,7 @@ Examples:
 
 ```text
 https://ding-reminders.surge.sh/setup?v=1&name=Drink%20water&date=2099-06-30&time=09%3A15
-https://ding-reminders.surge.sh/setup?v=1&type=medicine&name=Example&instructions=With%20food&date=2099-06-30&time=09%3A15&mode=alarm
+https://ding-reminders.surge.sh/setup?v=1&name=Example&details=Example%20details%0ASecond%20line&date=2099-06-30&time=09%3A15&mode=alarm
 https://ding-reminders.surge.sh/setup?v=1&name=Water&schedule=daily&start=2099-01-01&times=09%3A00%2C18%3A00
 https://ding-reminders.surge.sh/setup?v=1&name=Exercise&schedule=weekday&start=2099-01-01&times=09%3A00&weekdays=1%2C3%2C5
 https://ding-reminders.surge.sh/setup?v=1&name=Example&schedule=interval&start=2099-01-01&hours=8&anchor=2099-01-01T09%3A00
@@ -49,7 +48,7 @@ Before saving an incoming setup, names are compared after Unicode NFC normalizat
 trimming, collapsing whitespace and lowercasing. Schedules compare kind, start and end
 dates, and the fields relevant to that kind. Times and weekdays are unordered sets;
 intervals compare their hours and anchor; monthly schedules compare their day and,
-for days 29–31, short-month policy. Type, instructions, alert mode and the link itself
+for days 29–31, short-month policy. Details, alert mode and the link itself
 are not part of the match. A matching item prompts the recipient to cancel or add a
 separate item.
 
@@ -59,9 +58,9 @@ The fallback source is `web/setup.html`, served at Surge’s clean `/setup` URL.
 
 Retain `ding-reminders.surge.sh` in the owner's Surge account. If the hostname changes, update the link generator, Android intent filter, parser, examples and hosting together. Publish a staging directory containing the contents of `web/` and the verified release APK named `ding-reminders.apk`. Do not publish `web/` alone: a Surge deployment replaces the previous contents and would remove the APK. For example, create a temporary staging directory, copy `web/.` into it, copy the verified release APK there as `ding-reminders.apk`, then run `surge <staging-directory> ding-reminders.surge.sh`. Keep APKs out of version control. After deployment, compare the downloaded APK checksum to the verified local APK and check the hosted association again. The `.surgeignore` exceptions include the otherwise ignored `.well-known` directory. Maintain `web/.well-known/assetlinks.json` with the `delegate_permission/common.handle_all_urls` relation and the signing fingerprints of distributed apps. Retain the former package association for existing installations. For `com.dingreminders`, include all three Play app-signing certificate fingerprints: the classical key for older Android and both hybrid keys for Android 17 and later, as directed by [Play App Signing guidance](https://support.google.com/googleplay/android-developer/answer/9842756). Obtain that fingerprint with `"$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs path/to/app.apk`. A production association must contain the distributed APK's signing fingerprint; do not publish the debug fingerprint as a substitute. A separate test hostname must contain the test APK's fingerprint. See [Android's website association guide](https://developer.android.com/training/app-links/configure-assetlinks).
 
-After publishing, check `https://ding-reminders.surge.sh/.well-known/assetlinks.json` returns HTTP 200 directly over HTTPS, with `Content-Type: application/json`, and contains the intended package and certificate fingerprint. Confirm `/setup` serves the fallback with a synthetic query string. On a disposable Android installation, verify domain association with Android's App Links tools and open synthetic Reminder and Medicine links through Android's ordinary URL resolution on cold launch and while the app is running; uninstall the disposable app and verify the browser opens the fallback. Do not treat an explicitly targeted intent or simulated delivery as proof of verified resolution.
+After publishing, check `https://ding-reminders.surge.sh/.well-known/assetlinks.json` returns HTTP 200 directly over HTTPS, with `Content-Type: application/json`, and contains the intended package and certificate fingerprint. Confirm `/setup` serves the fallback with a synthetic query string. On a disposable Android installation, verify domain association with Android's App Links tools and open synthetic Reminder links through Android's ordinary URL resolution on cold launch and while the app is running; uninstall the disposable app and verify the browser opens the fallback. Do not treat an explicitly targeted intent or simulated delivery as proof of verified resolution.
 
-If the product is renamed or moves to a new domain, retain the original domain, HTTPS hosting and its association with the same application ID and the signing certificates of distributed updates. Continue accepting its setup links in the app so existing shared messages remain usable. Keep any new host aligned across generation, handling, fallback and association too.
+If the product is renamed or moves to a new domain, retain the original domain, HTTPS hosting and its association with the same application ID and the signing certificates of distributed updates. Keep supported setup links aligned with the current format. Keep any new host aligned across generation, handling, fallback and association too.
 
 Verification on 28 November 2026: the production `/setup` URL returned HTTP 200 for a synthetic Reminder query, and `/.well-known/assetlinks.json` returned HTTP 200 directly over HTTPS as `application/json`; its fingerprint matched the confirmed release-signed APK. On the disposable `pill_reminder_test` emulator (Android 16, API 36), Android reported `ding-reminders.surge.sh` as verified for that APK. An ordinary browsable HTTPS intent for a synthetic Reminder cold-launched `com.myreminders/.MainActivity`; a synthetic Medicine intent was delivered to the already running activity. These were Android URL resolution checks, not explicitly targeted intents. With the app uninstalled, the same kind of intent opened Chrome; after first-run setup, the user confirmed the fallback page appeared. The hosted page was also visually inspected in desktop Chrome.
 

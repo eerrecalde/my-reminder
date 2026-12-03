@@ -31,12 +31,11 @@ async page => {
   await page.getByRole('button', { name: 'Copiar enlace' }).click();
   assert(await page.locator('#link').evaluate(el => el.selectionStart === 0 && el.selectionEnd === el.value.length), 'manual copy selection');
   assert((await page.getByRole('status').innerText()) === '', 'failed copy clears the previous confirmation');
-  assert(original.includes('type=reminder') && original.includes('mode=notification'), 'Reminder link');
+  assert(!original.includes('type=') && original.includes('mode=notification'), 'Reminder link');
   await page.goto('http://127.0.0.1:8765/create/');
-  await page.getByLabel('Medicine', { exact: true }).check();
   await page.getByLabel('Name', { exact: true }).fill('Café & tea');
-  await page.getByLabel('Instructions (optional)').fill('With food');
-  await page.getByLabel('Instructions (optional)').press('Tab');
+  await page.getByLabel('Details (optional)').fill('Línea 1\n💧 <water>');
+  await page.getByLabel('Details (optional)').press('Tab');
   await page.keyboard.press('Enter');
   await page.locator('#date').fill('2099-06-30');
   await page.locator('#time').fill('09:15');
@@ -44,7 +43,10 @@ async page => {
   await page.getByLabel('Alarm', { exact: true }).check();
   await page.getByRole('button', { name: 'Continue' }).click();
   const medicine = await page.locator('#link').inputValue();
-  assert(medicine.includes('Caf%C3%A9%20%26%20tea') && medicine.includes('mode=alarm'), 'English Medicine link');
+  const params = new URL(medicine).searchParams;
+  assert(params.get('details') === 'Línea 1\n💧 <water>' && !params.has('type') && params.get('mode') === 'alarm', 'Unicode Details round trip');
+  assert((await page.locator('dl').innerText()).includes('Línea 1\n💧 <water>') && await page.locator('dl water').count() === 0, 'Details are escaped and reviewed');
+  assert((await page.locator('body').innerText()).includes('Anyone with this link'), 'privacy warning');
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Back' }).click();
   await page.getByLabel('Name', { exact: true }).fill('Changed');
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Continue' }).click();

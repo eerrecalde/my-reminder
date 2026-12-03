@@ -15,11 +15,12 @@ export function createRecurringProposal(input: {
   times: string[];
   weekdays: number[];
 }): DailyMedicineInput | null {
+  if (input.instructions.length > 2000) return null;
   return parseSetupLink(
     createSetupLink({
       ...input,
       name: input.name.trim(),
-      instructions: input.type === 'medicine' ? input.instructions.trim() : '',
+      instructions: input.instructions.trim(),
     }),
   );
 }
