@@ -1,0 +1,6 @@
+<resources>
+    <string-array name="assistant_reminder_queries">
+        <item>create a reminder to $name on $date at $time</item>
+        <item>remind me to $name on $date at $time</item>
+    </string-array>
+</resources>

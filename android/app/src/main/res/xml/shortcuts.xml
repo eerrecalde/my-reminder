@@ -1,0 +1,13 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <capability android:name="custom.actions.intent.CREATE_REMINDER"
+        app:queryPatterns="@array/assistant_reminder_queries">
+        <intent android:action="com.dingreminders.action.ASSISTANT_REMINDER"
+            android:targetPackage="com.dingreminders"
+            android:targetClass="com.myreminders.MainActivity">
+            <parameter android:name="name" android:key="name" android:mimeType="https://schema.org/Text" />
+            <parameter android:name="date" android:key="date" android:mimeType="https://schema.org/Date" />
+            <parameter android:name="time" android:key="time" android:mimeType="https://schema.org/Time" />
+        </intent>
+    </capability>
+</shortcuts>

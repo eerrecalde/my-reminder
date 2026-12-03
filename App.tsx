@@ -24,6 +24,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { ReminderSetup } from './src/ReminderSetup';
 import type { ReminderInput } from './src/ReminderSetup';
 import { parseSetupLink } from './src/setupLink';
+import { parseAssistantProposal } from './src/assistantProposal';
 import { matchesSetup } from './src/duplicateSetup';
 import { hasFutureOccurrence } from './src/pastSchedules';
 import { isOneOffSchedule } from './src/dailySchedule';
@@ -55,7 +56,7 @@ export default function App() {
     let active = true;
     let received = false;
     const open = (url: string) => {
-      const proposal = parseSetupLink(url);
+      const proposal = parseAssistantProposal(url) ?? parseSetupLink(url);
       setEditing(undefined);
       setLinkProposal(proposal ?? undefined);
       setLinkKey(key => key + 1);

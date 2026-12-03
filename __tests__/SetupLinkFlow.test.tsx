@@ -9,6 +9,73 @@ import { createOneTimeProposal } from '../src/oneTimeCreation';
 import { createRecurringProposal } from '../src/recurringCreation';
 import { createSetupLink } from '../src/setupLink';
 
+test('an assistant proposal is reviewed before a corrected Reminder is saved', async () => {
+  const saveScheduled = jest.fn().mockResolvedValue('new');
+  const editScheduled = jest.fn();
+  require('../src/reminderRepository').reminderRepository = {
+    state: jest.fn().mockResolvedValue({ enabled: true, language: 'en', medicines: [], todayDoses: [], upcoming: [] }),
+    saveScheduled,
+    editScheduled,
+  };
+  jest.spyOn(Linking, 'getInitialURL').mockResolvedValue('dingassistant://proposal?name=Water&date=2099-06-30&time=09%3A15%3A00');
+  let view!: ReactTestRenderer.ReactTestRenderer;
+  await ReactTestRenderer.act(async () => { view = ReactTestRenderer.create(<App />); });
+  expect(view.root.findAllByType(Text).map(node => node.props.children)).toEqual(expect.arrayContaining(['Water', `${translations.en.setup.once}: 2099-06-30, 09:15`]));
+  expect(saveScheduled).not.toHaveBeenCalled();
+  const press = async (title: string) => ReactTestRenderer.act(async () => {
+    await view.root.findAllByType(PillAction).find(node => node.props.title === title)!.props.onPress();
+  });
+  await press(translations.en.setup.editLink);
+  await ReactTestRenderer.act(() => view.root.findAllByType(TextInput)[0].props.onChangeText('Changed'));
+  await press(translations.en.setup.next);
+  await press(translations.en.setup.review);
+  expect(saveScheduled).not.toHaveBeenCalled();
+  await press(translations.en.setup.saveReminder);
+  expect(saveScheduled).toHaveBeenCalledWith('Changed', '', ['09:15'], 'notification', '2099-06-30', '2099-06-30', 'daily', expect.any(Array), null, null, null, 'last', null, null);
+  expect(editScheduled).not.toHaveBeenCalled();
+  await ReactTestRenderer.act(() => view.unmount());
+  jest.restoreAllMocks();
+});
+
+test('cancelling an assistant proposal leaves Reminders unchanged', async () => {
+  const saveScheduled = jest.fn();
+  const editScheduled = jest.fn();
+  require('../src/reminderRepository').reminderRepository = {
+    state: jest.fn().mockResolvedValue({ enabled: true, language: 'en', medicines: [], todayDoses: [], upcoming: [] }),
+    saveScheduled,
+    editScheduled,
+  };
+  jest.spyOn(Linking, 'getInitialURL').mockResolvedValue('dingassistant://proposal?name=Water&date=2099-06-30&time=09%3A15');
+  let view!: ReactTestRenderer.ReactTestRenderer;
+  await ReactTestRenderer.act(async () => { view = ReactTestRenderer.create(<App />); });
+  await ReactTestRenderer.act(() => view.root.findByProps({ accessibilityLabel: 'Back' }).props.onPress());
+  expect(saveScheduled).not.toHaveBeenCalled();
+  expect(editScheduled).not.toHaveBeenCalled();
+  await ReactTestRenderer.act(() => view.unmount());
+  jest.restoreAllMocks();
+});
+
+test.each([
+  'dingassistant://proposal?name=Water&date=2099-06-30',
+  'dingassistant://proposal?name=Water&date=2099-06-30&time=morning',
+  'dingassistant://proposal?name=Water&date=2099-06-30&time=09%3A15%3A30',
+  'dingassistant://proposal?name=Water&name=Other&date=2099-06-30&time=09%3A15',
+  'dingassistant://proposal?name=Water&date=2099-06-30&time=09%3A15&mode=alarm',
+])('rejects an incomplete or unsupported assistant proposal without saving: %s', async url => {
+  const saveScheduled = jest.fn();
+  require('../src/reminderRepository').reminderRepository = {
+    state: jest.fn().mockResolvedValue({ enabled: true, language: 'en', medicines: [], todayDoses: [], upcoming: [] }),
+    saveScheduled,
+  };
+  jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(url);
+  let view!: ReactTestRenderer.ReactTestRenderer;
+  await ReactTestRenderer.act(async () => { view = ReactTestRenderer.create(<App />); });
+  expect(view.root.findByProps({ accessibilityRole: 'alert' })).toBeDefined();
+  expect(saveScheduled).not.toHaveBeenCalled();
+  await ReactTestRenderer.act(() => view.unmount());
+  jest.restoreAllMocks();
+});
+
 test.each(['en', 'es'] as const)(
   'a recurring Reminder can be reviewed, edited and saved in %s',
   async language => {
