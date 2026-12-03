@@ -1,5 +1,7 @@
 # Ding Play privacy and listing preparation
 
+> Historical evidence below describes earlier releases. For the general Reminder release, use the updated listing drafts below and [ticket 06](../../general-reminders/issues/06-align-publication-materials.md). Earlier screenshots and the previously saved Play declarations require reassessment; the currently hosted privacy policy still describes the earlier product until deployed.
+
 Reviewed 29 November 2026 against repository commit `58853ab`. This is preparation, not a final policy, declaration, or approval. The actual Play release, SDKs, hosting practices and public policy must be rechecked before submission. Public support and privacy contact confirmed by Emiliano: emierredevelopment@gmail.com.
 
 ### Play release evidence — 2 December 2026
@@ -110,47 +112,47 @@ App name in both locales: **Ding**. Support email: emierredevelopment@gmail.com.
 
 ### English (UK)
 
-Short: Reminders and medicine schedules, with alerts and a simple history.
+Short: Everyday reminders with alerts, optional details and sharing.
 
 Full:
 
-Ding helps you organise everyday reminders and medicine schedules on your Android phone.
+Ding helps you organise reminders for a task, an event or a medicine on your Android phone.
 
-- Create one-off or repeating Reminders and Medicines, with optional medicine instructions.
+- Create one-off or repeating reminders with optional Details.
 - Choose notification or Alarm alerts and record a response when a reminder is due.
-- Review your history and share a Setup link so someone can review a proposed reminder.
+- Review your history and share a Setup link so someone can review a proposed reminder before saving it. Anyone with the link can read its contents, including Details.
 
 Ding is not a medical device and does not diagnose, treat, cure or prevent any medical condition. Consult a healthcare professional for medical advice, diagnosis or treatment. A recorded response does not establish whether medicine was taken.
 
 ### Español (Latinoamérica)
 
-Short: Recordatorios y horarios de medicamentos, con alertas e historial.
+Short: Recordatorios con alertas, detalles opcionales y enlaces para compartir.
 
 Full:
 
-Ding te ayuda a organizar recordatorios cotidianos y horarios de medicamentos en tu teléfono Android.
+Ding te ayuda a organizar recordatorios para una tarea, un evento o un medicamento en tu teléfono Android.
 
-- Crea recordatorios y medicamentos únicos o recurrentes, con instrucciones opcionales para medicamentos.
+- Crea recordatorios únicos o recurrentes con detalles opcionales.
 - Elige alertas mediante notificación o alarma y registra una respuesta cuando llegue la hora.
-- Consulta el historial y comparte un enlace de configuración para que otra persona revise un recordatorio propuesto.
+- Consulta el historial y comparte un enlace de configuración para que otra persona revise un recordatorio antes de guardarlo. Cualquier persona con el enlace puede leer su contenido, incluidos los detalles.
 
 Ding no es un dispositivo médico y no diagnostica, trata, cura ni previene ninguna enfermedad. Consulta a un profesional de la salud para recibir asesoramiento médico, un diagnóstico o tratamiento. Una respuesta registrada no demuestra que se haya tomado un medicamento.
 
-## Proposed Play declarations — verify before submission
+## Historical proposed Play declarations — reassess for the general Reminder release
 
 - Health apps: **Medication and Treatment Management** fits reminders and schedules. Select other categories only if the actual release supports them. Determine whether the app is regulated as a medical device in the target markets; the non-device disclaimer above is conditional on that assessment. Google's health policy requires a professional-consultation reminder and a policy accessible in-app and publicly; verify the former inside the app as well as the listing.
 - Data safety: local-only processing is not collection under Google's definition, but the share sheet sends information to a user-selected app and browser links may contact the host. Assess Google's user-initiated sharing exception and all SDK transfers against the actual release and hosting evidence; don't assert a final yes/no yet. Determine applicable data types, purposes, optionality, transit security, deletion answers and any exception with the actual Console form. Health information may be included in Setup links.
 - In Play Console, set support email, enter the final public policy URL, complete Health apps and Data safety, and upload localized listing assets. Confirm account and app-specific prompts. No Console submission has been made.
 
-## Prepared listing assets
+## Listing assets
 
-`assets/en/` and `assets/es/` contain a 1024 × 500 RGB feature graphic and two 1080 × 1920 JPEG screenshots per locale. Screenshots were captured from the self-contained debug build at commit `25a3495` on the disposable Android 16 emulator using synthetic information; they are not proof of the Play-delivered release. The graphic source is `assets/graphic.html` and reuses `assets/google-play-icon.png`. Recheck them against the actual release before upload. The existing Play icon is 512 × 512 RGBA.
+The 1024 × 500 RGB feature graphics in `assets/en/` and `assets/es/` were regenerated on 3 December 2026 from `assets/graphic.html`, using general-reminder wording and the existing Play icon. The `create-general.png` and `review-general.png` files in each language are 1080 × 1920 screenshots of the self-contained debug build on a Pixel 9a running Android 17, captured on 3 December with unsaved synthetic Reminders. They were cropped from the phone's 1080 × 2424 screen to remove status and navigation bars and meet the 9:16 listing aspect ratio; no app content was fabricated. On 3 December both sets of graphics, screenshots and listing text were saved as a Play Console draft, not sent for review or published. Recheck them against the final release before submission. The older JPEG screenshots in those directories depict the obsolete Medicine type and must not be used for the general Reminder release. The existing Play icon is 512 × 512 RGBA.
 
 ## Remaining release gates
 
 1. Confirm hosting/provider logs and retention, and actual release runtime SDK data practices. Inspect release manifest and bundle and capture representative release network traffic where necessary. Reconcile all disclosures with evidence.
 2. Recheck the published policy and in-app link immediately before closed-test submission, against the actual release and hosting evidence. The link was visible and launched Chrome on the debug emulator; Chrome first-run setup prevented verification of the final browser page on that emulator. Desktop HTTPS fetched the published page without authentication; geographic reach has not been independently tested.
-3. Review the prepared localized graphics and screenshots against the actual release before uploading them to Play. Verify the existing 512 × 512 Play icon against current requirements.
-4. Finalise the health disclaimer, and complete Console declarations. Record the release version, review date, public URL and actual verification results on ticket 03. The account, Play signing and final release are not yet established.
+3. Recheck the localized graphics and screenshots saved in the Console draft against the actual release before submission. Verify the existing 512 × 512 Play icon against current requirements.
+4. Finalise the health disclaimer and Console declarations. Record the release version, review date, public URL and actual verification results on ticket 03. The account and Play signing exist, but account eligibility following the rejection, the final release artifact and its signing verification remain unresolved.
 
 Sources: [Google Play user data policy](https://support.google.com/googleplay/android-developer/answer/10144311), [Data safety definitions](https://support.google.com/googleplay/android-developer/answer/10787469), [Health content and services](https://support.google.com/googleplay/android-developer/answer/16679511), [Health apps declaration](https://support.google.com/googleplay/android-developer/answer/14738291), [Store listing fields](https://support.google.com/googleplay/android-developer/answer/9859152), [Preview assets](https://support.google.com/googleplay/android-developer/answer/9866151).
