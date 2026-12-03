@@ -745,7 +745,7 @@ export function MedicineSetup({
                       }
                     }}
                   />
-                  <Text>{t.shareDetailsUnavailable}</Text>
+                  <Text>{t.sharePrivacyWarning}</Text>
                   <PillAction secondary title={t.closeSetup} onPress={onExit} />
                 </>
               )}

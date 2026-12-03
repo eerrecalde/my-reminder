@@ -5,7 +5,6 @@ async page => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('http://127.0.0.1:8877/create/');
     await page.selectOption('#language', lang);
-    if (es) await page.getByLabel('Medicamento', { exact: true }).check();
     await page.getByLabel(text('Name', 'Nombre'), { exact: true }).fill('Café');
     await page.getByRole('button', { name: text('Continue', 'Continuar') }).click();
     await page.getByLabel(text('Monthly', 'Mensual'), { exact: true }).focus();

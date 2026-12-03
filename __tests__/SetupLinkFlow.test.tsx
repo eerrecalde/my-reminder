@@ -131,6 +131,9 @@ test.each(['en', 'es'] as const)(
     await ReactTestRenderer.act(() =>
       view.root.findAllByType(TextInput)[0].props.onChangeText('Water'),
     );
+    await ReactTestRenderer.act(() =>
+      view.root.findAllByType(TextInput)[1].props.onChangeText('Línea 1\n💧 <water>'),
+    );
     await press(copy.next);
     await ReactTestRenderer.act(() =>
       view.root
@@ -159,6 +162,7 @@ test.each(['en', 'es'] as const)(
     const link = share.mock.calls[0][0].message!;
     expect(require('../src/setupLink').parseSetupLink(link)).toMatchObject({
       name: 'Water',
+      instructions: 'Línea 1\n💧 <water>',
       scheduleKind: 'daily',
       times: ['09:15'],
     });
@@ -166,7 +170,7 @@ test.each(['en', 'es'] as const)(
     expect(saveScheduled).toHaveBeenCalledWith(
       'reminder',
       'Water',
-      '',
+      'Línea 1\n💧 <water>',
       ['09:15'],
       'notification',
       expect.any(String),
@@ -321,13 +325,13 @@ test.each(['en', 'es'] as const)(
     });
     await ReactTestRenderer.act(() =>
       receive({
-        url: 'https://setup-links.example.com/setup?v=1&name=Example&details=With%20food&mode=alarm&date=2099-06-30&time=09%3A15',
+        url: createSetupLink(createOneTimeProposal({ type: 'reminder', name: 'Example', instructions: 'Línea 1\n💧 <water>', date: '2099-06-30', time: '09:15', mode: 'alarm' })!),
       }),
     );
     expect(
       view.root
         .findAllByType(Text)
-        .some(node => node.props.children === 'With food'),
+        .some(node => node.props.children === 'Línea 1\n💧 <water>'),
     ).toBe(true);
     expect(saveScheduled).not.toHaveBeenCalled();
     const edit = view.root
@@ -370,7 +374,7 @@ test.each(['en', 'es'] as const)(
     expect(saveScheduled).toHaveBeenCalledWith(
       'reminder',
       'Changed',
-      'With food',
+      'Línea 1\n💧 <water>',
       ['09:15'],
       'alarm',
       '2099-06-30',
