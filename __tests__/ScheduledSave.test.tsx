@@ -1,7 +1,7 @@
 import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import App, { PillAction } from '../App';
-import { MedicineSetup } from '../src/MedicineSetup';
+import { ReminderSetup } from '../src/ReminderSetup';
 
 jest.mock(
   'react-native-safe-area-context',
@@ -23,7 +23,6 @@ test.each([false, true])(
         medicines: [
           {
             id: 'r',
-            type: 'reminder',
             name: 'Water',
             instructions: '',
             times: ['09:00'],
@@ -52,8 +51,7 @@ test.each([false, true])(
       ).props.onPress(),
     );
     await ReactTestRenderer.act(async () =>
-      view.root.findByType(MedicineSetup).props.onSave({
-        type: 'reminder',
+      view.root.findByType(ReminderSetup).props.onSave({
         name: 'Water',
         instructions: '',
         times: ['09:00'],
@@ -69,7 +67,6 @@ test.each([false, true])(
       }),
     );
     const expected = [
-      'reminder',
       'Water',
       '',
       ['09:00'],

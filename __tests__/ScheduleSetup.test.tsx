@@ -2,7 +2,7 @@ import { PillAction } from '../src/PillAction';
 import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import { Text, TextInput } from 'react-native';
-import { MedicineSetup } from '../src/MedicineSetup';
+import { ReminderSetup } from '../src/ReminderSetup';
 
 test.each([
   [
@@ -58,7 +58,7 @@ test.each([
     let view!: ReactTestRenderer.ReactTestRenderer;
     await ReactTestRenderer.act(() => {
       view = ReactTestRenderer.create(
-        <MedicineSetup
+        <ReminderSetup
           onExit={() => {}}
           language={language}
           now={new Date(2026, 0, 1, 12)}
@@ -124,7 +124,7 @@ test('discarding invalid interval and monthly settings allows another schedule t
   let view!: ReactTestRenderer.ReactTestRenderer;
   await ReactTestRenderer.act(() => {
     view = ReactTestRenderer.create(
-      <MedicineSetup
+      <ReminderSetup
         onExit={() => {}}
         language="en"
         now={new Date(2026, 0, 1)}

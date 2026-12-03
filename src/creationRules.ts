@@ -1,4 +1,3 @@
-export const reminderTypes = ['reminder', 'medicine'] as const;
 export const shortMonthPolicies = ['last', 'skip'] as const;
 export function isMonthlyDay(value: string): boolean {
   return /^(last|[1-9]|[12]\d|3[01])$/.test(value);
@@ -13,12 +12,7 @@ export const scheduleFrequencies = [
   'monthly',
 ] as const;
 
-export type ReminderType = (typeof reminderTypes)[number];
 export type AlertMode = (typeof alertModes)[number];
-
-export function isReminderType(value: string): value is ReminderType {
-  return reminderTypes.some(option => option === value);
-}
 
 export function isAlertMode(value: string): value is AlertMode {
   return alertModes.some(option => option === value);

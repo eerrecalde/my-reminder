@@ -31,21 +31,19 @@ class LongHistoryBenchmark {
     MedicineRepository(context).use { repo ->
       check(repo.all().isEmpty() && repo.occurrences(true).isEmpty()) { "Benchmark needs an empty disposable installation" }
       repeat(24) { index ->
-        val type = if (index % 2 == 0) "medicine" else "reminder"
         val mode = if (index % 3 == 0) "alarm" else "notification"
-        val item = repo.save("Benchmark $index", if (type == "medicine") "Instructions $index" else "", listOf("09:00"), historyStart - 1, type, mode)
+        val item = repo.save("Benchmark $index", if (index % 2 == 0) "Details $index" else "", listOf("09:00"), historyStart - 1, mode)
         ids.add(item.id)
         if (index >= 12) repo.setStatus(item.id, if (index < 18) "paused" else "deleted", gapStart)
       }
       val db = repo.writableDatabase
       db.beginTransaction()
       try {
-        val statement = db.compileStatement("INSERT INTO doses (id, medicine_id, scheduled_at, alerted, outcome, cleared, silenced, name, instructions, type, mode, times, retained) VALUES (?, ?, ?, 1, ?, ?, 1, ?, ?, ?, ?, ?, ?)")
+        val statement = db.compileStatement("INSERT INTO doses (id, medicine_id, scheduled_at, alerted, outcome, cleared, silenced, name, instructions, mode, times, retained) VALUES (?, ?, ?, 1, ?, ?, 1, ?, ?, ?, ?, ?)")
         statement.use { insert ->
           ids.forEachIndexed { index, id ->
             repeat(365) { day ->
               val at = today.minusDays(455L - day).atTime(9, 0).atZone(zone).toInstant().toEpochMilli()
-              val type = if (index % 2 == 0) "medicine" else "reminder"
               val mode = if (index % 3 == 0) "alarm" else "notification"
               insert.bindString(1, "$id:$at"); insert.bindString(2, id); insert.bindLong(3, at)
               when {
@@ -56,9 +54,9 @@ class LongHistoryBenchmark {
                 else -> insert.bindString(4, "completed")
               }
               insert.bindLong(5, if (day % 50 == 0) 1 else 0)
-              insert.bindString(6, "Benchmark $index"); insert.bindString(7, if (type == "medicine") "Instructions $index" else "")
-              insert.bindString(8, type); insert.bindString(9, mode); insert.bindString(10, "[\"09:00\"]")
-              insert.bindLong(11, if (index >= 12) 1 else 0); insert.executeInsert(); insert.clearBindings()
+              insert.bindString(6, "Benchmark $index"); insert.bindString(7, if (index % 2 == 0) "Details $index" else "")
+              insert.bindString(8, mode); insert.bindString(9, "[\"09:00\"]")
+              insert.bindLong(10, if (index >= 12) 1 else 0); insert.executeInsert(); insert.clearBindings()
             }
           }
         }

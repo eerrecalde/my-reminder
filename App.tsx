@@ -21,8 +21,8 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { MedicineSetup } from './src/MedicineSetup';
-import type { DailyMedicineInput } from './src/MedicineSetup';
+import { ReminderSetup } from './src/ReminderSetup';
+import type { ReminderInput } from './src/ReminderSetup';
 import { parseSetupLink } from './src/setupLink';
 import { matchesSetup } from './src/duplicateSetup';
 import { hasFutureOccurrence } from './src/pastSchedules';
@@ -34,7 +34,7 @@ import {
   ReminderState,
   Occurrence,
   Outcome,
-  Medicine,
+  Reminder,
 } from './src/reminderRepository';
 
 import { translations } from './src/translations';
@@ -48,8 +48,8 @@ export default function App() {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [pastExpanded, setPastExpanded] = useState(false);
   const [expandedGroups, setExpandedGroups] = useState<string[]>([]);
-  const [editing, setEditing] = useState<Medicine>();
-  const [linkProposal, setLinkProposal] = useState<DailyMedicineInput>();
+  const [editing, setEditing] = useState<Reminder>();
+  const [linkProposal, setLinkProposal] = useState<ReminderInput>();
   const [linkKey, setLinkKey] = useState(0);
   useEffect(() => {
     let active = true;
@@ -274,7 +274,7 @@ export default function App() {
       hour: '2-digit',
       minute: '2-digit',
     });
-  const scheduleLabel = (medicine: Medicine) => {
+  const scheduleLabel = (medicine: Reminder) => {
     const kind = medicine.scheduleKind ?? 'daily';
     if (isOneOffSchedule(medicine))
       return `${t.once} · ${medicine.startDate} · ${medicine.times[0]}`;
@@ -313,14 +313,13 @@ export default function App() {
   };
   const occurrenceView = (
     occurrence: Occurrence,
-    medicine: Medicine,
+    medicine: Reminder,
     compact = false,
   ) => {
     medicine = {
       ...medicine,
       name: occurrence.name ?? medicine.name,
       instructions: occurrence.instructions ?? medicine.instructions,
-      type: occurrence.type ?? medicine.type,
     };
     const label =
       occurrence.outcome === 'completed'
@@ -433,7 +432,7 @@ export default function App() {
           </View>
         ) : screen === 'setup' ? (
           <>
-            <MedicineSetup
+            <ReminderSetup
               key={linkKey}
               initial={linkProposal ?? editing}
               initialReview={!!linkProposal}
@@ -467,7 +466,6 @@ export default function App() {
                       : reminderRepository.saveScheduled.bind(
                           reminderRepository,
                         ))(
-                      medicine.type,
                       medicine.name,
                       medicine.instructions,
                       medicine.times,
@@ -608,7 +606,6 @@ export default function App() {
                           id: item.medicineId,
                           name: item.name ?? '',
                           instructions: item.instructions ?? '',
-                          type: item.type ?? 'reminder',
                           times: [],
                           mode: 'notification',
                         },
@@ -746,8 +743,7 @@ export default function App() {
                                 id: item.medicineId,
                                 name: item.name ?? '',
                                 instructions: item.instructions ?? '',
-                                type: item.type ?? 'reminder',
-                                times: [],
+                                      times: [],
                                 mode: 'notification',
                               },
                               true,

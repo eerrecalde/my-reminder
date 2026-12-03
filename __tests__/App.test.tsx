@@ -30,7 +30,6 @@ test('records and undoes a reminder outcome from Today', async () => {
       medicines: [
         {
           id: 'r',
-          type: 'reminder',
           name: 'Water',
           instructions: '',
           times: ['10:00'],
@@ -83,7 +82,6 @@ test('history is cleared only after confirmation', async () => {
       medicines: [
         {
           id: 'm',
-          type: 'medicine',
           name: 'Aspirin',
           instructions: '',
           times: ['09:00'],
@@ -129,7 +127,7 @@ test('loads older history without losing tied occurrences or retained details', 
   const repo = require('../src/reminderRepository');
   const first = Array.from({ length: 50 }, (_, index) => ({
     medicineId: `m${index}`, scheduledAt: 2000, outcome: 'completed',
-    name: `Reminder ${index}`, type: 'reminder',
+    name: `Reminder ${index}`,
   }));
   const older = { medicineId: 'old', scheduledAt: 2000, outcome: 'skipped', name: 'Old medicine', instructions: 'With food', type: 'medicine' };
   const historyPage = jest.fn().mockResolvedValueOnce(first).mockResolvedValueOnce([older]);
@@ -152,7 +150,7 @@ test('loads older history without losing tied occurrences or retained details', 
 test.each(['en', 'es'])('shows occurrence Details in history in %s', async language => {
   const repo = require('../src/reminderRepository');
   repo.reminderRepository = {
-    state: jest.fn().mockResolvedValue({ enabled: true, exactAlarms: true, notifications: true, language, medicines: [{ id: 'r', type: 'reminder', name: 'Current', instructions: 'New details', times: ['09:00'] }], todayDoses: [], upcoming: [] }),
+    state: jest.fn().mockResolvedValue({ enabled: true, exactAlarms: true, notifications: true, language, medicines: [{ id: 'r', name: 'Current', instructions: 'New details', times: ['09:00'] }], todayDoses: [], upcoming: [] }),
     historyPage: jest.fn().mockResolvedValue([{ medicineId: 'r', scheduledAt: 2000, outcome: 'completed', name: 'Original', instructions: 'Café\nSecond line', type: 'reminder' }, { medicineId: 'empty', scheduledAt: 1000, outcome: 'skipped', name: 'Empty', instructions: '', type: 'reminder' }]),
   };
   let view!: ReactTestRenderer.ReactTestRenderer;
@@ -395,14 +393,12 @@ test.each([
         medicines: [
           {
             id: 'm',
-            type: 'reminder',
             name: 'Aspirin',
             instructions: 'One tablet',
             times: ['09:00'],
           },
           {
             id: 'r',
-            type: 'reminder',
             name: 'Water',
             instructions: '',
             times: ['10:00'],
@@ -448,7 +444,6 @@ test.each([
         medicines: [
           {
             id: 'r',
-            type: 'reminder',
             name: 'Water',
             instructions: '',
             times: ['23:59'],
@@ -486,7 +481,6 @@ test.each([
   const repo = require('../src/reminderRepository');
   const item = {
     id: 'm',
-    type: 'medicine',
     name: 'Aspirin',
     instructions: 'With food',
     times: ['09:00'],
@@ -547,7 +541,6 @@ test('shows and corrects a deleted reminder occurrence using its saved details',
           medicineId: 'm',
           scheduledAt: 2000,
           name: 'Aspirin',
-          type: 'medicine',
           instructions: 'With food',
           outcome: 'completed',
         },
@@ -630,35 +623,30 @@ test.each([
           {
             medicineId: 'r',
             name: 'Water plants',
-            type: 'reminder',
             scheduledAt: 1000,
             outcome: 'completed',
           },
           {
             medicineId: 'm1',
             name: 'Vitamin A',
-            type: 'reminder',
             scheduledAt: 2000,
             outcome: 'completed',
           },
           {
             medicineId: 'm2',
             name: 'Vitamin B',
-            type: 'reminder',
             scheduledAt: 3000,
             outcome: 'completed',
           },
           {
             medicineId: 's',
             name: 'Walk',
-            type: 'reminder',
             scheduledAt: 4000,
             outcome: 'skipped',
           },
           {
             medicineId: 'x',
             name: 'Exercise',
-            type: 'reminder',
             scheduledAt: 5000,
             outcome: 'missed',
           },
@@ -1027,7 +1015,7 @@ test('does not show a past occurrence as the next reminder', async () => {
       exactAlarms: true,
       language: 'en',
       medicines: [
-        { id: 'r', name: 'Water', type: 'reminder', times: ['10:00'] },
+        { id: 'r', name: 'Water', times: ['10:00'] },
       ],
       todayDoses: [],
       history: [],
@@ -1061,7 +1049,7 @@ test('does not show tomorrow’s reminder on Today', async () => {
       exactAlarms: true,
       language: 'en',
       medicines: [
-        { id: 'r', name: 'Compost', type: 'reminder', times: ['18:05'] },
+        { id: 'r', name: 'Compost', times: ['18:05'] },
       ],
       todayDoses: [],
       history: [],
@@ -1157,7 +1145,7 @@ test.each([
       notifications: true,
       language,
       medicines: [
-        { id: 'r', name: 'Water', type: 'reminder', times: ['09:00'] },
+        { id: 'r', name: 'Water', times: ['09:00'] },
       ],
       todayDoses: [],
       history: [],
@@ -1207,35 +1195,30 @@ test.each([
             id: 'p',
             name: 'Paused item',
             status: 'paused',
-            type: 'reminder',
             times: ['09:00'],
           },
           {
             id: 'a',
             name: 'Active',
             status: 'active',
-            type: 'reminder',
             times: ['09:00'],
           },
           {
             id: 'm',
-            name: 'Medicine due',
+            name: 'Reminder due',
             status: 'active',
-            type: 'medicine',
             times: ['09:00'],
           },
           {
             id: 'r',
             name: 'Reminder due',
             status: 'active',
-            type: 'reminder',
             times: ['09:00'],
           },
           {
             id: 'h',
             name: 'Missed only',
             status: 'active',
-            type: 'reminder',
             times: ['09:00'],
           },
         ],
@@ -1266,13 +1249,13 @@ test.each([
         [
           'Paused item',
           'Active',
-          'Medicine due',
+          'Reminder due',
           'Reminder due',
           'Missed only',
         ].includes(value),
       ),
     ).toEqual([
-      'Medicine due',
+      'Reminder due',
       'Reminder due',
       'Active',
       'Missed only',
@@ -1304,7 +1287,6 @@ test.each([
           {
             id: 'past',
             name: 'Ended medicine',
-            type: 'medicine',
             times: ['09:00'],
             startDate: '2020-01-01',
             endDate: '2020-01-01',
@@ -1312,7 +1294,6 @@ test.each([
           {
             id: 'due',
             name: 'Due reminder',
-            type: 'reminder',
             times: ['09:00'],
             startDate: '2020-01-01',
             endDate: '2020-01-01',
@@ -1374,7 +1355,7 @@ test.each([
 ])(
   'edits and deletes a past %s %s',
   async (language, type, editLabel, deleteLabel) => {
-    const { MedicineSetup } = require('../src/MedicineSetup');
+    const { ReminderSetup } = require('../src/ReminderSetup');
     const subscription = jest
       .spyOn(AppState, 'addEventListener')
       .mockReturnValue({ remove: jest.fn() });
@@ -1437,7 +1418,7 @@ test.each([
       view.root.findByProps({ accessibilityLabel: editLabel }).props.onPress(),
     );
     await ReactTestRenderer.act(async () =>
-      view.root.findByType(MedicineSetup).props.onSave({
+      view.root.findByType(ReminderSetup).props.onSave({
         ...item,
         startDate: '2099-01-01',
         endDate: '2099-01-01',

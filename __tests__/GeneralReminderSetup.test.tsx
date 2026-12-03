@@ -1,13 +1,13 @@
 import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import { TextInput } from 'react-native';
-import { MedicineSetup } from '../src/MedicineSetup';
+import { ReminderSetup } from '../src/ReminderSetup';
 
 test('starts with a name and optional multiline details', async () => {
   let view!: ReactTestRenderer.ReactTestRenderer;
   await ReactTestRenderer.act(() => {
     view = ReactTestRenderer.create(
-      <MedicineSetup language="en" onExit={() => {}} onSave={() => {}} />,
+      <ReminderSetup language="en" onExit={() => {}} onSave={() => {}} />,
     );
   });
   const fields = view.root.findAllByType(TextInput);
@@ -22,7 +22,7 @@ test('shows multiline Unicode details during review and saves them', async () =>
   let view!: ReactTestRenderer.ReactTestRenderer;
   await ReactTestRenderer.act(() => {
     view = ReactTestRenderer.create(
-      <MedicineSetup
+      <ReminderSetup
         language="en"
         onExit={() => {}}
         onSave={save}
@@ -54,7 +54,6 @@ test('shows multiline Unicode details during review and saves them', async () =>
   await press('Save reminder');
   expect(save).toHaveBeenCalledWith(
     expect.objectContaining({
-      type: 'reminder',
       instructions: 'Café ☕\nSecond line',
     }),
   );
@@ -65,13 +64,12 @@ test('editing can clear details and still save the reminder', async () => {
   let view!: ReactTestRenderer.ReactTestRenderer;
   await ReactTestRenderer.act(() => {
     view = ReactTestRenderer.create(
-      <MedicineSetup
+      <ReminderSetup
         language="en"
         onExit={() => {}}
         onSave={save}
         now={new Date(2026, 5, 1, 8)}
         initial={{
-          type: 'reminder',
           name: 'Visit',
           instructions: 'Old details',
           mode: 'alarm',

@@ -13,7 +13,7 @@ import {
   finalMonthlyOccurrence,
   nextMonthlyOccurrences,
 } from './monthlySchedule';
-import type { DailyMedicineInput } from './MedicineSetup';
+import type { ReminderInput } from './ReminderSetup';
 import { translations } from './translations';
 
 type Props = {
@@ -21,7 +21,7 @@ type Props = {
   name: string;
   instructions: string;
   mode: 'notification' | 'alarm';
-  scheduleKind: NonNullable<DailyMedicineInput['scheduleKind']> | 'once';
+  scheduleKind: NonNullable<ReminderInput['scheduleKind']> | 'once';
   times: string[];
   onceDate: string;
   onceTime: string;
@@ -123,7 +123,7 @@ export function SetupReview({
     <>
       <View style={styles.card}>
         <Text accessibilityRole="header" style={styles.heading}>
-          🕒 {t.reminder}
+          {'🕒 ' + t.reminder}
         </Text>
         {field(t.reviewName, name.trim())}
         {!!instructions.trim() &&

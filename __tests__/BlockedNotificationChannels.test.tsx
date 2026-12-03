@@ -2,7 +2,7 @@ import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import { AppState, Text } from 'react-native';
 import App, { PillAction } from '../App';
-import { MedicineSetup } from '../src/MedicineSetup';
+import { ReminderSetup } from '../src/ReminderSetup';
 import { SoundChoice } from '../src/SoundChoice';
 
 jest.mock('react-native-safe-area-context', () => {
@@ -25,7 +25,6 @@ test.each([true, false])(
         {
           id: 'water',
           name: 'Water',
-          type: 'reminder',
           mode: 'notification',
           times: ['09:00'],
           blockedNotificationChannel: blocked ? 'sound-blocked' : null,
@@ -99,7 +98,6 @@ test.each([
         {
           id: 'water',
           name: 'Water',
-          type: 'reminder',
           mode: 'notification',
           times: ['09:00'],
           blockedNotificationChannel: 'sound-water',
@@ -107,7 +105,6 @@ test.each([
         {
           id: 'tablet',
           name: 'Tablet',
-          type: 'medicine',
           status: 'paused',
           mode: 'notification',
           times: ['10:00'],
@@ -178,13 +175,11 @@ test.each([
 );
 
 test.each([
-  ['reminder', 'notification'],
-  ['medicine', 'notification'],
-  ['reminder', 'alarm'],
-  ['medicine', 'alarm'],
+  ['notification'],
+  ['alarm'],
 ])(
-  'allows saving a %s in %s mode while a channel is blocked',
-  async (type, mode) => {
+  'allows saving a reminder in %s mode while a channel is blocked',
+  async mode => {
     const subscription = jest
       .spyOn(AppState, 'addEventListener')
       .mockReturnValue({ remove: jest.fn() });
@@ -200,7 +195,6 @@ test.each([
           {
             id: 'blocked',
             name: 'Existing',
-            type: 'reminder',
             mode,
             times: ['09:00'],
             blockedNotificationChannel:
@@ -231,8 +225,7 @@ test.each([
         .props.onPress(),
     );
     await ReactTestRenderer.act(async () =>
-      view.root.findByType(MedicineSetup).props.onSave({
-        type,
+      view.root.findByType(ReminderSetup).props.onSave({
         name: 'New',
         instructions: '',
         times: ['09:00'],
@@ -248,7 +241,6 @@ test.each([
       }),
     );
     expect(saveScheduled).toHaveBeenCalledWith(
-      type,
       'New',
       '',
       ['09:00'],
@@ -322,10 +314,9 @@ test.each([
         resume = callback as typeof resume;
         return { remove: jest.fn() };
       });
-    const medicines = ['reminder', 'medicine'].map(type => ({
-      id: type,
-      name: type,
-      type,
+    const medicines = ['first', 'second'].map(name => ({
+      id: name,
+      name,
       mode: 'alarm',
       times: ['09:00'],
       alarmChannelIssue: { channel, severity },

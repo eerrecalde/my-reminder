@@ -61,7 +61,7 @@ class AlarmChannelDeliveryTest {
       ReminderScheduler.rebuild(context)
       val now = System.currentTimeMillis()
       val at = now + 3000
-      val item = MedicineRepository(context).use { it.save("Alarm channel experiment", "", listOf(LocalTime.now().plusHours(2).format(DateTimeFormatter.ofPattern("HH:mm"))), now - 10000, "reminder", "alarm") }
+      val item = MedicineRepository(context).use { it.save("Alarm channel experiment", "", listOf(LocalTime.now().plusHours(2).format(DateTimeFormatter.ofPattern("HH:mm"))), now - 10000, "alarm") }
       val id = ("${item.id}:$at").hashCode()
       try {
         val alarms = context.getSystemService(android.app.AlarmManager::class.java)

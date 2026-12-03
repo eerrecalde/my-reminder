@@ -7,15 +7,15 @@ import android.database.sqlite.SQLiteOpenHelper
 import org.json.JSONArray
 import java.util.UUID
 
-data class Medicine(val id: String, val name: String, val instructions: String, val times: List<String>, val createdAt: Long, val type: String = "medicine", val mode: String = "notification", val status: String = "active", val changedAt: Long = 0, val startDate: String? = null, val endDate: String? = null, val scheduleKind: String = "daily", val weekdays: List<Int> = emptyList(), val intervalHours: Int? = null, val intervalAnchor: Long? = null, val monthlyDay: Int? = null, val shortMonthPolicy: String = "last")
+data class Reminder(val id: String, val name: String, val instructions: String, val times: List<String>, val createdAt: Long, val mode: String = "notification", val status: String = "active", val changedAt: Long = 0, val startDate: String? = null, val endDate: String? = null, val scheduleKind: String = "daily", val weekdays: List<Int> = emptyList(), val intervalHours: Int? = null, val intervalAnchor: Long? = null, val monthlyDay: Int? = null, val shortMonthPolicy: String = "last")
 
 /** Shared by the React Native bridge and Android receivers. */
-class MedicineRepository(context: Context, databaseName: String = "medicines.db") : SQLiteOpenHelper(context.applicationContext, databaseName, null, 21) {
+class MedicineRepository(context: Context, databaseName: String = "medicines.db") : SQLiteOpenHelper(context.applicationContext, databaseName, null, 22) {
   override fun onCreate(db: SQLiteDatabase) {
-    db.execSQL("CREATE TABLE medicines (id TEXT PRIMARY KEY, name TEXT NOT NULL, instructions TEXT NOT NULL, times TEXT NOT NULL, created_at INTEGER NOT NULL, type TEXT NOT NULL DEFAULT 'medicine', mode TEXT NOT NULL DEFAULT 'notification', status TEXT NOT NULL DEFAULT 'active', changed_at INTEGER NOT NULL DEFAULT 0, start_date TEXT, end_date TEXT, schedule_kind TEXT NOT NULL DEFAULT 'daily', weekdays TEXT NOT NULL DEFAULT '[]', interval_hours INTEGER, interval_anchor INTEGER, monthly_day INTEGER, short_month_policy TEXT NOT NULL DEFAULT 'last')")
+    db.execSQL("CREATE TABLE medicines (id TEXT PRIMARY KEY, name TEXT NOT NULL, instructions TEXT NOT NULL, times TEXT NOT NULL, created_at INTEGER NOT NULL, mode TEXT NOT NULL DEFAULT 'notification', status TEXT NOT NULL DEFAULT 'active', changed_at INTEGER NOT NULL DEFAULT 0, start_date TEXT, end_date TEXT, schedule_kind TEXT NOT NULL DEFAULT 'daily', weekdays TEXT NOT NULL DEFAULT '[]', interval_hours INTEGER, interval_anchor INTEGER, monthly_day INTEGER, short_month_policy TEXT NOT NULL DEFAULT 'last')")
     createSoundChoices(db)
     db.execSQL("CREATE TABLE alarms (medicine_id TEXT PRIMARY KEY, scheduled_at INTEGER NOT NULL, token TEXT NOT NULL, registered INTEGER NOT NULL DEFAULT 0)")
-    db.execSQL("CREATE TABLE doses (id TEXT PRIMARY KEY, medicine_id TEXT NOT NULL, scheduled_at INTEGER NOT NULL, alerted INTEGER NOT NULL DEFAULT 0, outcome TEXT, cleared INTEGER NOT NULL DEFAULT 0, missed_acknowledged INTEGER NOT NULL DEFAULT 0, silenced INTEGER NOT NULL DEFAULT 0, revision INTEGER NOT NULL DEFAULT 0, outstanding INTEGER NOT NULL DEFAULT 0, name TEXT, instructions TEXT, type TEXT, mode TEXT, times TEXT, retained INTEGER NOT NULL DEFAULT 0, one_off INTEGER NOT NULL DEFAULT 0)")
+    db.execSQL("CREATE TABLE doses (id TEXT PRIMARY KEY, medicine_id TEXT NOT NULL, scheduled_at INTEGER NOT NULL, alerted INTEGER NOT NULL DEFAULT 0, outcome TEXT, cleared INTEGER NOT NULL DEFAULT 0, missed_acknowledged INTEGER NOT NULL DEFAULT 0, silenced INTEGER NOT NULL DEFAULT 0, revision INTEGER NOT NULL DEFAULT 0, outstanding INTEGER NOT NULL DEFAULT 0, name TEXT, instructions TEXT, mode TEXT, times TEXT, retained INTEGER NOT NULL DEFAULT 0, one_off INTEGER NOT NULL DEFAULT 0)")
     createHistoryIndexes(db)
     createHistoryPageIndex(db)
     createHistoryRevision(db)
@@ -110,6 +110,19 @@ class MedicineRepository(context: Context, databaseName: String = "medicines.db"
     if (oldVersion < 19) createHistoryIndexes(db)
     if (oldVersion < 20) createHistoryPageIndex(db)
     if (oldVersion < 21) createHistoryRevision(db)
+    if (oldVersion < 22) {
+      db.execSQL("ALTER TABLE medicines RENAME TO old_medicines")
+      db.execSQL("CREATE TABLE medicines (id TEXT PRIMARY KEY, name TEXT NOT NULL, instructions TEXT NOT NULL, times TEXT NOT NULL, created_at INTEGER NOT NULL, mode TEXT NOT NULL DEFAULT 'notification', status TEXT NOT NULL DEFAULT 'active', changed_at INTEGER NOT NULL DEFAULT 0, start_date TEXT, end_date TEXT, schedule_kind TEXT NOT NULL DEFAULT 'daily', weekdays TEXT NOT NULL DEFAULT '[]', interval_hours INTEGER, interval_anchor INTEGER, monthly_day INTEGER, short_month_policy TEXT NOT NULL DEFAULT 'last')")
+      db.execSQL("INSERT INTO medicines SELECT id, name, instructions, times, created_at, mode, status, changed_at, start_date, end_date, schedule_kind, weekdays, interval_hours, interval_anchor, monthly_day, short_month_policy FROM old_medicines")
+      db.execSQL("DROP TABLE old_medicines")
+      db.execSQL("ALTER TABLE doses RENAME TO old_doses")
+      db.execSQL("CREATE TABLE doses (id TEXT PRIMARY KEY, medicine_id TEXT NOT NULL, scheduled_at INTEGER NOT NULL, alerted INTEGER NOT NULL DEFAULT 0, outcome TEXT, cleared INTEGER NOT NULL DEFAULT 0, missed_acknowledged INTEGER NOT NULL DEFAULT 0, silenced INTEGER NOT NULL DEFAULT 0, revision INTEGER NOT NULL DEFAULT 0, outstanding INTEGER NOT NULL DEFAULT 0, name TEXT, instructions TEXT, mode TEXT, times TEXT, retained INTEGER NOT NULL DEFAULT 0, one_off INTEGER NOT NULL DEFAULT 0)")
+      db.execSQL("INSERT INTO doses SELECT id, medicine_id, scheduled_at, alerted, outcome, cleared, missed_acknowledged, silenced, revision, outstanding, name, instructions, mode, times, retained, one_off FROM old_doses")
+      db.execSQL("DROP TABLE old_doses")
+      createHistoryIndexes(db)
+      createHistoryPageIndex(db)
+      createHistoryRevision(db)
+    }
   }
 
   data class SoundChoices(val notification: String?, val alarm: String?)
@@ -136,7 +149,7 @@ class MedicineRepository(context: Context, databaseName: String = "medicines.db"
     } finally { db.endTransaction() }
   }
 
-  data class Occurrence(val medicineId: String, val at: Long, val outcome: String?, val cleared: Boolean = false, val outstanding: Boolean = false, val name: String? = null, val instructions: String? = null, val type: String? = null, val mode: String? = null, val times: List<String>? = null, val retained: Boolean = false, val missedAcknowledged: Boolean = false, val oneOff: Boolean = false)
+  data class Occurrence(val medicineId: String, val at: Long, val outcome: String?, val cleared: Boolean = false, val outstanding: Boolean = false, val name: String? = null, val instructions: String? = null, val mode: String? = null, val times: List<String>? = null, val retained: Boolean = false, val missedAcknowledged: Boolean = false, val oneOff: Boolean = false)
 
   private fun update(sql: String, vararg args: Any?): Int = writableDatabase.compileStatement(sql).use { statement ->
     args.forEachIndexed { index, value -> when (value) {
@@ -178,10 +191,10 @@ class MedicineRepository(context: Context, databaseName: String = "medicines.db"
 
   private fun readOccurrences(where: String, args: Array<String>? = null, limit: Int? = null, order: String = "scheduled_at"): List<Occurrence> {
     val result = mutableListOf<Occurrence>()
-    readableDatabase.rawQuery("SELECT medicine_id, scheduled_at, outcome, cleared, outstanding, name, instructions, type, mode, times, retained, missed_acknowledged, one_off FROM doses $where ORDER BY $order" + (limit?.let { " LIMIT $it" } ?: ""), args).use { cursor ->
+    readableDatabase.rawQuery("SELECT medicine_id, scheduled_at, outcome, cleared, outstanding, name, instructions, mode, times, retained, missed_acknowledged, one_off FROM doses $where ORDER BY $order" + (limit?.let { " LIMIT $it" } ?: ""), args).use { cursor ->
       while (cursor.moveToNext()) {
-        val times = cursor.getString(9)?.let { value -> JSONArray(value).let { array -> (0 until array.length()).map { array.getString(it) } } }
-        result.add(Occurrence(cursor.getString(0), cursor.getLong(1), cursor.getString(2), cursor.getInt(3) != 0, cursor.getInt(4) != 0, cursor.getString(5), cursor.getString(6), cursor.getString(7), cursor.getString(8), times, cursor.getInt(10) != 0, cursor.getInt(11) != 0, cursor.getInt(12) != 0))
+        val times = cursor.getString(8)?.let { value -> JSONArray(value).let { array -> (0 until array.length()).map { array.getString(it) } } }
+        result.add(Occurrence(cursor.getString(0), cursor.getLong(1), cursor.getString(2), cursor.getInt(3) != 0, cursor.getInt(4) != 0, cursor.getString(5), cursor.getString(6), cursor.getString(7), times, cursor.getInt(9) != 0, cursor.getInt(10) != 0, cursor.getInt(11) != 0))
       }
     }
     return result
@@ -259,16 +272,16 @@ class MedicineRepository(context: Context, databaseName: String = "medicines.db"
     }
   }
 
-  fun save(name: String, instructions: String, times: List<String>, now: Long, type: String = "medicine", mode: String = "notification", startDate: String? = null, endDate: String? = null, scheduleKind: String = "daily", weekdays: List<Int> = emptyList(), intervalHours: Int? = null, intervalAnchor: Long? = null, monthlyDay: Int? = null, shortMonthPolicy: String = "last", soundChoices: SoundChoices? = null): Medicine {
-    require(name.isNotBlank() && times.isNotEmpty() && type in listOf("medicine", "reminder") && mode in listOf("notification", "alarm"))
+  fun save(name: String, instructions: String, times: List<String>, now: Long, mode: String = "notification", startDate: String? = null, endDate: String? = null, scheduleKind: String = "daily", weekdays: List<Int> = emptyList(), intervalHours: Int? = null, intervalAnchor: Long? = null, monthlyDay: Int? = null, shortMonthPolicy: String = "last", soundChoices: SoundChoices? = null): Reminder {
+    require(name.isNotBlank() && times.isNotEmpty() && mode in listOf("notification", "alarm"))
     times.forEach { java.time.LocalTime.parse(it) }
     validateDates(startDate, endDate)
     validateSchedule(scheduleKind, weekdays, intervalHours, intervalAnchor, monthlyDay, shortMonthPolicy)
-    val medicine = Medicine(UUID.randomUUID().toString(), name.trim(), instructions.trim(), times.distinct(), now, type, mode, startDate = startDate, endDate = endDate, scheduleKind = scheduleKind, weekdays = weekdays, intervalHours = intervalHours, intervalAnchor = intervalAnchor, monthlyDay = monthlyDay, shortMonthPolicy = shortMonthPolicy)
+    val medicine = Reminder(UUID.randomUUID().toString(), name.trim(), instructions.trim(), times.distinct(), now, mode, startDate = startDate, endDate = endDate, scheduleKind = scheduleKind, weekdays = weekdays, intervalHours = intervalHours, intervalAnchor = intervalAnchor, monthlyDay = monthlyDay, shortMonthPolicy = shortMonthPolicy)
     val values = ContentValues().apply {
       putSchedule(scheduleKind, weekdays, intervalHours, intervalAnchor, monthlyDay, shortMonthPolicy)
       put("id", medicine.id); put("name", medicine.name); put("instructions", medicine.instructions)
-      put("start_date", startDate); put("end_date", endDate); put("type", medicine.type); put("mode", medicine.mode); put("times", JSONArray(medicine.times).toString()); put("created_at", medicine.createdAt)
+      put("start_date", startDate); put("end_date", endDate); put("mode", medicine.mode); put("times", JSONArray(medicine.times).toString()); put("created_at", medicine.createdAt)
     }
     val db = writableDatabase
     db.beginTransaction()
@@ -281,12 +294,12 @@ class MedicineRepository(context: Context, databaseName: String = "medicines.db"
     return medicine
   }
 
-  fun all(): List<Medicine> {
-    val medicines = mutableListOf<Medicine>()
-    readableDatabase.rawQuery("SELECT id, name, instructions, times, created_at, type, mode, status, changed_at, start_date, end_date, schedule_kind, weekdays, interval_hours, interval_anchor, monthly_day, short_month_policy FROM medicines ORDER BY created_at", null).use { cursor ->
+  fun all(): List<Reminder> {
+    val medicines = mutableListOf<Reminder>()
+    readableDatabase.rawQuery("SELECT id, name, instructions, times, created_at, mode, status, changed_at, start_date, end_date, schedule_kind, weekdays, interval_hours, interval_anchor, monthly_day, short_month_policy FROM medicines ORDER BY created_at", null).use { cursor ->
       while (cursor.moveToNext()) {
         val array = JSONArray(cursor.getString(3))
-        medicines.add(Medicine(cursor.getString(0), cursor.getString(1), cursor.getString(2), (0 until array.length()).map { array.getString(it) }, cursor.getLong(4), cursor.getString(5), cursor.getString(6), cursor.getString(7), cursor.getLong(8), cursor.getString(9), cursor.getString(10), cursor.getString(11), JSONArray(cursor.getString(12)).let { a -> (0 until a.length()).map { a.getInt(it) } }, if (cursor.isNull(13)) null else cursor.getInt(13), if (cursor.isNull(14)) null else cursor.getLong(14), if (cursor.isNull(15)) null else cursor.getInt(15), cursor.getString(16)))
+        medicines.add(Reminder(cursor.getString(0), cursor.getString(1), cursor.getString(2), (0 until array.length()).map { array.getString(it) }, cursor.getLong(4), cursor.getString(5), cursor.getString(6), cursor.getLong(7), cursor.getString(8), cursor.getString(9), cursor.getString(10), JSONArray(cursor.getString(11)).let { a -> (0 until a.length()).map { a.getInt(it) } }, if (cursor.isNull(12)) null else cursor.getInt(12), if (cursor.isNull(13)) null else cursor.getLong(13), if (cursor.isNull(14)) null else cursor.getInt(14), cursor.getString(15)))
       }
     }
     return medicines
@@ -392,7 +405,7 @@ class MedicineRepository(context: Context, databaseName: String = "medicines.db"
     return ContentValues().apply {
       put("id", "$id:$at"); put("medicine_id", id); put("scheduled_at", at)
       put("one_off", item.scheduleKind == "daily" && item.startDate != null && item.startDate == item.endDate && item.times.size == 1)
-      put("name", item.name); put("instructions", item.instructions); put("type", item.type); put("mode", item.mode); put("times", JSONArray(item.times).toString())
+      put("name", item.name); put("instructions", item.instructions); put("mode", item.mode); put("times", JSONArray(item.times).toString())
     }
   }
 
@@ -416,15 +429,15 @@ class MedicineRepository(context: Context, databaseName: String = "medicines.db"
     require(start == null || end == null || end >= start)
   }
 
-  fun edit(id: String, name: String, instructions: String, times: List<String>, type: String, mode: String, now: Long? = null, startDate: String? = null, endDate: String? = null, scheduleKind: String = "daily", weekdays: List<Int> = emptyList(), intervalHours: Int? = null, intervalAnchor: Long? = null, monthlyDay: Int? = null, shortMonthPolicy: String = "last", soundChoices: SoundChoices? = null) {
-    require(name.isNotBlank() && times.isNotEmpty() && type in listOf("medicine", "reminder") && mode in listOf("notification", "alarm"))
+  fun edit(id: String, name: String, instructions: String, times: List<String>, mode: String, now: Long? = null, startDate: String? = null, endDate: String? = null, scheduleKind: String = "daily", weekdays: List<Int> = emptyList(), intervalHours: Int? = null, intervalAnchor: Long? = null, monthlyDay: Int? = null, shortMonthPolicy: String = "last", soundChoices: SoundChoices? = null) {
+    require(name.isNotBlank() && times.isNotEmpty() && mode in listOf("notification", "alarm"))
     times.forEach { java.time.LocalTime.parse(it) }
     validateDates(startDate, endDate)
     validateSchedule(scheduleKind, weekdays, intervalHours, intervalAnchor, monthlyDay, shortMonthPolicy)
     val values = ContentValues().apply {
       putSchedule(scheduleKind, weekdays, intervalHours, intervalAnchor, monthlyDay, shortMonthPolicy)
       put("start_date", startDate); put("end_date", endDate)
-      put("name", name.trim()); put("instructions", instructions.trim()); put("times", JSONArray(times.distinct()).toString()); put("type", type); put("mode", mode)
+      put("name", name.trim()); put("instructions", instructions.trim()); put("times", JSONArray(times.distinct()).toString()); put("mode", mode)
     }
     val db = writableDatabase
     db.beginTransaction()

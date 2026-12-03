@@ -1,20 +1,19 @@
 import { isIntervalHours } from './creationRules';
-import type { DailyMedicineInput } from './reminderModel';
+import type { ReminderInput } from './reminderModel';
 import { createSetupLink, parseSetupLink } from './setupLink';
 
 export function createRecurringProposal(input: {
-  type: DailyMedicineInput['type'];
   name: string;
   instructions: string;
-  mode: DailyMedicineInput['mode'];
+  mode: ReminderInput['mode'];
   scheduleKind: 'daily' | 'weekday' | 'monthly';
   monthlyDay?: number | null;
-  shortMonthPolicy?: DailyMedicineInput['shortMonthPolicy'];
+  shortMonthPolicy?: ReminderInput['shortMonthPolicy'];
   startDate: string;
   endDate: string;
   times: string[];
   weekdays: number[];
-}): DailyMedicineInput | null {
+}): ReminderInput | null {
   if (input.instructions.length > 2000) return null;
   return parseSetupLink(
     createSetupLink({
@@ -27,10 +26,9 @@ export function createRecurringProposal(input: {
 
 /** Keep the anchor as wall time until the recipient opens the link. */
 export function createIntervalProposalLink(input: {
-  type: DailyMedicineInput['type'];
   name: string;
   instructions: string;
-  mode: DailyMedicineInput['mode'];
+  mode: ReminderInput['mode'];
   startDate: string;
   endDate: string;
   hours: string;

@@ -2,10 +2,10 @@
 
 ## Scope and product behaviour
 
-- Implement the requested ticket's acceptance criteria; leave work assigned to later tickets for those tickets unless the user changes the scope. The active product requirements are in `.scratch/pill-reminder/spec.md`; its comments record historical decisions.
+- Implement the requested ticket's acceptance criteria; leave work assigned to later tickets for those tickets unless the user changes the scope. The active general-reminder requirements are in `.scratch/general-reminders/spec.md`; earlier specifications and their comments record historical decisions.
 - Keep the installed app identity and existing local data when changing product wording. Changes to identifiers or app name need an explicit product decision.
 - Changes to storage must migrate existing records without changing their identities or schedules. Test upgrades from the previous schema, including retained alarm and occurrence records.
-- For shared reminder behaviour, check both Reminder and Medicine, British English and Latin American Spanish. Keep notification text consistent with the selected type. Accessibility work is deferred for the MVP; where labels are changed, keep their wording consistent with the selected type.
+- For shared reminder behaviour, check British English and Latin American Spanish. Keep notification and action wording consistent with the general Reminder model. Accessibility work is deferred for the MVP; keep changed labels consistent with that model.
 
 ## Android verification
 

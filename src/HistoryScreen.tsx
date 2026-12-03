@@ -3,7 +3,7 @@ import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
 import { PillAction } from './PillAction';
 import {
   reminderRepository,
-  Medicine,
+  Reminder,
   Occurrence,
   ReminderState,
 } from './reminderRepository';
@@ -29,7 +29,7 @@ type Props = {
   onCancel: () => void;
   occurrenceView: (
     occurrence: Occurrence,
-    medicine: Medicine,
+    medicine: Reminder,
     compact?: boolean,
   ) => React.ReactNode;
 };
@@ -108,7 +108,6 @@ export function HistoryScreen({
           id: occurrence.medicineId,
           name: occurrence.name ?? '',
           instructions: occurrence.instructions ?? '',
-          type: occurrence.type ?? 'reminder',
           times: [],
           mode: 'notification' as const,
         };

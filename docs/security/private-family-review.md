@@ -2,6 +2,8 @@
 
 Reviewed 26 November 2026 against commit `591ade4`, the checked-in npm lockfile and Android source. This is a targeted source and configuration review, not a penetration test or a guarantee of security. It did not inspect all third-party source, scan Gradle/Maven artifacts for vulnerabilities, monitor runtime network traffic, test malicious apps, or verify a freshly signed release APK. Repeat the dependency checks and inspect the actual release artifact before distribution.
 
+This review records the implementation as it stood on the review date. The current app uses a general Reminder with optional Details; notification previews exclude Details.
+
 ## Findings and decisions
 
 - **Notification privacy — defer a product change.** `ReminderScheduler.notifyOccurrence` puts the reminder name in the notification title and, for a medicine, its instructions in the body. Android's lock-screen and notification settings determine whether those details are shown; the app does not generally make notification contents private. The Alarm screen itself uses generic content while locked (see `AlarmActivity` and ADR 0001), but that does not make the notification generic. A person who needs privacy should configure Android to hide sensitive notifications or avoid sensitive text. Consider a private-notification option in a separate product decision; changing alert content here could affect usefulness and existing behaviour.

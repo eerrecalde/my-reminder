@@ -13,9 +13,7 @@ test('Android resources match complete English and Spanish translations', () => 
     'android/app/src/main/res/values-es/strings.xml',
     'utf8',
   );
-  expect(english).toContain('Your medicine is due');
   expect(english).toContain('Your reminder is due');
-  expect(spanish).toContain('Es hora de tomar tu medicamento');
   expect(spanish).toContain('Es hora de tu recordatorio');
   expect(spanish).toContain('Posponer 10 minutos');
 });
@@ -73,7 +71,7 @@ test('generation omits missing Spanish resources so Android can use English', ()
       path.join(dir, 'src/translations/en.json'),
     );
     const es = JSON.parse(fs.readFileSync('src/translations/es.json', 'utf8'));
-    es.android.reminder_due = '';
+    es.android.general_reminder_due = '';
     fs.writeFileSync(
       path.join(dir, 'src/translations/es.json'),
       JSON.stringify(es),
@@ -83,19 +81,19 @@ test('generation omits missing Spanish resources so Android can use English', ()
         cwd: dir,
         stdio: 'pipe',
       }),
-    ).toThrow(/android.reminder_due/);
+    ).toThrow(/android.general_reminder_due/);
     expect(
       fs.readFileSync(
         path.join(dir, 'android/app/src/main/res/values-es/strings.xml'),
         'utf8',
       ),
-    ).not.toContain('name="reminder_due"');
+    ).not.toContain('name="general_reminder_due"');
     expect(
       fs.readFileSync(
         path.join(dir, 'android/app/src/main/res/values/strings.xml'),
         'utf8',
       ),
-    ).toContain('Your medicine is due');
+    ).toContain('Your reminder is due');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

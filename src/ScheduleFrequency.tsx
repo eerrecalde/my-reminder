@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { AppIcon } from './AppIcon';
-import type { DailyMedicineInput } from './MedicineSetup';
+import type { ReminderInput } from './ReminderSetup';
 import { translations } from './translations';
 import { scheduleFrequencies } from './creationRules';
 
@@ -9,9 +9,9 @@ type Props = {
   language: 'en' | 'es';
   open: boolean;
   onOpenChange: React.Dispatch<React.SetStateAction<boolean>>;
-  value: NonNullable<DailyMedicineInput['scheduleKind']> | 'once';
+  value: NonNullable<ReminderInput['scheduleKind']> | 'once';
   onChange: (
-    value: NonNullable<DailyMedicineInput['scheduleKind']> | 'once',
+    value: NonNullable<ReminderInput['scheduleKind']> | 'once',
   ) => void;
 };
 
