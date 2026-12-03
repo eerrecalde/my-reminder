@@ -56,8 +56,75 @@ test('cancelling an assistant proposal leaves Reminders unchanged', async () => 
 });
 
 test.each([
-  'dingassistant://proposal?name=Water&date=2099-06-30',
-  'dingassistant://proposal?name=Water&date=2099-06-30&time=morning',
+  ['en', 'dingassistant://proposal?name=Water&date=2099-06-30'],
+  ['es', 'dingassistant://proposal?name=Water&date=2099-06-30'],
+  ['en', 'dingassistant://proposal?name=Water&date=2099-06-30&time=morning'],
+] as const)('an incomplete assistant proposal asks for the missing time in %s: %s', async (language, url) => {
+  const saveScheduled = jest.fn();
+  require('../src/reminderRepository').reminderRepository = {
+    state: jest.fn().mockResolvedValue({ enabled: true, language, medicines: [], todayDoses: [], upcoming: [] }),
+    saveScheduled,
+  };
+  jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(url);
+  let view!: ReactTestRenderer.ReactTestRenderer;
+  await ReactTestRenderer.act(async () => { view = ReactTestRenderer.create(<App />); });
+  expect(view.root.findAllByType(TextInput)[0].props.value).toBe('Water');
+  const press = async (title: string) => ReactTestRenderer.act(async () => {
+    await view.root.findAllByType(PillAction).find(node => node.props.title === title)!.props.onPress();
+  });
+  await press(translations[language].setup.next);
+  expect(view.root.findByProps({ accessibilityLabel: translations[language].setup.selectTime })).toBeDefined();
+  await press(translations[language].setup.review);
+  expect(view.root.findAllByType(Text).some(node => node.props.children === translations[language].setup.timeRequired)).toBe(true);
+  expect(saveScheduled).not.toHaveBeenCalled();
+  await ReactTestRenderer.act(() => view.unmount());
+  jest.restoreAllMocks();
+});
+
+test('an assistant proposal without a date requires the person to select one', async () => {
+  const saveScheduled = jest.fn().mockResolvedValue('new');
+  require('../src/reminderRepository').reminderRepository = {
+    state: jest.fn().mockResolvedValue({ enabled: true, language: 'en', medicines: [], todayDoses: [], upcoming: [] }),
+    selectDate: jest.fn().mockResolvedValue('2099-06-30'),
+    saveScheduled,
+  };
+  jest.spyOn(Linking, 'getInitialURL').mockResolvedValue('dingassistant://proposal?name=Water&time=09%3A15');
+  let view!: ReactTestRenderer.ReactTestRenderer;
+  await ReactTestRenderer.act(async () => { view = ReactTestRenderer.create(<App />); });
+  const press = async (title: string) => ReactTestRenderer.act(async () => {
+    await view.root.findAllByType(PillAction).find(node => node.props.title === title)!.props.onPress();
+  });
+  await press(translations.en.setup.next);
+  await press(translations.en.setup.review);
+  expect(view.root.findAllByType(Text).some(node => node.props.children === translations.en.setup.onceFuture)).toBe(true);
+  expect(saveScheduled).not.toHaveBeenCalled();
+  await ReactTestRenderer.act(async () => view.root.findByProps({ accessibilityLabel: `${translations.en.setup.onceDate}: ${translations.en.setup.select}` }).props.onPress());
+  await press(translations.en.setup.review);
+  expect(view.root.findAllByType(Text).map(node => node.props.children)).toContain(`${translations.en.setup.once}: 2099-06-30, 09:15`);
+  await press(translations.en.setup.saveReminder);
+  expect(saveScheduled).toHaveBeenCalledTimes(1);
+  await ReactTestRenderer.act(() => view.unmount());
+  jest.restoreAllMocks();
+});
+
+test('an assistant proposal without a name requires the person to enter one', async () => {
+  const saveScheduled = jest.fn();
+  require('../src/reminderRepository').reminderRepository = {
+    state: jest.fn().mockResolvedValue({ enabled: true, language: 'en', medicines: [], todayDoses: [], upcoming: [] }),
+    saveScheduled,
+  };
+  jest.spyOn(Linking, 'getInitialURL').mockResolvedValue('dingassistant://proposal?date=2099-06-30&time=09%3A15');
+  let view!: ReactTestRenderer.ReactTestRenderer;
+  await ReactTestRenderer.act(async () => { view = ReactTestRenderer.create(<App />); });
+  expect(view.root.findAllByType(TextInput)[0].props.value).toBe('');
+  await ReactTestRenderer.act(async () => view.root.findAllByType(PillAction).find(node => node.props.title === translations.en.setup.next)!.props.onPress());
+  expect(view.root.findAllByType(Text).some(node => node.props.children === translations.en.setup.reminderRequired)).toBe(true);
+  expect(saveScheduled).not.toHaveBeenCalled();
+  await ReactTestRenderer.act(() => view.unmount());
+  jest.restoreAllMocks();
+});
+
+test.each([
   'dingassistant://proposal?name=Water&date=2099-06-30&time=09%3A15%3A30',
   'dingassistant://proposal?name=Water&name=Other&date=2099-06-30&time=09%3A15',
   'dingassistant://proposal?name=Water&date=2099-06-30&time=09%3A15&mode=alarm',

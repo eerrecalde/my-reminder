@@ -33,6 +33,7 @@ type Props = {
   language: 'en' | 'es';
   initial?: ReminderInput;
   initialReview?: boolean;
+  assistantDraft?: boolean;
   now?: Date;
   onSave: (medicine: ReminderInput) => void | Promise<void>;
   onExit: () => void;
@@ -52,6 +53,7 @@ export function ReminderSetup({
   language,
   initial,
   initialReview,
+  assistantDraft,
   now,
   onSave,
   onExit,
@@ -93,7 +95,7 @@ export function ReminderSetup({
   const [scheduleKind, setScheduleKind] = useState<
     NonNullable<ReminderInput['scheduleKind']> | 'once'
   >(
-    initial && isOneOffSchedule(initial)
+    assistantDraft || (initial && isOneOffSchedule(initial))
       ? 'once'
       : initial
       ? initial.scheduleKind ?? 'daily'
@@ -101,7 +103,7 @@ export function ReminderSetup({
   );
   const [frequencyOpen, setFrequencyOpen] = useState(false);
   const [onceDate, setOnceDate] = useState(
-    initial?.startDate ?? localDateString(now ?? new Date()),
+    initial?.startDate ?? (assistantDraft ? '' : localDateString(now ?? new Date())),
   );
   const [onceTime, setOnceTime] = useState(initial?.times[0] ?? '');
   const [weekdays, setWeekdays] = useState<number[]>(initial?.weekdays ?? [1]);
@@ -206,6 +208,10 @@ export function ReminderSetup({
       setError(t.reminderRequired);
       return;
     }
+    if (step === 2 && scheduleKind === 'once' && !onceDate) {
+      setError(t.onceFuture);
+      return;
+    }
     if (
       step === 2 &&
       (scheduleKind === 'once'
@@ -267,19 +273,20 @@ export function ReminderSetup({
     action: string,
     accessibilityLabel: string,
     onPress: () => void,
+    emptyLabel: string = t.noEnd,
   ) => (
     <View style={styles.fieldGroup}>
       <Text style={styles.fieldLabel}>{label}</Text>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${accessibilityLabel}: ${
-          value ? formatDate(value) : t.noEnd
+          value ? formatDate(value) : emptyLabel
         }`}
         onPress={onPress}
         style={styles.fieldControl}
       >
         <Text style={styles.fieldValue}>
-          {value ? formatDate(value) : t.noEnd}
+          {value ? formatDate(value) : emptyLabel}
         </Text>
         <View style={styles.fieldActionRow}>
           <Text style={styles.fieldAction}>{action}</Text>
@@ -456,9 +463,10 @@ export function ReminderSetup({
                   t.change,
                   t.onceDate,
                   async () => {
-                    const value = await selectDate?.(onceDate);
+                    const value = await selectDate?.(onceDate || localDateString(now ?? new Date()));
                     if (value) setOnceDate(value);
                   },
+                  assistantDraft ? t.select : t.noEnd,
                 )}
                 <View style={styles.fieldGroup}>
                   <Text style={styles.fieldLabel}>{t.onceTime}</Text>

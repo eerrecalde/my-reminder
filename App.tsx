@@ -51,13 +51,16 @@ export default function App() {
   const [expandedGroups, setExpandedGroups] = useState<string[]>([]);
   const [editing, setEditing] = useState<Reminder>();
   const [linkProposal, setLinkProposal] = useState<ReminderInput>();
+  const [assistantDraft, setAssistantDraft] = useState(false);
   const [linkKey, setLinkKey] = useState(0);
   useEffect(() => {
     let active = true;
     let received = false;
     const open = (url: string) => {
-      const proposal = parseAssistantProposal(url) ?? parseSetupLink(url);
+      const assistant = parseAssistantProposal(url);
+      const proposal = assistant?.input ?? parseSetupLink(url);
       setEditing(undefined);
+      setAssistantDraft(!!assistant && !assistant.complete);
       setLinkProposal(proposal ?? undefined);
       setLinkKey(key => key + 1);
       setError('');
@@ -436,10 +439,12 @@ export default function App() {
             <ReminderSetup
               key={linkKey}
               initial={linkProposal ?? editing}
-              initialReview={!!linkProposal}
+              initialReview={!!linkProposal && !assistantDraft}
+              assistantDraft={assistantDraft}
               onExit={() => {
                 setEditing(undefined);
                 setLinkProposal(undefined);
+                setAssistantDraft(false);
                 setError('');
                 setScreen(setupOrigin);
               }}
@@ -485,6 +490,7 @@ export default function App() {
                     await refresh();
                     setEditing(undefined);
                     setLinkProposal(undefined);
+                    setAssistantDraft(false);
                     setScreen('today');
                     setError('');
                   } catch {
