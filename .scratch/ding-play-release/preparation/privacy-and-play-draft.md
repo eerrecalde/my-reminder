@@ -144,9 +144,9 @@ Ding no es un dispositivo médico y no diagnostica, trata, cura ni previene ning
 - Data safety: local-only processing is not collection under Google's definition, but the share sheet sends information to a user-selected app and browser links may contact the host. Assess Google's user-initiated sharing exception and all SDK transfers against the actual release and hosting evidence; don't assert a final yes/no yet. Determine applicable data types, purposes, optionality, transit security, deletion answers and any exception with the actual Console form. Health information may be included in Setup links.
 - In Play Console, set support email, enter the final public policy URL, complete Health apps and Data safety, and upload localized listing assets. Confirm account and app-specific prompts. No Console submission has been made.
 
-## Historical listing assets — replacement required
+## Listing assets
 
-`assets/en/` and `assets/es/` contain a 1024 × 500 RGB feature graphic and two 1080 × 1920 JPEG screenshots per locale. Screenshots were captured from the self-contained debug build at commit `25a3495` on the disposable Android 16 emulator using synthetic information; they are not proof of the Play-delivered release. The graphic source is `assets/graphic.html` and reuses `assets/google-play-icon.png`. Recheck them against the actual release before upload. The existing Play icon is 512 × 512 RGBA.
+The 1024 × 500 RGB feature graphics in `assets/en/` and `assets/es/` were regenerated on 3 December 2026 from `assets/graphic.html`, using general-reminder wording and the existing Play icon. Both were visually inspected locally; neither has been uploaded. The 1080 × 1920 JPEG screenshots in those directories are historical: they were captured from the debug build at commit `25a3495` and depict the obsolete Medicine type. Do not upload them for the general Reminder release. Capture and inspect replacements against the final build before upload. The existing Play icon is 512 × 512 RGBA.
 
 ## Remaining release gates
 
