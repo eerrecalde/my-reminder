@@ -1,4 +1,5 @@
 import { parseSetupLink } from './setupLink';
+import { isDailyTime } from './dailySchedule';
 
 /** Accept only the one-time fields delivered by the assistant entry point. */
 export function parseAssistantProposal(url: string) {
@@ -20,7 +21,7 @@ export function parseAssistantProposal(url: string) {
     });
     const name = values.name?.trim() ?? '';
     const date = values.date ?? '';
-    const time = /^[a-z ]+$/i.test(values.time ?? '') ? '' : values.time ?? '';
+    const time = isDailyTime(values.time ?? '') ? values.time : '';
     const proposal = parseSetupLink(
       `https://setup-links.example.com/setup?v=1&name=${encodeURIComponent(name || 'Reminder')}&date=${encodeURIComponent(date || '2099-12-31')}&time=${encodeURIComponent(time || '00:00')}`,
     );
