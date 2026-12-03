@@ -299,7 +299,7 @@ export function ReminderSetup({
         keyboardShouldPersistTaps="handled"
       >
         <Text accessibilityRole="header" style={styles.heading}>
-          {[t.reminder, t.reminder, t.schedule, t.review][step]}
+          {[t.reminder, t.schedule, t.review][step - 1]}
         </Text>
         {step === 1 && (
           <>

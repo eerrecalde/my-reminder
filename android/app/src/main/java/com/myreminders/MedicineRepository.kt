@@ -47,6 +47,8 @@ class MedicineRepository(context: Context, databaseName: String = "medicines.db"
   fun historyRevision(): Long = readableDatabase.rawQuery("SELECT revision FROM history_revision WHERE id = 1", null).use { cursor -> cursor.moveToFirst(); cursor.getLong(0) }
 
   override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+    // Historical upgrades remain necessary to carry older installations to version 21
+    // before version 22 removes the obsolete type columns without losing schedules.
     if (oldVersion < 16) createSoundChoices(db)
     if (oldVersion < 15) {
       db.execSQL("ALTER TABLE medicines ADD COLUMN schedule_kind TEXT NOT NULL DEFAULT 'daily'")

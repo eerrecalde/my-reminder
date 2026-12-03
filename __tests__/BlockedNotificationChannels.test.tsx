@@ -368,13 +368,13 @@ test.each([
       ).toBeTruthy();
     expect(
       view.root
-        .findByProps({ testID: 'alarm-channel-reminder' })
+        .findByProps({ testID: 'alarm-channel-first' })
         .findAllByType(Text)
         .some(node => node.props.children === message),
     ).toBe(true);
     await ReactTestRenderer.act(() =>
       view.root
-        .findByProps({ testID: 'alarm-channel-reminder' })
+        .findByProps({ testID: 'alarm-channel-first' })
         .findByType(PillAction)
         .props.onPress(),
     );

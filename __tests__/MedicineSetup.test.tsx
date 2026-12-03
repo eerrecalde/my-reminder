@@ -356,7 +356,6 @@ test('editing retains existing reminder details', async () => {
 test.each([
   [
     'en',
-    'Reminder',
     'Next',
     'Set end date',
     'Review',
@@ -365,7 +364,6 @@ test.each([
   ],
   [
     'es',
-    'Medicamento',
     'Continuar',
     'Elegir fecha de fin',
     'Revisar',
@@ -374,7 +372,7 @@ test.each([
   ],
 ] as const)(
   'selects and previews an inclusive end date in %s',
-  async (language, type, next, setEnd, review, finalLabel, saveLabel) => {
+  async (language, next, setEnd, review, finalLabel, saveLabel) => {
     const save = jest.fn();
     let view!: ReactTestRenderer.ReactTestRenderer;
     await ReactTestRenderer.act(() => {
@@ -421,11 +419,11 @@ test.each([
 );
 
 test.each([
-  ['en', 'Reminder', 'Next', 'Review', 'Back'],
-  ['es', 'Medicamento', 'Continuar', 'Revisar', 'Volver'],
+  ['en', 'Next', 'Review', 'Back'],
+  ['es', 'Continuar', 'Revisar', 'Volver'],
 ])(
   'back moves through setup and preserves the name in %s',
-  async (language, type, next, review, back) => {
+  async (language, next, review, back) => {
     const exit = jest.fn();
     let view!: ReactTestRenderer.ReactTestRenderer;
     await ReactTestRenderer.act(() => {
@@ -499,17 +497,6 @@ test('system Back moves through setup and exits from the first step', async () =
 test.each([
   [
     'en',
-    'Reminder',
-    'Next',
-    'Once',
-    'Date',
-    'Change time',
-    'Review',
-    'Save reminder',
-  ],
-  [
-    'en',
-    'Reminder',
     'Next',
     'Once',
     'Date',
@@ -519,17 +506,6 @@ test.each([
   ],
   [
     'es',
-    'Recordatorio',
-    'Continuar',
-    'Una vez',
-    'Fecha',
-    'Cambiar hora',
-    'Revisar',
-    'Guardar recordatorio',
-  ],
-  [
-    'es',
-    'Medicamento',
     'Continuar',
     'Una vez',
     'Fecha',
@@ -538,10 +514,9 @@ test.each([
     'Guardar recordatorio',
   ],
 ])(
-  'creates one future occurrence for %s %s',
+  'creates one future occurrence in %s',
   async (
     language,
-    type,
     next,
     once,
     dateLabel,
@@ -682,7 +657,6 @@ test('editing a saved one-off shows Once and preserves its date and time', async
 test.each([
   [
     'en',
-    'Reminder',
     'Next',
     'Change time',
     'Remove time',
@@ -691,7 +665,6 @@ test.each([
   ],
   [
     'es',
-    'Recordatorio',
     'Continuar',
     'Cambiar hora',
     'Quitar hora',
@@ -700,7 +673,7 @@ test.each([
   ],
 ])(
   'changes and removes the intended daily time in %s',
-  async (language, type, next, change, remove, review, saveLabel) => {
+  async (language, next, change, remove, review, saveLabel) => {
     const save = jest.fn();
     const selectTime = jest.fn().mockResolvedValue('10:30');
     let view!: ReactTestRenderer.ReactTestRenderer;
@@ -762,7 +735,6 @@ test.each([
 test.each([
   [
     'en',
-    'Reminder',
     'Next',
     'Once',
     'Review',
@@ -770,7 +742,6 @@ test.each([
   ],
   [
     'en',
-    'Reminder',
     'Next',
     'Every day',
     'Review',
@@ -778,7 +749,6 @@ test.each([
   ],
   [
     'en',
-    'Reminder',
     'Next',
     'Every X hours',
     'Review',
@@ -786,7 +756,6 @@ test.each([
   ],
   [
     'es',
-    'Recordatorio',
     'Continuar',
     'Una vez',
     'Revisar',
@@ -794,7 +763,6 @@ test.each([
   ],
   [
     'es',
-    'Medicamento',
     'Continuar',
     'Todos los días',
     'Revisar',
@@ -802,15 +770,14 @@ test.each([
   ],
   [
     'es',
-    'Recordatorio',
     'Continuar',
     'Cada X horas',
     'Revisar',
     'Elige una hora para este recordatorio.',
   ],
 ] as const)(
-  '%s %s requires an explicitly selected time for %s',
-  async (language, type, next, frequency, review, message) => {
+  '%s requires an explicitly selected time for %s',
+  async (language, next, frequency, review, message) => {
     const save = jest.fn();
     let view!: ReactTestRenderer.ReactTestRenderer;
     await ReactTestRenderer.act(() => {
@@ -948,20 +915,9 @@ test.each([
 );
 
 test.each([
-  ['en', 'Reminder', 'Next', 'Every day', 'Select a time', 'Review', 'Close'],
-  ['en', 'Reminder', 'Next', 'Every day', 'Select a time', 'Review', 'Close'],
+  ['en', 'Next', 'Every day', 'Select a time', 'Review', 'Close'],
   [
     'es',
-    'Recordatorio',
-    'Continuar',
-    'Todos los días',
-    'Elegir una hora',
-    'Revisar',
-    'Cerrar',
-  ],
-  [
-    'es',
-    'Medicamento',
     'Continuar',
     'Todos los días',
     'Elegir una hora',
@@ -969,8 +925,8 @@ test.each([
     'Cerrar',
   ],
 ] as const)(
-  'closes a prepared %s %s from review without saving',
-  async (language, type, next, frequency, select, review, close) => {
+  'closes a prepared %s reminder from review without saving',
+  async (language, next, frequency, select, review, close) => {
     const exit = jest.fn();
     const save = jest.fn();
     let view!: ReactTestRenderer.ReactTestRenderer;

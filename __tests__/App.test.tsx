@@ -129,7 +129,7 @@ test('loads older history without losing tied occurrences or retained details', 
     medicineId: `m${index}`, scheduledAt: 2000, outcome: 'completed',
     name: `Reminder ${index}`,
   }));
-  const older = { medicineId: 'old', scheduledAt: 2000, outcome: 'skipped', name: 'Old medicine', instructions: 'With food', type: 'medicine' };
+  const older = { medicineId: 'old', scheduledAt: 2000, outcome: 'skipped', name: 'Old medicine', instructions: 'With food' };
   const historyPage = jest.fn().mockResolvedValueOnce(first).mockResolvedValueOnce([older]);
   repo.reminderRepository = {
     state: jest.fn().mockResolvedValue({ enabled: true, exactAlarms: true, notifications: true, language: 'en', medicines: [], todayDoses: [], upcoming: [] }),
@@ -151,7 +151,7 @@ test.each(['en', 'es'])('shows occurrence Details in history in %s', async langu
   const repo = require('../src/reminderRepository');
   repo.reminderRepository = {
     state: jest.fn().mockResolvedValue({ enabled: true, exactAlarms: true, notifications: true, language, medicines: [{ id: 'r', name: 'Current', instructions: 'New details', times: ['09:00'] }], todayDoses: [], upcoming: [] }),
-    historyPage: jest.fn().mockResolvedValue([{ medicineId: 'r', scheduledAt: 2000, outcome: 'completed', name: 'Original', instructions: 'Café\nSecond line', type: 'reminder' }, { medicineId: 'empty', scheduledAt: 1000, outcome: 'skipped', name: 'Empty', instructions: '', type: 'reminder' }]),
+    historyPage: jest.fn().mockResolvedValue([{ medicineId: 'r', scheduledAt: 2000, outcome: 'completed', name: 'Original', instructions: 'Café\nSecond line' }, { medicineId: 'empty', scheduledAt: 1000, outcome: 'skipped', name: 'Empty', instructions: '' }]),
   };
   let view!: ReactTestRenderer.ReactTestRenderer;
   await ReactTestRenderer.act(async () => { view = ReactTestRenderer.create(<App />); });
@@ -165,7 +165,7 @@ test.each(['en', 'es'])('shows occurrence Details in history in %s', async langu
 
 test('offers a retry instead of reporting empty history when loading fails', async () => {
   const repo = require('../src/reminderRepository');
-  const historyPage = jest.fn().mockRejectedValueOnce(new Error('unavailable')).mockResolvedValueOnce([{ medicineId: 'm', scheduledAt: 2000, outcome: 'skipped', name: 'Water', type: 'reminder' }]);
+  const historyPage = jest.fn().mockRejectedValueOnce(new Error('unavailable')).mockResolvedValueOnce([{ medicineId: 'm', scheduledAt: 2000, outcome: 'skipped', name: 'Water' }]);
   repo.reminderRepository = {
     state: jest.fn().mockResolvedValue({ enabled: true, exactAlarms: true, notifications: true, language: 'en', medicines: [], todayDoses: [], upcoming: [] }),
     historyPage,
@@ -182,7 +182,7 @@ test('offers a retry instead of reporting empty history when loading fails', asy
 test('updates an edited history row locally and reloads after an external change', async () => {
   const repo = require('../src/reminderRepository');
   const base = { enabled: true, exactAlarms: true, notifications: true, language: 'en', medicines: [], todayDoses: [], upcoming: [] };
-  const row = { medicineId: 'm', scheduledAt: 2000, outcome: 'completed', name: 'Water', type: 'reminder' };
+  const row = { medicineId: 'm', scheduledAt: 2000, outcome: 'completed', name: 'Water' };
   const historyPage = jest.fn().mockResolvedValueOnce([row]).mockResolvedValueOnce([{ ...row, outcome: 'missed' }]);
   repo.reminderRepository = {
     state: jest.fn().mockResolvedValueOnce({ ...base, historyRevision: 1 }).mockResolvedValueOnce({ ...base, historyRevision: 2 }).mockResolvedValue({ ...base, historyRevision: 3 }),
@@ -208,7 +208,7 @@ test('updates an edited history row locally and reloads after an external change
 test('does not suppress an external change concurrent with a history edit', async () => {
   const repo = require('../src/reminderRepository');
   const base = { enabled: true, exactAlarms: true, notifications: true, language: 'en', medicines: [], todayDoses: [], upcoming: [] };
-  const row = { medicineId: 'm', scheduledAt: 2000, outcome: 'completed', name: 'Water', type: 'reminder' };
+  const row = { medicineId: 'm', scheduledAt: 2000, outcome: 'completed', name: 'Water' };
   const historyPage = jest.fn().mockResolvedValueOnce([row]).mockResolvedValueOnce([{ ...row, outcome: 'missed' }]);
   repo.reminderRepository = {
     state: jest.fn().mockResolvedValueOnce({ ...base, historyRevision: 1 }).mockResolvedValue({ ...base, historyRevision: 3 }),
@@ -228,7 +228,7 @@ test('does not suppress an external change concurrent with a history edit', asyn
 test('undo during a pending history reset cannot be overwritten by a stale page', async () => {
   const repo = require('../src/reminderRepository');
   const base = { enabled: true, exactAlarms: true, notifications: true, language: 'en', medicines: [], todayDoses: [], upcoming: [] };
-  const row = { medicineId: 'm', scheduledAt: 2000, outcome: 'completed', name: 'Water', type: 'reminder' };
+  const row = { medicineId: 'm', scheduledAt: 2000, outcome: 'completed', name: 'Water' };
   let finishStale!: (rows: unknown[]) => void;
   const stalePage = new Promise<unknown[]>(resolve => { finishStale = resolve; });
   const historyPage = jest.fn().mockResolvedValueOnce([row]).mockReturnValueOnce(stalePage).mockResolvedValueOnce([row]);
@@ -255,7 +255,7 @@ test('undo during a pending history reset cannot be overwritten by a stale page'
 test('an older state response cannot replace a newer history revision', async () => {
   const repo = require('../src/reminderRepository');
   const base = { enabled: true, exactAlarms: true, notifications: true, language: 'en', medicines: [], todayDoses: [], upcoming: [] };
-  const row = { medicineId: 'm', scheduledAt: 2000, outcome: 'completed', name: 'Water', type: 'reminder' };
+  const row = { medicineId: 'm', scheduledAt: 2000, outcome: 'completed', name: 'Water' };
   let finishOld!: (state: unknown) => void;
   const oldState = new Promise<unknown>(resolve => { finishOld = resolve; });
   const historyPage = jest.fn().mockResolvedValueOnce([row]).mockResolvedValueOnce([{ ...row, outcome: 'skipped' }]);
@@ -279,7 +279,7 @@ test('an older state response cannot replace a newer history revision', async ()
 test('keeps an edited row when an older page finishes loading', async () => {
   const repo = require('../src/reminderRepository');
   const base = { enabled: true, exactAlarms: true, notifications: true, language: 'en', medicines: [], todayDoses: [], upcoming: [] };
-  const rows = Array.from({ length: 50 }, (_, index) => ({ medicineId: `m${index}`, scheduledAt: 2000, outcome: 'completed', name: `Reminder ${index}`, type: 'reminder' }));
+  const rows = Array.from({ length: 50 }, (_, index) => ({ medicineId: `m${index}`, scheduledAt: 2000, outcome: 'completed', name: `Reminder ${index}` }));
   let finishPage!: (rows: unknown[]) => void;
   const pendingPage = new Promise<unknown[]>(resolve => { finishPage = resolve; });
   const historyPage = jest.fn().mockResolvedValueOnce(rows).mockReturnValueOnce(pendingPage);
@@ -294,7 +294,7 @@ test('keeps an edited row when an older page finishes loading', async () => {
   await ReactTestRenderer.act(async () => { view.root.findByType(FlatList).props.onEndReached(); });
   await ReactTestRenderer.act(async () => { view.root.findAllByType(PillAction).find(button => button.props.title === 'Change outcome')!.props.onPress(); });
   await ReactTestRenderer.act(async () => { await view.root.findAllByType(PillAction).find(button => button.props.title === 'Skip')!.props.onPress(); });
-  await ReactTestRenderer.act(async () => { finishPage([{ medicineId: 'old', scheduledAt: 1000, outcome: 'missed', name: 'Older', type: 'reminder' }]); });
+  await ReactTestRenderer.act(async () => { finishPage([{ medicineId: 'old', scheduledAt: 1000, outcome: 'missed', name: 'Older' }]); });
   const data = view.root.findByType(FlatList).props.data;
   expect(data).toHaveLength(51);
   expect(data.find((item: { medicineId: string }) => item.medicineId === 'm0').outcome).toBe('skipped');

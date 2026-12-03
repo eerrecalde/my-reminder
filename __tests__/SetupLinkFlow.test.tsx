@@ -804,11 +804,11 @@ test.each(['en', 'es'] as const)(
 );
 
 test.each([
-  ['en', 'reminder', false, true, 'notification'],
-  ['es', 'medicine', true, false, 'alarm'],
+  ['en', false, true, 'notification'],
+  ['es', true, false, 'alarm'],
 ] as const)(
-  'review identifies only the missing access for a %s %s',
-  async (language, type, notifications, exactAlarms, mode) => {
+  'review identifies only the missing access in %s',
+  async (language, notifications, exactAlarms, mode) => {
     const state = jest.fn().mockResolvedValue({ enabled: false, notifications, exactAlarms, fullScreenAccess: 'denied', language, medicines: [], todayDoses: [], upcoming: [] });
     require('../src/reminderRepository').reminderRepository = { state, openFullScreenSettings: jest.fn(), openAlarmSettings: jest.fn(), openNotificationSettings: jest.fn() };
     jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(`https://setup-links.example.com/setup?v=1&mode=${mode}&name=Water&date=2099-06-30&time=09%3A15`);

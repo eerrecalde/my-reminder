@@ -2,6 +2,8 @@
 
 An offline general-purpose Android reminder app with optional Details, built with React Native, TypeScript and Kotlin. It supports Android 8.0 (API 26) and later. The app is named **Ding** in English and Spanish.
 
+The current Reminder model has no type field. Database upgrades retain the older schema steps so existing installations can reach version 22, which removes the obsolete type columns while retaining reminders, alarms and occurrences. The medicine-named database, tables and bridge identifiers still support shared reminder infrastructure.
+
 Ding uses the application ID `com.dingreminders`. There are no existing user installations requiring migration from the former `com.myreminders` ID; Android treats the two IDs as separate apps.
 
 ## Local setup
