@@ -11,10 +11,11 @@ export function createOneTimeProposal(input: {
   time: string;
   mode: (typeof alertModes)[number];
 }): DailyMedicineInput | null {
+  if (input.instructions.length > 2000) return null;
   const proposal: DailyMedicineInput = {
     type: input.type,
     name: input.name.trim(),
-    instructions: input.type === 'medicine' ? input.instructions.trim() : '',
+    instructions: input.instructions.trim(),
     mode: input.mode,
     scheduleKind: 'daily',
     startDate: input.date,

@@ -718,7 +718,6 @@ export function MedicineSetup({
                   <PillAction
                     secondary
                     title={t.shareSetup}
-                    disabled={!!instructions.trim()}
                     onPress={async () => {
                       if (expiredRecurring()) {
                         setError(t.expiredEnd);
@@ -746,9 +745,7 @@ export function MedicineSetup({
                       }
                     }}
                   />
-                  {!!instructions.trim() && (
-                    <Text>{t.shareDetailsUnavailable}</Text>
-                  )}
+                  <Text>{t.sharePrivacyWarning}</Text>
                   <PillAction secondary title={t.closeSetup} onPress={onExit} />
                 </>
               )}

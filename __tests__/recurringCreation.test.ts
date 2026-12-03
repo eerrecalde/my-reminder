@@ -6,9 +6,9 @@ import { createSetupLink, parseSetupLink } from '../src/setupLink';
 import { nextIntervalOccurrences } from '../src/intervalSchedule';
 import { nextMonthlyOccurrences } from '../src/monthlySchedule';
 
-test('a weekday Medicine proposal retains its recipient-local schedule in a Setup link', () => {
+test('a weekday Reminder proposal retains its recipient-local schedule in a Setup link', () => {
   const proposal = createRecurringProposal({
-    type: 'medicine',
+    type: 'reminder',
     name: ' Café ',
     instructions: ' With food ',
     mode: 'alarm',
@@ -19,7 +19,7 @@ test('a weekday Medicine proposal retains its recipient-local schedule in a Setu
     weekdays: [1, 7],
   });
   expect(proposal && parseSetupLink(createSetupLink(proposal))).toMatchObject({
-    type: 'medicine',
+    type: 'reminder',
     name: 'Café',
     instructions: 'With food',
     mode: 'alarm',
@@ -44,7 +44,7 @@ test('daily and weekday proposals reject invalid boundaries and accept an inclus
     weekdays: [],
   };
   expect(createRecurringProposal(input)).toMatchObject({
-    instructions: '',
+    instructions: 'ignored',
     startDate: '2024-02-29',
     endDate: '2024-02-29',
     times: ['09:00', '21:00'],
@@ -71,7 +71,7 @@ test('daily and weekday proposals reject invalid boundaries and accept an inclus
 
 test('interval proposals preserve local anchor text and validate bounds', () => {
   const input = {
-    type: 'medicine' as const,
+    type: 'reminder' as const,
     name: ' Café ',
     instructions: ' With food ',
     mode: 'alarm' as const,
@@ -126,7 +126,7 @@ test('a generated interval link retains its anchor in the recipient time zone', 
 
 test('monthly proposals preserve short-month choices and inclusive boundaries', () => {
   const input = {
-    type: 'medicine' as const,
+    type: 'reminder' as const,
     name: 'Café',
     instructions: 'With food',
     mode: 'alarm' as const,
@@ -169,7 +169,7 @@ test.each([
 ] as const)(
   'a monthly Setup link applies the %s policy in a short month',
   (policy, expectedDay) => {
-    const link = `https://ding-reminders.surge.sh/setup?v=1&name=Walk&type=reminder&mode=notification&schedule=monthly&start=2024-02-01&end=2024-03-31&times=08%3A00&day=31&shortMonth=${policy}`;
+    const link = `https://ding-reminders.surge.sh/setup?v=1&name=Walk&mode=notification&schedule=monthly&start=2024-02-01&end=2024-03-31&times=08%3A00&day=31&shortMonth=${policy}`;
     const proposal = parseSetupLink(link)!;
     const occurrences = nextMonthlyOccurrences(
       proposal.times,

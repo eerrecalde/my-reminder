@@ -196,7 +196,7 @@
     "reviewDays": "Días",
     "reviewMonthDay": "Día del mes",
     "reviewInterval": "Cada {hours} horas",
-    "shareDetailsUnavailable": "Todavía no se puede compartir una configuración con detalles.",
+    "sharePrivacyWarning": "Cualquier persona con este enlace puede leer su contenido, incluidos los detalles. Puede pasar por servicios del navegador, alojamiento y red.",
     "detailsTooLong": "Los detalles deben tener 2.000 caracteres o menos."
   },
   "sound": {

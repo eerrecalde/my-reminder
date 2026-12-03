@@ -131,6 +131,9 @@ test.each(['en', 'es'] as const)(
     await ReactTestRenderer.act(() =>
       view.root.findAllByType(TextInput)[0].props.onChangeText('Water'),
     );
+    await ReactTestRenderer.act(() =>
+      view.root.findAllByType(TextInput)[1].props.onChangeText('Línea 1\n💧 <water>'),
+    );
     await press(copy.next);
     await ReactTestRenderer.act(() =>
       view.root
@@ -159,6 +162,7 @@ test.each(['en', 'es'] as const)(
     const link = share.mock.calls[0][0].message!;
     expect(require('../src/setupLink').parseSetupLink(link)).toMatchObject({
       name: 'Water',
+      instructions: 'Línea 1\n💧 <water>',
       scheduleKind: 'daily',
       times: ['09:15'],
     });
@@ -166,7 +170,7 @@ test.each(['en', 'es'] as const)(
     expect(saveScheduled).toHaveBeenCalledWith(
       'reminder',
       'Water',
-      '',
+      'Línea 1\n💧 <water>',
       ['09:15'],
       'notification',
       expect.any(String),
@@ -282,7 +286,7 @@ test.each(['en', 'es'] as const)(
 );
 
 test.each(['en', 'es'] as const)(
-  'a running app reviews a Medicine link without changing existing items in %s',
+  'a running app reviews a Reminder link without changing existing items in %s',
   async language => {
     const saveScheduled = jest.fn().mockResolvedValue('new');
     const editScheduled = jest.fn();
@@ -321,13 +325,13 @@ test.each(['en', 'es'] as const)(
     });
     await ReactTestRenderer.act(() =>
       receive({
-        url: 'https://setup-links.example.com/setup?v=1&name=Example&type=medicine&instructions=With%20food&mode=alarm&date=2099-06-30&time=09%3A15',
+        url: createSetupLink(createOneTimeProposal({ type: 'reminder', name: 'Example', instructions: 'Línea 1\n💧 <water>', date: '2099-06-30', time: '09:15', mode: 'alarm' })!),
       }),
     );
     expect(
       view.root
         .findAllByType(Text)
-        .some(node => node.props.children === 'With food'),
+        .some(node => node.props.children === 'Línea 1\n💧 <water>'),
     ).toBe(true);
     expect(saveScheduled).not.toHaveBeenCalled();
     const edit = view.root
@@ -370,7 +374,7 @@ test.each(['en', 'es'] as const)(
     expect(saveScheduled).toHaveBeenCalledWith(
       'reminder',
       'Changed',
-      'With food',
+      'Línea 1\n💧 <water>',
       ['09:15'],
       'alarm',
       '2099-06-30',
@@ -694,16 +698,16 @@ test.each([
 );
 
 
-test.each([['en', 'reminder'], ['es', 'reminder'], ['en', 'medicine'], ['es', 'medicine']] as const)(
-  'a matching %s %s setup link warns before adding a separate item',
-  async (language, type) => {
+test.each(['en', 'es'] as const)(
+  'a matching setup link warns before adding a separate item in %s',
+  async language => {
     const existing = { id: 'existing', type: 'reminder', name: '  WATER  ', instructions: '', mode: 'notification', scheduleKind: 'daily', times: ['09:15'], startDate: '2099-06-30', endDate: '2099-06-30' };
     const saveScheduled = jest.fn().mockResolvedValue('new');
     const editScheduled = jest.fn();
     require('../src/reminderRepository').reminderRepository = {
       state: jest.fn().mockResolvedValue({ enabled: true, language, medicines: [existing], todayDoses: [], upcoming: [] }), saveScheduled, editScheduled,
     };
-    jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(`https://setup-links.example.com/setup?v=1&type=${type}&name=Water&date=2099-06-30&time=09%3A15`);
+    jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(`https://setup-links.example.com/setup?v=1&name=Water&date=2099-06-30&time=09%3A15`);
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     let view!: ReactTestRenderer.ReactTestRenderer;
     await ReactTestRenderer.act(async () => { view = ReactTestRenderer.create(<App />); });
@@ -815,7 +819,7 @@ test.each([
   async (language, type, notifications, exactAlarms, mode) => {
     const state = jest.fn().mockResolvedValue({ enabled: false, notifications, exactAlarms, fullScreenAccess: 'denied', language, medicines: [], todayDoses: [], upcoming: [] });
     require('../src/reminderRepository').reminderRepository = { state, openFullScreenSettings: jest.fn(), openAlarmSettings: jest.fn(), openNotificationSettings: jest.fn() };
-    jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(`https://setup-links.example.com/setup?v=1&type=${type}&mode=${mode}&name=Water&date=2099-06-30&time=09%3A15`);
+    jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(`https://setup-links.example.com/setup?v=1&mode=${mode}&name=Water&date=2099-06-30&time=09%3A15`);
     let view!: ReactTestRenderer.ReactTestRenderer;
     await ReactTestRenderer.act(async () => { view = ReactTestRenderer.create(<App />); });
     const actions = view.root.findAllByType(PillAction).map(node => node.props.title);

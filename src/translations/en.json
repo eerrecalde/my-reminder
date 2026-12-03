@@ -196,7 +196,7 @@
     "reviewDays": "Days",
     "reviewMonthDay": "Day of month",
     "reviewInterval": "Every {hours} hours",
-    "shareDetailsUnavailable": "Sharing a setup with Details is not yet available.",
+    "sharePrivacyWarning": "Anyone with this link can read its contents, including Details. It may pass through browser, hosting and network services.",
     "detailsTooLong": "Details must be 2,000 characters or fewer."
   },
   "sound": {
