@@ -155,6 +155,45 @@ server.registerTool(
     };
   },
 );
+function anchorExistsInTimeZone(anchor, timeZone) {
+  const formatter = new Intl.DateTimeFormat('en-GB', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  });
+  const parts = value =>
+    Object.fromEntries(
+      formatter
+        .formatToParts(value)
+        .filter(part => part.type !== 'literal')
+        .map(part => [part.type, Number(part.value)]),
+    );
+  const [year, month, day, hour, minute] = anchor.split(/[-T:]/).map(Number);
+  const local = Date.UTC(year, month - 1, day, hour, minute);
+  // Sample offsets around the anchor, then check each possible instant by round trip.
+  for (let hours = -48; hours <= 48; hours += 6) {
+    const sample = local + hours * 3600000;
+    const p = parts(sample);
+    const offset =
+      Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - sample;
+    const candidate = parts(local - offset);
+    if (
+      candidate.year === year &&
+      candidate.month === month &&
+      candidate.day === day &&
+      candidate.hour === hour &&
+      candidate.minute === minute
+    )
+      return true;
+  }
+  return false;
+}
+
 const intervalFields = {
   name: recurringFields.name,
   startDate: recurringFields.startDate,
@@ -165,6 +204,19 @@ const intervalFields = {
     .min(1)
     .max(2147483647)
     .describe('Whole interval in hours'),
+  timeZone: z
+    .string()
+    .refine(value => {
+      try {
+        new Intl.DateTimeFormat('en', { timeZone: value });
+        return true;
+      } catch {
+        return false;
+      }
+    }, 'Use a valid IANA time zone')
+    .describe(
+      'Recipient’s IANA time zone, e.g. Europe/London; ask the recipient if unknown',
+    ),
   anchor: z
     .string()
     .refine(value => {
@@ -188,7 +240,21 @@ server.registerTool(
       .refine(value => !value.endDate || value.endDate >= value.startDate, {
         message: 'End date must be on or after start date',
         path: ['endDate'],
-      }),
+      })
+      .refine(
+        value => {
+          try {
+            return anchorExistsInTimeZone(value.anchor, value.timeZone);
+          } catch {
+            return false;
+          }
+        },
+        {
+          message:
+            'Anchor does not exist in the recipient time zone; choose another local time',
+          path: ['anchor'],
+        },
+      ),
   },
   async ({ name, startDate, endDate, hours, anchor }) => {
     const query = new URLSearchParams({

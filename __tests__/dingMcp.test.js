@@ -215,6 +215,7 @@ test('an MCP client receives an interval Setup link that Ding can parse', () => 
       startDate: '2099-06-01',
       hours: 8,
       anchor: '2099-06-01T09:15',
+      timeZone: 'Europe/London',
       endDate: '2099-06-30',
     },
     'Pacific/Apia',
@@ -257,7 +258,12 @@ test('an MCP client receives a monthly Setup link that Ding can parse', () => {
 test.each([
   [
     'create_interval_setup_link',
-    { name: 'Example', startDate: '2099-01-01', anchor: '2099-01-01T09:00' },
+    {
+      name: 'Example',
+      startDate: '2099-01-01',
+      timeZone: 'Europe/London',
+      anchor: '2099-01-01T09:00',
+    },
     'hours',
   ],
   [
@@ -265,6 +271,7 @@ test.each([
     {
       name: 'Example',
       startDate: '2099-01-01',
+      timeZone: 'Europe/London',
       hours: 0,
       anchor: '2099-01-01T09:00',
     },
@@ -275,6 +282,7 @@ test.each([
     {
       name: 'Example',
       startDate: '2099-01-01',
+      timeZone: 'Europe/London',
       hours: 2147483648,
       anchor: '2099-01-01T09:00',
     },
@@ -282,7 +290,12 @@ test.each([
   ],
   [
     'create_interval_setup_link',
-    { name: 'Example', startDate: '2099-01-01', hours: 8 },
+    {
+      name: 'Example',
+      startDate: '2099-01-01',
+      timeZone: 'Europe/London',
+      hours: 8,
+    },
     'anchor',
   ],
   [
@@ -290,6 +303,7 @@ test.each([
     {
       name: 'Example',
       startDate: '2099-01-01',
+      timeZone: 'Europe/London',
       hours: 8,
       anchor: '2099-02-29T09:00',
     },
@@ -300,6 +314,7 @@ test.each([
     {
       name: 'Example',
       startDate: '2099-01-01',
+      timeZone: 'Europe/London',
       hours: 8,
       anchor: '2099-01-01T24:00',
     },
@@ -310,6 +325,7 @@ test.each([
     {
       name: 'Example',
       startDate: '2099-01-01',
+      timeZone: 'Europe/London',
       hours: 8,
       anchor: '2099-01-01T09:00',
       times: ['09:00'],
@@ -373,3 +389,41 @@ test.each([
     expect(JSON.stringify(result.content)).toContain(field);
   },
 );
+
+test.each([
+  [{}, 'timeZone'],
+  [{ timeZone: 'Not/AZone' }, 'timeZone'],
+  [{ timeZone: 'Europe/London', anchor: '2027-03-28T01:30' }, 'anchor'],
+])(
+  'interval tool rejects missing zone and nonexistent local anchors',
+  (override, field) => {
+    const { result } = callTool(
+      {
+        name: 'Example',
+        startDate: '2027-03-01',
+        hours: 8,
+        anchor: '2027-03-28T01:30',
+        ...override,
+      },
+      'Pacific/Apia',
+      'create_interval_setup_link',
+    );
+    expect(result.isError).toBe(true);
+    expect(JSON.stringify(result.content)).toContain(field);
+  },
+);
+
+test('an interval anchor is validated in the recipient zone, not the server zone', () => {
+  const { result } = callTool(
+    {
+      name: 'Example',
+      startDate: '2027-03-01',
+      hours: 8,
+      anchor: '2027-03-28T01:30',
+      timeZone: 'America/New_York',
+    },
+    'Pacific/Apia',
+    'create_interval_setup_link',
+  );
+  expect(result.isError).not.toBe(true);
+});

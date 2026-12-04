@@ -15,4 +15,6 @@ Status: ready-for-agent
 
 Verified through the standard MCP SDK client and Ding parser with synthetic interval and monthly links, recipient-local fields, optional end dates and invalid or incompatible inputs. Existing English and Spanish recurring Setup link flow tests verify review and explicit saving. The full JavaScript suite, typecheck, lint, translation check, Android unit tests and debug build passed. External client handoff remains ticket 04.
 
-The server does not know the recipient’s time zone, so it cannot detect a local interval anchor in a daylight-saving gap. Ding rejects such an anchor when opening the link. Resolving this remaining invalid-input case requires a decision about supplying the recipient’s time zone; it is not verified by the current checks.
+The interval tool requires the recipient’s IANA time zone to detect anchors in a daylight-saving gap; MCP client tests cover missing and invalid zones, gap rejection, and validation independent of the server time zone. The setup link remains recipient-local and does not encode a time zone.
+
+Review identified a further edge case: a whole recipient-local calendar date can be skipped by a time-zone transition (for example 2011-12-30 in Pacific/Apia). Ding rejects such a date, but the server currently validates calendar dates independently of the recipient zone; this criterion remains unverified.
