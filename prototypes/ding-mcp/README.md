@@ -4,7 +4,7 @@ This isolated stdio MCP server exposes `create_one_time_setup_link`, `create_dai
 
 The daily and selected-weekday tools accept `name`, `startDate` in `YYYY-MM-DD`, a non-empty array of unique 24-hour `times`, and an optional `endDate` on or after the start date. The weekday tool additionally requires a non-empty array of unique ISO `weekdays` (Monday = 1, Sunday = 7). For example: `{"name":"Water","startDate":"2099-06-01","times":["08:00","18:30"],"weekdays":[1,3,5],"endDate":"2099-06-30"}`. Pass that example to `create_weekday_setup_link`; omit `weekdays` when calling `create_daily_setup_link`.
 
-The interval tool requires `name`, `startDate`, whole `hours` from 1 to 2147483647, and an `anchor` in recipient-local `YYYY-MM-DDTHH:MM` format; `endDate` is optional. For example: `{"name":"Water","startDate":"2099-01-01","hours":8,"anchor":"2099-01-01T09:00"}`. Intervals measure elapsed hours from the anchor.
+The interval tool requires `name`, `startDate`, whole `hours` from 1 to 2147483647, and an `anchor` in recipient-local `YYYY-MM-DDTHH:MM` format; `endDate` is optional. For example: `{"name":"Water","startDate":"2099-01-01","hours":8,"anchor":"2099-01-01T09:00"}`. Intervals measure elapsed hours from the anchor. The server does not know the recipient’s time zone, so it cannot detect an anchor that falls in a daylight-saving gap there; Ding rejects such a link and the anchor must be corrected.
 
 The monthly tool requires `name`, `startDate`, unique `times`, `day` (1–31 or `"last"`), and `shortMonth` (`"last"` or `"skip"`); `endDate` is optional. For example: `{"name":"Monthly","startDate":"2099-01-01","times":["09:00"],"day":31,"shortMonth":"skip"}`. Dates, times and anchors are interpreted in the recipient's local time zone.
 
