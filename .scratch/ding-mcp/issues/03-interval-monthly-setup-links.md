@@ -18,3 +18,5 @@ Verified through the standard MCP SDK client and Ding parser with synthetic inte
 The interval tool requires the recipient’s IANA time zone to detect anchors in a daylight-saving gap; MCP client tests cover missing and invalid zones, gap rejection, and validation independent of the server time zone. The setup link remains recipient-local and does not encode a time zone.
 
 Review identified a further edge case: a whole recipient-local calendar date can be skipped by a time-zone transition (for example 2011-12-30 in Pacific/Apia). Ding rejects such a date, but the server currently validates calendar dates independently of the recipient zone; this criterion remains unverified.
+
+A recipient can also use `anchor=now`: Ding resolves it at link opening to the current minute, then preserves it through review and explicit save. English and Spanish review-flow tests and MCP-to-parser tests pass. Older Ding versions reject this new value, and the MCP result warns the client.
