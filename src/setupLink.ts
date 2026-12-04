@@ -126,21 +126,28 @@ export function parseSetupLink(url: string): ReminderInput | null {
     const anchorParts = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/.exec(
       anchor ?? '',
     );
-    const anchorDate = anchorParts
-      ? new Date(`${anchorParts[1]}T${anchorParts[2]}:00`)
-      : null;
+    const anchorDate =
+      anchor === 'now'
+        ? new Date(Math.floor(Date.now() / 60000) * 60000)
+        : anchorParts
+        ? new Date(`${anchorParts[1]}T${anchorParts[2]}:00`)
+        : null;
+    const anchorTime =
+      anchorDate &&
+      `${String(anchorDate.getHours()).padStart(2, '0')}:${String(
+        anchorDate.getMinutes(),
+      ).padStart(2, '0')}`;
     if (
       schedule === 'interval' &&
       (!isIntervalHours(hours ?? '') ||
-        !anchorParts ||
-        !validDate(anchorParts[1]) ||
-        !isDailyTime(anchorParts[2]) ||
         !anchorDate ||
         !Number.isFinite(anchorDate.getTime()) ||
-        localDateString(anchorDate) !== anchorParts[1] ||
-        `${String(anchorDate.getHours()).padStart(2, '0')}:${String(
-          anchorDate.getMinutes(),
-        ).padStart(2, '0')}` !== anchorParts[2])
+        (anchor !== 'now' &&
+          (!anchorParts ||
+            !validDate(anchorParts[1]) ||
+            !isDailyTime(anchorParts[2]) ||
+            localDateString(anchorDate) !== anchorParts[1] ||
+            anchorTime !== anchorParts[2])))
     )
       return null;
     if (
@@ -155,7 +162,7 @@ export function parseSetupLink(url: string): ReminderInput | null {
       scheduleKind: schedule as 'daily' | 'weekday' | 'interval' | 'monthly',
       startDate: start,
       endDate: end ?? null,
-      times: schedule === 'interval' ? [anchorParts![2]] : clockTimes,
+      times: schedule === 'interval' ? [anchorTime!] : clockTimes,
       weekdays: selectedDays,
       intervalHours: schedule === 'interval' ? Number(hours) : null,
       intervalAnchor: anchorDate?.getTime() ?? null,
@@ -165,10 +172,7 @@ export function parseSetupLink(url: string): ReminderInput | null {
   }
   if (
     Object.keys(fields).some(
-      key =>
-        !['v', 'name', 'date', 'time', 'mode', 'details'].includes(
-          key,
-        ),
+      key => !['v', 'name', 'date', 'time', 'mode', 'details'].includes(key),
     ) ||
     !validDate(date) ||
     !isDailyTime(time ?? '')
@@ -219,7 +223,8 @@ export function createSetupLink(
         );
     }
   }
-  if (input.instructions.trim()) fields.push(['details', input.instructions.trim()]);
+  if (input.instructions.trim())
+    fields.push(['details', input.instructions.trim()]);
   return `https://ding-reminders.surge.sh/setup?${fields
     .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
     .join('&')}`;

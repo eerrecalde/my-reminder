@@ -427,3 +427,20 @@ test('an interval anchor is validated in the recipient zone, not the server zone
   );
   expect(result.isError).not.toBe(true);
 });
+
+test('an MCP client can request an anchor resolved when Ding opens the link', () => {
+  const { result } = callTool(
+    { name: 'Example', startDate: '2027-03-28', hours: 8, anchor: 'now' },
+    'Pacific/Apia',
+    'create_interval_setup_link',
+  );
+  expect(result.isError).not.toBe(true);
+  expect(new URL(result.content[0].text).searchParams.get('anchor')).toBe(
+    'now',
+  );
+  expect(result.content[1].text).toContain('requires a Ding version');
+  expect(parseSetupLink(result.content[0].text)).toMatchObject({
+    scheduleKind: 'interval',
+    intervalHours: 8,
+  });
+});

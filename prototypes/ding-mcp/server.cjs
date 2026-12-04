@@ -215,34 +215,43 @@ const intervalFields = {
       }
     }, 'Use a valid IANA time zone')
     .describe(
-      'Recipient’s IANA time zone, e.g. Europe/London; ask the recipient if unknown',
-    ),
+      'Recipient’s IANA time zone, required for a fixed anchor; ask the recipient if unknown',
+    )
+    .optional(),
   anchor: z
     .string()
     .refine(value => {
       const parts = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/.exec(value);
       return (
-        !!parts &&
-        calendarDate.safeParse(parts[1]).success &&
-        clockTime.safeParse(parts[2]).success
+        value === 'now' ||
+        (!!parts &&
+          calendarDate.safeParse(parts[1]).success &&
+          clockTime.safeParse(parts[2]).success)
       );
-    }, 'Anchor must be a valid recipient-local date and time in YYYY-MM-DDTHH:MM format')
-    .describe('Recipient-local anchor in YYYY-MM-DDTHH:MM format'),
+    }, 'Anchor must be now or a valid recipient-local date and time in YYYY-MM-DDTHH:MM format')
+    .describe(
+      'Recipient-local anchor in YYYY-MM-DDTHH:MM format, or now to resolve when Ding opens the link',
+    ),
 };
 
 server.registerTool(
   'create_interval_setup_link',
   {
     description:
-      'Create an interval Ding Setup link for review and explicit save. Dates and anchor are recipient-local.',
+      'Create an interval Ding Setup link for review and explicit save. Dates and anchor are recipient-local. An anchor of now requires a Ding version that supports it.',
     inputSchema: z
       .strictObject(intervalFields)
       .refine(value => !value.endDate || value.endDate >= value.startDate, {
         message: 'End date must be on or after start date',
         path: ['endDate'],
       })
+      .refine(value => value.anchor === 'now' || !!value.timeZone, {
+        message: 'Recipient time zone is required for a fixed anchor',
+        path: ['timeZone'],
+      })
       .refine(
         value => {
+          if (value.anchor === 'now' || !value.timeZone) return true;
           try {
             return anchorExistsInTimeZone(value.anchor, value.timeZone);
           } catch {
@@ -272,6 +281,14 @@ server.registerTool(
           type: 'text',
           text: `https://ding-reminders.surge.sh/setup?${query}`,
         },
+        ...(anchor === 'now'
+          ? [
+              {
+                type: 'text',
+                text: 'Opening this link requires a Ding version that supports now anchors.',
+              },
+            ]
+          : []),
       ],
     };
   },
