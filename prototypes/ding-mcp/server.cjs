@@ -155,6 +155,102 @@ server.registerTool(
     };
   },
 );
+const intervalFields = {
+  name: recurringFields.name,
+  startDate: recurringFields.startDate,
+  endDate: recurringFields.endDate,
+  hours: z
+    .number()
+    .int()
+    .min(1)
+    .max(2147483647)
+    .describe('Whole interval in hours'),
+  anchor: z
+    .string()
+    .refine(value => {
+      const parts = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/.exec(value);
+      return (
+        !!parts &&
+        calendarDate.safeParse(parts[1]).success &&
+        clockTime.safeParse(parts[2]).success
+      );
+    }, 'Anchor must be a valid recipient-local date and time in YYYY-MM-DDTHH:MM format')
+    .describe('Recipient-local anchor in YYYY-MM-DDTHH:MM format'),
+};
+
+server.registerTool(
+  'create_interval_setup_link',
+  {
+    description:
+      'Create an interval Ding Setup link for review and explicit save. Dates and anchor are recipient-local.',
+    inputSchema: z
+      .strictObject(intervalFields)
+      .refine(value => !value.endDate || value.endDate >= value.startDate, {
+        message: 'End date must be on or after start date',
+        path: ['endDate'],
+      }),
+  },
+  async ({ name, startDate, endDate, hours, anchor }) => {
+    const query = new URLSearchParams({
+      v: '1',
+      name,
+      schedule: 'interval',
+      start: startDate,
+      hours: String(hours),
+      anchor,
+    });
+    if (endDate) query.set('end', endDate);
+    return {
+      content: [
+        {
+          type: 'text',
+          text: `https://ding-reminders.surge.sh/setup?${query}`,
+        },
+      ],
+    };
+  },
+);
+server.registerTool(
+  'create_monthly_setup_link',
+  {
+    description:
+      'Create a monthly Ding Setup link for review and explicit save. Dates and times are recipient-local.',
+    inputSchema: z
+      .strictObject({
+        ...recurringFields,
+        day: z
+          .union([z.number().int().min(1).max(31), z.literal('last')])
+          .describe('Day of month 1–31 or last'),
+        shortMonth: z
+          .enum(['last', 'skip'])
+          .describe('Use the last day or skip short months'),
+      })
+      .refine(value => !value.endDate || value.endDate >= value.startDate, {
+        message: 'End date must be on or after start date',
+        path: ['endDate'],
+      }),
+  },
+  async ({ name, startDate, endDate, times, day, shortMonth }) => {
+    const query = new URLSearchParams({
+      v: '1',
+      name,
+      schedule: 'monthly',
+      start: startDate,
+      times: times.join(','),
+      day: String(day),
+      shortMonth,
+    });
+    if (endDate) query.set('end', endDate);
+    return {
+      content: [
+        {
+          type: 'text',
+          text: `https://ding-reminders.surge.sh/setup?${query}`,
+        },
+      ],
+    };
+  },
+);
 server.connect(new StdioServerTransport()).catch(error => {
   console.error(error);
   process.exitCode = 1;

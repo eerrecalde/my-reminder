@@ -207,3 +207,169 @@ test.each([
   expect(result.isError).toBe(true);
   expect(JSON.stringify(result.content)).toContain(field);
 });
+
+test('an MCP client receives an interval Setup link that Ding can parse', () => {
+  const { result } = callTool(
+    {
+      name: 'Water & tea',
+      startDate: '2099-06-01',
+      hours: 8,
+      anchor: '2099-06-01T09:15',
+      endDate: '2099-06-30',
+    },
+    'Pacific/Apia',
+    'create_interval_setup_link',
+  );
+  expect(result.isError).not.toBe(true);
+  expect(parseSetupLink(result.content[0].text)).toMatchObject({
+    name: 'Water & tea',
+    scheduleKind: 'interval',
+    startDate: '2099-06-01',
+    endDate: '2099-06-30',
+    intervalHours: 8,
+    intervalAnchor: new Date('2099-06-01T09:15:00').getTime(),
+  });
+});
+
+test('an MCP client receives a monthly Setup link that Ding can parse', () => {
+  const { result } = callTool(
+    {
+      name: 'Monthly',
+      startDate: '2099-01-01',
+      times: ['09:00', '18:30'],
+      day: 31,
+      shortMonth: 'skip',
+    },
+    'Pacific/Apia',
+    'create_monthly_setup_link',
+  );
+  expect(result.isError).not.toBe(true);
+  expect(parseSetupLink(result.content[0].text)).toMatchObject({
+    scheduleKind: 'monthly',
+    startDate: '2099-01-01',
+    endDate: null,
+    times: ['09:00', '18:30'],
+    monthlyDay: 31,
+    shortMonthPolicy: 'skip',
+  });
+});
+
+test.each([
+  [
+    'create_interval_setup_link',
+    { name: 'Example', startDate: '2099-01-01', anchor: '2099-01-01T09:00' },
+    'hours',
+  ],
+  [
+    'create_interval_setup_link',
+    {
+      name: 'Example',
+      startDate: '2099-01-01',
+      hours: 0,
+      anchor: '2099-01-01T09:00',
+    },
+    'hours',
+  ],
+  [
+    'create_interval_setup_link',
+    {
+      name: 'Example',
+      startDate: '2099-01-01',
+      hours: 2147483648,
+      anchor: '2099-01-01T09:00',
+    },
+    'hours',
+  ],
+  [
+    'create_interval_setup_link',
+    { name: 'Example', startDate: '2099-01-01', hours: 8 },
+    'anchor',
+  ],
+  [
+    'create_interval_setup_link',
+    {
+      name: 'Example',
+      startDate: '2099-01-01',
+      hours: 8,
+      anchor: '2099-02-29T09:00',
+    },
+    'anchor',
+  ],
+  [
+    'create_interval_setup_link',
+    {
+      name: 'Example',
+      startDate: '2099-01-01',
+      hours: 8,
+      anchor: '2099-01-01T24:00',
+    },
+    'anchor',
+  ],
+  [
+    'create_interval_setup_link',
+    {
+      name: 'Example',
+      startDate: '2099-01-01',
+      hours: 8,
+      anchor: '2099-01-01T09:00',
+      times: ['09:00'],
+    },
+    'times',
+  ],
+  [
+    'create_monthly_setup_link',
+    {
+      name: 'Example',
+      startDate: '2099-01-01',
+      times: ['09:00'],
+      shortMonth: 'skip',
+    },
+    'day',
+  ],
+  [
+    'create_monthly_setup_link',
+    {
+      name: 'Example',
+      startDate: '2099-01-01',
+      times: ['09:00'],
+      day: 32,
+      shortMonth: 'skip',
+    },
+    'day',
+  ],
+  [
+    'create_monthly_setup_link',
+    { name: 'Example', startDate: '2099-01-01', times: ['09:00'], day: 'last' },
+    'shortMonth',
+  ],
+  [
+    'create_monthly_setup_link',
+    {
+      name: 'Example',
+      startDate: '2099-01-01',
+      times: ['09:00'],
+      day: 31,
+      shortMonth: 'guess',
+    },
+    'shortMonth',
+  ],
+  [
+    'create_monthly_setup_link',
+    {
+      name: 'Example',
+      startDate: '2099-01-01',
+      times: ['09:00'],
+      day: 31,
+      shortMonth: 'skip',
+      endDate: '2098-12-31',
+    },
+    'endDate',
+  ],
+])(
+  'interval and monthly tool %s rejects invalid input',
+  (tool, input, field) => {
+    const { result } = callTool(input, 'Europe/London', tool);
+    expect(result.isError).toBe(true);
+    expect(JSON.stringify(result.content)).toContain(field);
+  },
+);
