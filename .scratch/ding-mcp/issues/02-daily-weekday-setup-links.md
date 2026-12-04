@@ -6,6 +6,10 @@
 
 Status: ready-for-agent
 
-- [ ] A standard MCP client can request daily and selected-weekday setup links, including a start date, times and optional end date; Ding's parser accepts the intended settings.
-- [ ] Missing, invalid or incompatible schedule fields result in a clear error without guessing.
-- [ ] Dates and times follow Ding's recipient-local setup-link contract, and the proposal remains subject to explicit save.
+- [x] A standard MCP client can request daily and selected-weekday setup links, including a start date, times and optional end date; Ding's parser accepts the intended settings.
+- [x] Missing, invalid or incompatible schedule fields result in a clear error without guessing.
+- [x] Dates and times follow Ding's recipient-local setup-link contract, and the proposal remains subject to explicit save.
+
+## Comments
+
+Verified using the standard MCP SDK client and Ding parser for daily and selected-weekday links, including recipient-local values, optional end dates, escaping, and invalid or incompatible fields. Existing English and Spanish recurring Setup link flow tests verify review and explicit saving. The MCP server only constructs links; external client handoff remains ticket 04.

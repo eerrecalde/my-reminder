@@ -1,6 +1,4 @@
-const {
-  Client,
-} = require('@modelcontextprotocol/sdk/client/index.js');
+const { Client } = require('@modelcontextprotocol/sdk/client/index.js');
 const {
   StdioClientTransport,
 } = require('@modelcontextprotocol/sdk/client/stdio.js');
@@ -18,7 +16,7 @@ async function main() {
   try {
     const tools = await client.listTools();
     const result = await client.callTool({
-      name: 'create_one_time_setup_link',
+      name: process.argv[3] || 'create_one_time_setup_link',
       arguments: JSON.parse(process.argv[2]),
     });
     process.stdout.write(JSON.stringify({ tools, result }));

@@ -1,11 +1,15 @@
 const { execFileSync } = require('node:child_process');
 const { parseSetupLink } = require('../src/setupLink');
 
-function callTool(input, tz = 'Europe/London') {
+function callTool(
+  input,
+  tz = 'Europe/London',
+  tool = 'create_one_time_setup_link',
+) {
   return JSON.parse(
     execFileSync(
       process.execPath,
-      ['__tests__/helpers/dingMcpClient.cjs', JSON.stringify(input)],
+      ['__tests__/helpers/dingMcpClient.cjs', JSON.stringify(input), tool],
       { encoding: 'utf8', env: { ...process.env, TZ: tz } },
     ),
   );
@@ -65,4 +69,141 @@ test('recipient-local dates do not depend on the server time zone', () => {
   expect(parseSetupLink(result.content[0].text)).toMatchObject({
     startDate: '2011-12-30',
   });
+});
+
+test('an MCP client receives a daily Setup link that Ding can parse', () => {
+  const { result } = callTool(
+    {
+      name: 'Tea & café',
+      startDate: '2099-06-01',
+      times: ['09:15', '20:30'],
+      endDate: '2099-06-30',
+    },
+    'Pacific/Apia',
+    'create_daily_setup_link',
+  );
+  expect(result.isError).not.toBe(true);
+  expect(parseSetupLink(result.content[0].text)).toMatchObject({
+    name: 'Tea & café',
+    scheduleKind: 'daily',
+    startDate: '2099-06-01',
+    endDate: '2099-06-30',
+    times: ['09:15', '20:30'],
+    mode: 'notification',
+  });
+});
+
+test('an MCP client receives a selected-weekday Setup link that Ding can parse', () => {
+  const { result } = callTool(
+    {
+      name: 'Routine',
+      startDate: '2099-06-01',
+      times: ['08:00'],
+      weekdays: [1, 3, 7],
+    },
+    'Europe/London',
+    'create_weekday_setup_link',
+  );
+  expect(result.isError).not.toBe(true);
+  expect(parseSetupLink(result.content[0].text)).toMatchObject({
+    name: 'Routine',
+    scheduleKind: 'weekday',
+    startDate: '2099-06-01',
+    endDate: null,
+    times: ['08:00'],
+    weekdays: [1, 3, 7],
+  });
+});
+
+test.each([
+  ['create_daily_setup_link', { times: ['08:00'] }, 'name'],
+  [
+    'create_daily_setup_link',
+    { name: 'Routine', times: ['08:00'] },
+    'startDate',
+  ],
+  [
+    'create_daily_setup_link',
+    { name: 'Routine', startDate: '2099-06-01' },
+    'times',
+  ],
+  [
+    'create_daily_setup_link',
+    { name: 'Routine', startDate: '2099-02-29', times: ['08:00'] },
+    'startDate',
+  ],
+  [
+    'create_daily_setup_link',
+    { name: 'Routine', startDate: '2099-06-01', times: [] },
+    'times',
+  ],
+  [
+    'create_daily_setup_link',
+    { name: 'Routine', startDate: '2099-06-01', times: ['24:00'] },
+    'times',
+  ],
+  [
+    'create_daily_setup_link',
+    { name: 'Routine', startDate: '2099-06-01', times: ['08:00', '08:00'] },
+    'times',
+  ],
+  [
+    'create_daily_setup_link',
+    {
+      name: 'Routine',
+      startDate: '2099-06-01',
+      times: ['08:00'],
+      endDate: '2099-05-31',
+    },
+    'endDate',
+  ],
+  [
+    'create_daily_setup_link',
+    {
+      name: 'Routine',
+      startDate: '2099-06-01',
+      times: ['08:00'],
+      weekdays: [1],
+    },
+    'weekdays',
+  ],
+  [
+    'create_weekday_setup_link',
+    { name: 'Routine', startDate: '2099-06-01', times: ['08:00'] },
+    'weekdays',
+  ],
+  [
+    'create_weekday_setup_link',
+    {
+      name: 'Routine',
+      startDate: '2099-06-01',
+      times: ['08:00'],
+      weekdays: [],
+    },
+    'weekdays',
+  ],
+  [
+    'create_weekday_setup_link',
+    {
+      name: 'Routine',
+      startDate: '2099-06-01',
+      times: ['08:00'],
+      weekdays: [0],
+    },
+    'weekdays',
+  ],
+  [
+    'create_weekday_setup_link',
+    {
+      name: 'Routine',
+      startDate: '2099-06-01',
+      times: ['08:00'],
+      weekdays: [1, 1],
+    },
+    'weekdays',
+  ],
+])('recurring tool %s reports invalid input %p', (tool, input, field) => {
+  const { result } = callTool(input, 'Europe/London', tool);
+  expect(result.isError).toBe(true);
+  expect(JSON.stringify(result.content)).toContain(field);
 });
