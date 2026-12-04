@@ -280,18 +280,23 @@ function parseSetupLink(url) {
                 new Set(selectedDays).size !== selectedDays.length))
             return null;
         const anchorParts = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/.exec(anchor !== null && anchor !== void 0 ? anchor : '');
-        const anchorDate = anchorParts
-            ? new Date(`${anchorParts[1]}T${anchorParts[2]}:00`)
-            : null;
+        const anchorDate = anchor === 'now'
+            ? new Date(Math.floor(Date.now() / 60000) * 60000)
+            : anchorParts
+                ? new Date(`${anchorParts[1]}T${anchorParts[2]}:00`)
+                : null;
+        const anchorTime = anchorDate &&
+            `${String(anchorDate.getHours()).padStart(2, '0')}:${String(anchorDate.getMinutes()).padStart(2, '0')}`;
         if (schedule === 'interval' &&
             (!(0, creationRules_1.isIntervalHours)(hours !== null && hours !== void 0 ? hours : '') ||
-                !anchorParts ||
-                !validDate(anchorParts[1]) ||
-                !(0, dailySchedule_1.isDailyTime)(anchorParts[2]) ||
                 !anchorDate ||
                 !Number.isFinite(anchorDate.getTime()) ||
-                (0, dailySchedule_1.localDateString)(anchorDate) !== anchorParts[1] ||
-                `${String(anchorDate.getHours()).padStart(2, '0')}:${String(anchorDate.getMinutes()).padStart(2, '0')}` !== anchorParts[2]))
+                (anchor !== 'now' &&
+                    (!anchorParts ||
+                        !validDate(anchorParts[1]) ||
+                        !(0, dailySchedule_1.isDailyTime)(anchorParts[2]) ||
+                        (0, dailySchedule_1.localDateString)(anchorDate) !== anchorParts[1] ||
+                        anchorTime !== anchorParts[2]))))
             return null;
         if (schedule === 'monthly' &&
             (!day ||
@@ -303,7 +308,7 @@ function parseSetupLink(url) {
             scheduleKind: schedule,
             startDate: start,
             endDate: end !== null && end !== void 0 ? end : null,
-            times: schedule === 'interval' ? [anchorParts[2]] : clockTimes,
+            times: schedule === 'interval' ? [anchorTime] : clockTimes,
             weekdays: selectedDays,
             intervalHours: schedule === 'interval' ? Number(hours) : null,
             intervalAnchor: (_d = anchorDate === null || anchorDate === void 0 ? void 0 : anchorDate.getTime()) !== null && _d !== void 0 ? _d : null,

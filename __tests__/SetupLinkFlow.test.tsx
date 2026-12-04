@@ -822,3 +822,25 @@ test.each([
     jest.restoreAllMocks();
   },
 );
+
+test.each(['en', 'es'] as const)('an interval now link fixes its anchor for review and explicit save in %s', async language => {
+  const saveScheduled = jest.fn().mockResolvedValue('new');
+  require('../src/reminderRepository').reminderRepository = {
+    state: jest.fn().mockResolvedValue({ enabled: true, language, medicines: [], todayDoses: [], upcoming: [] }),
+    saveScheduled,
+  };
+  const anchor = new Date('2099-06-01T10:15:00Z').getTime();
+  const clock = jest.spyOn(Date, 'now').mockReturnValue(anchor + 42000);
+  jest.spyOn(Linking, 'getInitialURL').mockResolvedValue('https://ding-reminders.surge.sh/setup?v=1&name=Example&schedule=interval&start=2000-01-01&hours=8&anchor=now');
+  let view!: ReactTestRenderer.ReactTestRenderer;
+  await ReactTestRenderer.act(async () => { view = ReactTestRenderer.create(<App />); });
+  expect(saveScheduled).not.toHaveBeenCalled();
+  clock.mockReturnValue(anchor + 3600000);
+  const save = view.root.findAllByType(PillAction).find(node => node.props.title === translations[language].setup.saveReminder);
+  expect(save).toBeDefined();
+  await ReactTestRenderer.act(async () => { await save!.props.onPress(); });
+  expect(saveScheduled).toHaveBeenCalledTimes(1);
+  expect(saveScheduled.mock.calls[0][9]).toBe(anchor);
+  await ReactTestRenderer.act(() => view.unmount());
+  jest.restoreAllMocks();
+});

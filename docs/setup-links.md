@@ -25,11 +25,11 @@ For recurring schedules omit `date` and `time` and use the following fields inst
 | `times` | Daily, weekday, monthly | Comma-separated distinct local 24-hour times `HH:MM` |
 | `weekdays` | Weekday | Comma-separated distinct ISO weekday numbers, Monday `1` through Sunday `7` |
 | `hours` | Interval | Whole hours from `1` to `2147483647` |
-| `anchor` | Interval | Local reference date and time `YYYY-MM-DDTHH:MM` |
+| `anchor` | Interval | Local reference date and time `YYYY-MM-DDTHH:MM`, or `now` (requires a Ding version supporting this value) |
 | `day` | Monthly | Day of month `1`–`31` or `last` |
 | `shortMonth` | Monthly | `last` to use the last day, or `skip` to skip a short month |
 
-Dates, times and interval anchors use the recipient's local time zone. Interval occurrences are spaced by elapsed hours from the local anchor. A past one-time date remains reviewable but must be changed to a future time before saving. A past recurring start is allowed; only future occurrences are scheduled. An ended recurring schedule needs an end date that permits a future occurrence. Temporal validity is rechecked on save.
+Dates, times and interval anchors use the recipient's local time zone. Interval occurrences are spaced by elapsed hours from the local anchor. `anchor=now` resolves when Ding opens the link to the current instant rounded down to the minute. The review shows that concrete anchor, which remains fixed when saving; opening the link again resolves it again. Older Ding versions reject `anchor=now`. A past one-time date remains reviewable but must be changed to a future time before saving. A past recurring start is allowed; only future occurrences are scheduled. An ended recurring schedule needs an end date that permits a future occurrence. Temporal validity is rechecked on save.
 
 Examples:
 

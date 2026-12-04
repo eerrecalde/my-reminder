@@ -155,6 +155,185 @@ server.registerTool(
     };
   },
 );
+function anchorExistsInTimeZone(anchor, timeZone) {
+  const formatter = new Intl.DateTimeFormat('en-GB', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  });
+  const parts = value =>
+    Object.fromEntries(
+      formatter
+        .formatToParts(value)
+        .filter(part => part.type !== 'literal')
+        .map(part => [part.type, Number(part.value)]),
+    );
+  const [year, month, day, hour, minute] = anchor.split(/[-T:]/).map(Number);
+  const local = Date.UTC(year, month - 1, day, hour, minute);
+  // Sample offsets around the anchor, then check each possible instant by round trip.
+  for (let hours = -48; hours <= 48; hours += 6) {
+    const sample = local + hours * 3600000;
+    const p = parts(sample);
+    const offset =
+      Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - sample;
+    const candidate = parts(local - offset);
+    if (
+      candidate.year === year &&
+      candidate.month === month &&
+      candidate.day === day &&
+      candidate.hour === hour &&
+      candidate.minute === minute
+    )
+      return true;
+  }
+  return false;
+}
+
+const intervalFields = {
+  name: recurringFields.name,
+  startDate: recurringFields.startDate,
+  endDate: recurringFields.endDate,
+  hours: z
+    .number()
+    .int()
+    .min(1)
+    .max(2147483647)
+    .describe('Whole interval in hours'),
+  timeZone: z
+    .string()
+    .refine(value => {
+      try {
+        new Intl.DateTimeFormat('en', { timeZone: value });
+        return true;
+      } catch {
+        return false;
+      }
+    }, 'Use a valid IANA time zone')
+    .describe(
+      'Recipient’s IANA time zone, required for a fixed anchor; ask the recipient if unknown',
+    )
+    .optional(),
+  anchor: z
+    .string()
+    .refine(value => {
+      const parts = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/.exec(value);
+      return (
+        value === 'now' ||
+        (!!parts &&
+          calendarDate.safeParse(parts[1]).success &&
+          clockTime.safeParse(parts[2]).success)
+      );
+    }, 'Anchor must be now or a valid recipient-local date and time in YYYY-MM-DDTHH:MM format')
+    .describe(
+      'Recipient-local anchor in YYYY-MM-DDTHH:MM format, or now to resolve when Ding opens the link',
+    ),
+};
+
+server.registerTool(
+  'create_interval_setup_link',
+  {
+    description:
+      'Create an interval Ding Setup link for review and explicit save. Dates and anchor are recipient-local. An anchor of now requires a Ding version that supports it.',
+    inputSchema: z
+      .strictObject(intervalFields)
+      .refine(value => !value.endDate || value.endDate >= value.startDate, {
+        message: 'End date must be on or after start date',
+        path: ['endDate'],
+      })
+      .refine(value => value.anchor === 'now' || !!value.timeZone, {
+        message: 'Recipient time zone is required for a fixed anchor',
+        path: ['timeZone'],
+      })
+      .refine(
+        value => {
+          if (value.anchor === 'now' || !value.timeZone) return true;
+          try {
+            return anchorExistsInTimeZone(value.anchor, value.timeZone);
+          } catch {
+            return false;
+          }
+        },
+        {
+          message:
+            'Anchor does not exist in the recipient time zone; choose another local time',
+          path: ['anchor'],
+        },
+      ),
+  },
+  async ({ name, startDate, endDate, hours, anchor }) => {
+    const query = new URLSearchParams({
+      v: '1',
+      name,
+      schedule: 'interval',
+      start: startDate,
+      hours: String(hours),
+      anchor,
+    });
+    if (endDate) query.set('end', endDate);
+    return {
+      content: [
+        {
+          type: 'text',
+          text: `https://ding-reminders.surge.sh/setup?${query}`,
+        },
+        ...(anchor === 'now'
+          ? [
+              {
+                type: 'text',
+                text: 'Opening this link requires a Ding version that supports now anchors.',
+              },
+            ]
+          : []),
+      ],
+    };
+  },
+);
+server.registerTool(
+  'create_monthly_setup_link',
+  {
+    description:
+      'Create a monthly Ding Setup link for review and explicit save. Dates and times are recipient-local.',
+    inputSchema: z
+      .strictObject({
+        ...recurringFields,
+        day: z
+          .union([z.number().int().min(1).max(31), z.literal('last')])
+          .describe('Day of month 1–31 or last'),
+        shortMonth: z
+          .enum(['last', 'skip'])
+          .describe('Use the last day or skip short months'),
+      })
+      .refine(value => !value.endDate || value.endDate >= value.startDate, {
+        message: 'End date must be on or after start date',
+        path: ['endDate'],
+      }),
+  },
+  async ({ name, startDate, endDate, times, day, shortMonth }) => {
+    const query = new URLSearchParams({
+      v: '1',
+      name,
+      schedule: 'monthly',
+      start: startDate,
+      times: times.join(','),
+      day: String(day),
+      shortMonth,
+    });
+    if (endDate) query.set('end', endDate);
+    return {
+      content: [
+        {
+          type: 'text',
+          text: `https://ding-reminders.surge.sh/setup?${query}`,
+        },
+      ],
+    };
+  },
+);
 server.connect(new StdioServerTransport()).catch(error => {
   console.error(error);
   process.exitCode = 1;

@@ -16,7 +16,14 @@ test('accepts a one-time Reminder with defaults and decoded text', () => {
 });
 
 test('round trips multiline Unicode Details without a type field', () => {
-  const input = { name: 'Café', instructions: 'Línea 1\n💧 & <agua>', mode: 'alarm' as const, startDate: '2099-06-30', endDate: '2099-06-30', times: ['09:15'] };
+  const input = {
+    name: 'Café',
+    instructions: 'Línea 1\n💧 & <agua>',
+    mode: 'alarm' as const,
+    startDate: '2099-06-30',
+    endDate: '2099-06-30',
+    times: ['09:15'],
+  };
   const link = createSetupLink(input);
   expect(link).not.toContain('type=');
   expect(parseSetupLink(link)).toMatchObject(input);
@@ -132,4 +139,19 @@ test.each([
   `${base}#fragment`,
 ])('rejects unsupported or malformed links: %s', link => {
   expect(parseSetupLink(link)).toBeNull();
+});
+
+test('resolves an interval now anchor when the link is opened', () => {
+  jest.useFakeTimers().setSystemTime(new Date('2027-03-28T12:34:56Z'));
+  try {
+    const proposal = parseSetupLink(
+      'https://setup-links.example.com/setup?v=1&name=Example&schedule=interval&start=2027-03-28&hours=8&anchor=now',
+    );
+    expect(proposal?.intervalAnchor).toBe(
+      new Date('2027-03-28T12:34:00Z').getTime(),
+    );
+    expect(proposal?.times).toEqual(['13:34']);
+  } finally {
+    jest.useRealTimers();
+  }
 });
