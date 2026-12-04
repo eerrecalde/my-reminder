@@ -1,5 +1,6 @@
 apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
+apply plugin: "com.google.devtools.ksp"
 apply plugin: "com.facebook.react"
 
 // Prevent releases with incomplete translations or stale generated resources.
@@ -153,6 +154,8 @@ android {
 }
 
 dependencies {
+    implementation("androidx.appfunctions:appfunctions:1.0.0")
+    ksp("androidx.appfunctions:appfunctions-compiler:1.0.0")
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
