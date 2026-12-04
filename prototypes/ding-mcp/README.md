@@ -1,6 +1,8 @@
 # Local Ding MCP prototype
 
-This isolated stdio MCP server exposes `create_one_time_setup_link`. It accepts a non-blank `name`, a calendar `date` in `YYYY-MM-DD` format and a 24-hour `time` in `HH:MM` format. Date and time are interpreted in the recipient's local time zone. The tool returns a version 1 Ding Setup link; Ding defaults its alert mode to notification. Past dates remain reviewable but must be changed to a future time before saving. Other schedules and fields are not supported by this prototype.
+This isolated stdio MCP server exposes `create_one_time_setup_link`, `create_daily_setup_link` and `create_weekday_setup_link`. It accepts a non-blank `name`, a calendar `date` in `YYYY-MM-DD` format and a 24-hour `time` in `HH:MM` format. Date and time are interpreted in the recipient's local time zone. The tool returns a version 1 Ding Setup link; Ding defaults its alert mode to notification. Past dates remain reviewable but must be changed to a future time before saving. Interval and monthly schedules and other fields are not supported by this prototype.
+
+The daily and selected-weekday tools accept `name`, `startDate` in `YYYY-MM-DD`, a non-empty array of unique 24-hour `times`, and an optional `endDate` on or after the start date. The weekday tool additionally requires a non-empty array of unique ISO `weekdays` (Monday = 1, Sunday = 7). For example: `{"name":"Water","startDate":"2099-06-01","times":["08:00","18:30"],"weekdays":[1,3,5],"endDate":"2099-06-30"}`. Pass that example to `create_weekday_setup_link`; omit `weekdays` when calling `create_daily_setup_link`.
 
 ## Run locally
 
@@ -30,4 +32,4 @@ npm test -- --runInBand __tests__/dingMcp.test.js __tests__/SetupLinkFlow.test.t
 npm run typecheck
 ```
 
-The first test uses an MCP SDK client over stdio and validates the returned URL with Ding's parser. It covers escaping, missing or invalid inputs and unsupported fields. The existing review-flow tests check that opening a one-time link presents a proposal and saving requires the save action in English and Spanish. These automated checks do not establish how a particular external MCP client presents or opens links; that observation belongs to the later client-handoff ticket.
+The first test uses an MCP SDK client over stdio and validates the returned URL with Ding's parser. It covers escaping, missing or invalid inputs and unsupported fields. The existing review-flow tests check that opening a recurring and one-time links present a proposal and saving requires the save action in English and Spanish. These automated checks do not establish how a particular external MCP client presents or opens links; that observation belongs to the later client-handoff ticket.
